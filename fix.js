@@ -21598,6 +21598,87 @@ setTimeout(zAskOld,4000);
 
 })()}catch(e){console.error('fix 2.21.401',e)}
 /* ========== نهاية 2.21.401 ========== */
+/* ========== 2.21.402 · شاشة الأصناف ========== */
+try{XVER2='2.21.402';XVBUILD2='30/11/2026 - 10:40 م'}catch(e){}
+try{(function(){const s=document.createElement('style');s.id='z402css';s.textContent=`
+html body #sheet#sheet#sheet .sz{overflow-x:hidden!important}
+html body #sheet#sheet#sheet .bir{max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #sheet#sheet#sheet .bir .three{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin-top:8px!important;flex-direction:initial!important}
+html body #sheet#sheet#sheet .bir .three>label{display:flex!important;flex-direction:column!important;align-items:stretch!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font-size:12px!important;gap:4px!important;min-height:0!important}
+html body #sheet#sheet#sheet .bir .three input{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;text-align:center!important;margin:0!important}
+html body #sheet#sheet#sheet .bir .three b{display:block!important;text-align:center!important;padding:10px 0!important}
+`;document.head.appendChild(s)})()}catch(e){console.error('fix 2.21.402',e)}
+/* ========== نهاية 2.21.402 ========== */
+/* ========== 2.21.403 · فورم المعاملة: الإكرامية + التاريخ + طريقة الدفع + العميل ========== */
+try{XVER2='2.21.403';XVBUILD2='30/11/2026 - 11:00 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const FF=()=>{try{return F}catch(e){return null}};
+const hide=el=>{if(el&&(el.style.getPropertyValue('display')!=='none'||el.style.getPropertyPriority('display')!=='important'))el.style.setProperty('display','none','important')};
+let mv=0,mt=0;const mvOk=()=>{const n=Date.now();if(n-mt>1000){mt=n;mv=0}return ++mv<=30};
+
+/* ---------- 1) ✕ الإكرامية بيشيلها فعلًا ---------- */
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sheet .zch-tip');if(!b)return;
+  setTimeout(()=>{const zf=$1('#sheet #zform');if(!zf||zf.classList.contains('zn-tipon'))return;
+    $$('#sheet #f-tip,#sheet #f-tipx,#sheet #zpay .zq-tip input').forEach(i=>{if(i.value){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))}});
+    const f=FF();if(f){f.tip='';if(f.zp)f.zp.tip=0}
+    b.classList.remove('on')},0)},true);
+
+/* ---------- 2) التاريخ والمرفقات مكانهم + من غير "طريقة الدفع" المكررة ---------- */
+function when(){const sz=$1('#sheet.open .sz'),f=FF();if(!sz||!f||(f.type!=='exp'&&f.type!=='inc')||!$1('#f-amt',sz))return;
+  const zf=$1('#zform',sz);if(!zf||!$1('#zpay',sz))return;
+  const D=$$('details.xpayd',sz).filter(d=>d.querySelector('#f-m'));if(!D.length)return;
+  let w=$1('.zc-when',zf);
+  D.forEach(d=>{const rows=[];
+    const fd=$1('#f-d',d),fl=fd&&fd.closest('label');if(fl&&d.contains(fl))rows.push(fl);
+    const xa=$1('.xatt',d);if(xa)rows.push(xa);
+    const am=$1('#xacm',d),al=am&&am.closest('label');if(al&&d.contains(al)){rows.push(al);const h=$1('#xacmh',d);if(h)rows.push(h)}
+    if(rows.length){if(!w){w=document.createElement('div');w.className='zc zc-when';const mo=$1('details.zc-more',zf);if(mo)mo.before(w);else zf.appendChild(w)}
+      rows.forEach(r=>{if(r.parentElement!==w&&mvOk())w.appendChild(r)})}
+    hide(d)});
+  if(w&&w.style.getPropertyValue('display')==='none')w.style.removeProperty('display')}
+
+/* ---------- 3) تحصيل العميل: التكرار والميعاد والتجديد الجاي ---------- */
+function clInfo(){const f=FF(),s=$1('#sheet #f-cl'),old=$1('#zclinf');
+  const c=f&&f.type==='inc'&&s&&s.value&&f.cat&&f.cat!=='__new'&&C(f.cat);
+  if(!c||!c.fixed){if(old)old.remove();return}
+  let o=null,nx='';try{o=(xOccOpen(c)||[])[0]||null}catch(e){}
+  if(o){try{nx=occDate(c,o.k+1)}catch(e){}}
+  const acm=($1('#sheet #xacm')||{}).value||(o?o.d.slice(0,7):'');
+  const rows=[['🔁 التكرار',everyTxt(c.every)+' · '+num(+c.amount||0)],
+    o?[o.late?'⚠️ الميعاد (متأخر)':'📅 الميعاد',xDW(o.d)]:['📅 الميعاد','✅ كله اتحصّل'],
+    nx?['⏭ التجديد الجاي',xDW(nx)]:null,acm?['🗓 هيتحسب على شهر',mName(acm)]:null].filter(Boolean);
+  const key=c.id+'|'+JSON.stringify(rows);if(old&&old.dataset.k===key)return;if(old)old.remove();
+  const at=$1('#sheet #f-clits')||$1('#sheet #f-clinf')||s.closest('label');if(!at)return;
+  const d=document.createElement('div');d.id='zclinf';d.dataset.k=key;
+  d.innerHTML=rows.map(([a,b])=>`<div class="kv"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')+`<button type="button" class="mini" onclick="grab();XCATBACK=true;catForm('${c.id}')">⚙️ عدّل التكرار أو الميعاد</button>`;
+  at.after(d)}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='xacm')setTimeout(clInfo,0)},true);
+
+function run(){try{when()}catch(e){console.error('403 when',e)}try{clInfo()}catch(e){console.error('403 cl',e)}}
+try{const _tf=txForm;txForm=function(){const r=_tf.apply(this,arguments);run();return r}}catch(e){}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,90)}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- 4) تحصيل عميل مالوش بند ---------- */
+try{const _st=saveTx;saveTx=async function(){try{grab()}catch(e){}
+  const f=FF(),cl=($1('#sheet #f-cl')||{}).value;
+  if(f&&f.type==='inc'&&cl&&(!f.cat||(f.cat==='__new'&&!String(f.newCat||'').trim()))){
+    let c=null;try{c=xClL(cl)}catch(e){}
+    if(c){let its=[];try{its=xClItems(cl).filter(x=>x.active!==false)}catch(e){}
+      if(its.length)return toast('اختار بند العميل من الزراير اللي تحت اسمه');
+      const ok=await ask('📒 العميل ده مالوش بند','أعمل بند تحصيل باسم «'+c.name+'» وأسجّل عليه؟',{icon:'📒',ok:'اعمله وسجّل',cancel:'لأ'});
+      if(!ok)return;
+      let k=S.cats.find(x=>x&&!x.mrg&&x.kind==='inc'&&x.cl===cl);
+      if(!k){k={id:uid(),name:c.name,kind:'inc',active:true,files:[],amt:{},st:{},every:1,pct:0,cl:cl};S.cats.push(k)}
+      f.cat=k.id;f.cq=k.name;f.newCat='';f._cl=cl;SHKEEP=1;txForm()}}
+  return _st.apply(this,arguments)}}catch(e){}
+
+/* ---------- 5) الإكرامية باينة جنب المصروف في القايمة ---------- */
+try{const _zr=window.zwRow;if(_zr)window.zwRow=function(x){let h=_zr.apply(this,arguments);try{const t=x&&x.t,tp=t&&t.tipTx&&S.txs.find(y=>y&&y.id===t.tipTx);
+  if(tp&&typeof h==='string')h=h.replace('</small>',' · 🎁 + إكرامية '+num(tp.amount)+'</small>')}catch(e){}return h}}catch(e){}
+})()}catch(e){console.error('fix 2.21.403',e)}
+/* ========== نهاية 2.21.403 ========== */
 
 /* نهاية fix.js */
 
