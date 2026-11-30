@@ -21921,6 +21921,14 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   e.preventDefault();e.stopPropagation();go()},true);
 })()}catch(e){console.error('fix 2.21.411',e)}
 /* ========== نهاية 2.21.411 ========== */
+/* ========== 2.21.412 · زرارين الرئيسية يفتحوا شاشة المصروفات والتحصيلات ========== */
+try{XVER2='2.21.412';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+try{const _vh=vHome;vHome=function(){let h=_vh.apply(this,arguments);try{if(typeof h==='string')
+  h=h.split(`onclick="openFlow('inc')"`).join(`onclick="go('col')"`).split(`onclick="openFlow('exp')"`).join(`onclick="go('exps')"`)}catch(e){}return h}}catch(e){console.error('412 home',e)}
+try{if(view==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.412',e)}
+/* ========== نهاية 2.21.412 ========== */
 
 /* نهاية fix.js */
 
