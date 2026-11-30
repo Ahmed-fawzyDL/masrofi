@@ -21896,6 +21896,17 @@ try{const _ub=updateBell;updateBell=function(){const r=_ub.apply(this,arguments)
 try{if(view==='home')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.409',e)}
 /* ========== نهاية 2.21.409 ========== */
+/* ========== 2.21.410 · رقم الإصدار تحت الرئيسية ========== */
+try{XVER2='2.21.410';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+try{const _vh=vHome;vHome=function(){let h=_vh.apply(this,arguments);try{let v='';try{v=XVER2}catch(e){}
+  if(v&&typeof h==='string')h+=`<div class="znh-ver">الإصدار ${esc(v)}</div>`}catch(e){}return h}}catch(e){console.error('410 home',e)}
+const css=document.createElement('style');css.id='z410css';css.textContent=`
+html body main#view .znh-ver{text-align:center;font-size:11px;color:#475569;margin:20px 0 8px;direction:rtl;font-variant-numeric:tabular-nums}
+`;document.head.appendChild(css);
+try{if(view==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.410',e)}
+/* ========== نهاية 2.21.410 ========== */
 
 /* نهاية fix.js */
 
