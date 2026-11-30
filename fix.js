@@ -21907,6 +21907,20 @@ html body main#view .znh-ver{text-align:center;font-size:11px;color:#475569;marg
 try{if(view==='home')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.410',e)}
 /* ========== نهاية 2.21.410 ========== */
+/* ========== 2.21.411 · 🔔 الجرس: بصمة ← الإشعارات والمبالغ ظاهرة ========== */
+try{XVER2='2.21.411';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const hid=()=>{try{return !!amtHidden()}catch(e){return false}};
+let busy=false;
+async function go(){if(busy)return;busy=true;
+  try{const r=revealAmts();if(r&&typeof r.then==='function'){try{await r}catch(e){}}}catch(e){console.error('411 reveal',e)}
+  const t0=Date.now();
+  (function w(){if(!hid()){busy=false;try{openNotifs()}catch(e){console.error('411 open',e)}return}
+    if(Date.now()-t0>60000){busy=false;return}setTimeout(w,250)})()}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#znhbell');if(!b||!hid())return;
+  e.preventDefault();e.stopPropagation();go()},true);
+})()}catch(e){console.error('fix 2.21.411',e)}
+/* ========== نهاية 2.21.411 ========== */
 
 /* نهاية fix.js */
 
