@@ -21543,6 +21543,61 @@ try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{bui
 try{build()}catch(e){}
 })()}catch(e){console.error('fix 2.21.400',e)}
 /* ========== نهاية 2.21.400 ========== */
+/* ========== 2.21.401 · مبلغ العميل + مرفقات تأكيد التحصيل + الفواتير من غير مصاريف ========== */
+try{XVER2='2.21.401';XVBUILD2='30/11/2026 - 10:30 م'}catch(e){}
+try{(function(){
+const $1=s=>document.querySelector(s);
+
+/* ---------- 1) اختيار بند العميل: يسأل قبل ما يغيّر المبلغ ---------- */
+function zCur(){try{grab()}catch(e){}return parseNum(F&&F.amount)||0}
+async function zKeepAmt(cur){if(!F)return;const nw=parseNum(F.amount)||0;
+  if(!(cur>0)||!(nw>0)||Math.abs(cur-nw)<.01){F._za=nw;return}
+  if(F._za!=null&&Math.abs(cur-F._za)<.01){F._za=nw;return}
+  const c=F.cat&&C(F.cat);
+  const r=await ask('💰 أنهي مبلغ؟','انت كاتب '+num(cur)+'\nوالبند «'+((c&&c.name)||'')+'» مبلغه '+num(nw),{icon:'💰',ok:'خلّي '+num(cur),cancel:'غيّره لـ '+num(nw)});
+  if(!F)return;if(r===false){F._za=nw;return}
+  F._za=null;F.amount=amtStr(cur);SHKEEP=1;txForm()}
+try{const _pk=xClPickIt;xClPickIt=function(){const cur=zCur();const r=_pk.apply(this,arguments);zKeepAmt(cur);return r}}catch(e){}
+try{const _ac=xClAutoCat;xClAutoCat=function(){const cur=zCur();const r=_ac.apply(this,arguments);zKeepAmt(cur);return r}}catch(e){}
+
+/* ---------- 2) مرفقات في تأكيد التحصيل ---------- */
+try{const _cs=xColSheet;xColSheet=function(id){XOCF=[];XOCK=null;const r=_cs.apply(this,arguments);try{
+  const sz=$1('#sheet .sz');if(sz&&!$1('#xocf')){
+    const h='<div id="xocf"><div class="fl">📎 المرفقات</div><div class="files" id="xocf-l"></div></div>';
+    const b=[...sz.querySelectorAll('.btn')].find(x=>/تأكيد/.test(x.textContent));
+    if(b)b.insertAdjacentHTML('beforebegin',h);else sz.insertAdjacentHTML('beforeend',h);
+    xOcfDraw()}}catch(e){console.error('401 col',e)}return r}}catch(e){}
+try{const _cv=xColSave;xColSave=function(id){const fs=(XOCF||[]).slice(),t=S.txs.find(x=>x&&x.id===id);const r=_cv.apply(this,arguments);
+  try{if(fs.length&&t&&!t.pend){t.files=[...new Set((t.files||[]).concat(fs))];XOCF=[];save();render()}}catch(e){}return r}}catch(e){}
+
+/* ---------- 3) الفاتورة من غير مصاريف إنستاباي ---------- */
+const billNm=p=>{const c=p&&C(p.cat);return /فاتور/.test(((c&&c.name)||'')+' '+((p&&p.note)||''))};
+const isBill=p=>{if(!p)return false;try{if(xIsBillTx(p))return true}catch(e){}return billNm(p)};
+const isBillF=()=>{if(!F||F.type!=='exp')return false;try{if(xIpBill())return true}catch(e){}return billNm({cat:F.cat,note:F.note})};
+try{if(typeof zpCalc==='function'){const _zc=zpCalc;zpCalc=function(z){const r=_zc.apply(this,arguments);try{if(z&&isBillF())z.lines.forEach(l=>{if(!l.feeMan)l.fee=0})}catch(e){}return r}}}catch(e){}
+try{if(typeof zpApply==='function'){const _za=zpApply;zpApply=function(p,z){try{if(p&&z&&isBill(p))z.lines.forEach(l=>{if(!l.feeMan)l.fee=0})}catch(e){}return _za.apply(this,arguments)}}}catch(e){}
+let zFT=0;
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-zf],#xip-a,#f-ifee,#f-fee'))zFT=Date.now()},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('#xip-on,#f-feeon'))zFT=Date.now()},true);
+function zKillNew(){if(Date.now()-zFT<180000)return false;const now=Date.now();let n=0;
+  S.txs=S.txs.filter(f=>{if(!f||!f.feeOf||now-(f.created||0)>180000||isClosed(f.date))return true;
+    const p=S.txs.find(x=>x&&x.id===f.feeOf);if(p&&p.type==='exp'&&isBill(p)){p.nofee=1;n++;return false}return true});
+  return n>0}
+try{const _sv=save;let bz=0;save=function(){const r=_sv.apply(this,arguments);if(!bz){try{if(zKillNew()){bz=1;XTRSKIP=true;
+  try{_sv.apply(this,arguments)}finally{bz=0;XTRSKIP=false}setTimeout(()=>{try{render()}catch(e){}},0)}}catch(e){}}return r}}catch(e){}
+function zOld(){return S.txs.filter(f=>{if(!f||!f.feeOf||isClosed(f.date))return false;const p=S.txs.find(x=>x&&x.id===f.feeOf);return p&&p.type==='exp'&&isBill(p)})}
+function zAskOld(){try{if(S.settings.z401bf)return;const L=zOld();if(!L.length){S.settings.z401bf=1;save();return}
+  const lk=$1('#lock'),sh=$1('#sheet');
+  if((lk&&lk.classList.contains('on'))||document.querySelector('.dlg')||(sh&&sh.classList.contains('open')))return setTimeout(zAskOld,3000);
+  const s=r2(L.reduce((a,f)=>a+(+f.amount||0),0));
+  ask('💸 مصاريف إنستاباي على فواتير','لقيت '+L.length+' مصاريف بإجمالي '+num(s)+' متسجلة على فواتير.\nالفاتورة بتتدفع بمصاريفها. أمسحهم؟',{icon:'💸',ok:'امسحهم',cancel:'سيبهم'}).then(r=>{
+    if(r===null)return;S.settings.z401bf=1;
+    if(r){const ids=new Set(L.map(f=>f.id));L.forEach(f=>{const p=S.txs.find(x=>x&&x.id===f.feeOf);if(p)p.nofee=1});S.txs=S.txs.filter(t=>!(t&&ids.has(t.id)))}
+    save();render();if(r)toast('🗑 اتمسح '+L.length+' · تقدر ترجّعهم من سلة المحذوفات')})}catch(e){console.error('401 old',e)}}
+setTimeout(zAskOld,4000);
+
+})()}catch(e){console.error('fix 2.21.401',e)}
+/* ========== نهاية 2.21.401 ========== */
 
 /* نهاية fix.js */
 
