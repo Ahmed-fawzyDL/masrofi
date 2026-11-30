@@ -22402,6 +22402,132 @@ ${P} #zshf .zshf-s button.on{background:#15303a;border-color:#5eead4;color:#5eea
 `;document.head.appendChild(css);
 })()}catch(e){console.error('fix 2.21.418',e)}
 /* ========== نهاية 2.21.418 ========== */
+/* ========== 2.21.419 · فورم المعاملة: أقسام مقفولة + كارت المشاركة ========== */
+try{XVER2='2.21.419';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const FF=()=>{try{return F}catch(e){return null}};
+const N=v=>num(r2(v));
+const isKid=t=>!!(t&&(t.splOf||t.feeOf||t.tipOf||t.ztipOf||t.payFeeOf));
+function okF(){const f=FF();if(!f||(f.type!=='exp'&&f.type!=='inc')||f.isLoan||f.xtype==='tip')return false;
+  const o=f.id&&S.txs.find(t=>t&&t.id===f.id);return !(o&&(isKid(o)||o.xlno||o.xlnp))}
+const SV={book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+wallet:'<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.3"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+tune:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SV[k]||SV.tune)+'</svg>';
+const fAmt=()=>{const e=$1('#sheet #f-amt');let v=0;try{v=parseNum(e?e.value:F.amount)}catch(x){}return r2(v||0)};
+const nmOf=t=>{try{return xTxNm(t)}catch(e){return (C(t.cat)||{}).name||'—'}};
+const st=()=>{const f=FF();if(!f)return {};if(!f._z419)f._z419={};return f._z419};
+let mv=0,mt=0;const mvOk=()=>{const n=Date.now();if(n-mt>1000){mt=n;mv=0}return ++mv<=20};
+
+/* ---------- قيمة كل قسم ---------- */
+function valOf(k,card){const f=FF();
+  if(k==='acc'){const x=$1('#xoa .xoa2v',card)||$1('.xsel .xl',card);let t=x?(x.textContent||'').trim():'';if(!t||/^—|^اختر/.test(t))t='اختر';return t}
+  if(k==='pay'){const s=$1('#sheet #f-m'),m=M((s&&s.value)||f.method);let t=m?m.name:'اختر';if(f.spl&&f.spl.length)t+=' + '+f.spl.length+' حساب';return t}
+  if(k==='when'){const d=($1('#sheet #f-d')||{}).value||f.date,n=(f.files||[]).length;return (d?dmy(d).slice(0,5):'')+' · '+(n?n+' مرفق':'مفيش مرفقات')}
+  return ''}
+function head(card,k,title,ic,cls){let h=card.querySelector(':scope>.z419h');
+  const html=`<span class="zic ${cls}">${svg(ic)}</span><span class="z419t">${esc(title)}</span><span class="z419v">${esc(valOf(k,card))}</span><i class="z419ch"></i>`;
+  if(!h){h=document.createElement('div');h.className='z419h';h.dataset.k=k;card.prepend(h)}
+  else if(card.firstElementChild!==h)card.prepend(h);
+  if(h.innerHTML!==html)h.innerHTML=html;
+  card.classList.add('z419c');card.classList.toggle('z419o',!!st()[k])}
+
+/* ---------- كارت المشاركة ---------- */
+function cur(f){const L=f.zlk||[];if(L.length)return 2;if(f._z419m===2)return 2;if(f.type==='exp'&&f.shf)return 1;return 0}
+function shareHTML(f){const E=f.type==='exp',c=cur(f),L=f.zlk||[],s=r2(L.reduce((q,x)=>q+(+x.a||0),0)),me=fAmt(),left=Math.max(0,r2(me-s));
+  const v=E?(c===2?(L.length?'رجعلي '+N(s)+' · الفعلي '+N(left):'رجعلي فعلًا'):c===1?'هيرجعلي':'عادي'):(c===2?(L.length?'مقابل مصروف · '+N(s):'مقابل مصروف'):'عادي');
+  const segs=E?[[0,'عادي'],[1,'هيرجعلي'],[2,'رجعلي فعلًا']]:[[0,'عادي'],[2,'مقابل مصروف']];
+  let b=`<div class="z419sg">${segs.map(([k,l])=>`<span class="${k===c?'on':''}" onclick="z419M(${k})">${l}</span>`).join('')}</div>`;
+  if(c===0)b+=`<div class="z419mt">${E?'مصروف عادي، ومحسوب عليك كله.':'تحصيل عادي، وبيدخل في التحصيلات الفعلي.'}</div>`;
+  if(E&&c===1){const on=!!(f.zsh&&f.zsh.on);
+    b+=`<div class="z419mt">المصروف هيظهر في التحصيل لما تختار «مقابل مصروف».</div>`+
+      ($1('#sheet #zsh')?`<div class="z419r" onclick="z419P()"><span>👤 حدد الأشخاص ونصيب كل واحد</span><small>${on?'متحدد ✓':'اختياري'}</small><i class="z419ch"></i></div>`:'')}
+  if(c===2){b+=L.map((x,i)=>{const t=S.txs.find(y=>y&&y.id===x.id),n=t?nmOf(t):'معاملة اتمسحت';
+      return `<div class="z419li"><i class="z419av">${esc((String(n)[0]||'?').toUpperCase())}</i><span><b>${esc(n)}</b><small>${t?dmy(t.date):''}</small></span><em dir="ltr">${N(x.a)}</em><button type="button" onclick="z419D(${i})">✕</button></div>`}).join('')
+      ||`<div class="z419mt">${E?'لسه ما ربطتش التحصيل اللي رجعلك.':'لسه ما اخترتش المصروف.'}</div>`;
+    b+=`<div class="z419add" onclick="z419L()">🔗 ${L.length?(E?'اربط تحصيل تاني':'اربط مصروف تاني'):(E?'اربط التحصيل اللي رجعلك':'اختار المصروف')}</div>`;
+    if(L.length)b+=`<div class="z419tot"><span>${E?'الفعلي عليك':'الباقي تحصيل فعلي'}</span><b dir="ltr">${N(left)}</b></div>`;
+    if(!E&&L.length)b+=`<div class="z419mt">مش هيتحسب دخل، وهيقلل المصروف الفعلي.</div>`}
+  return {v,b}}
+function shareMount(zf){const f=FF();let c=document.getElementById('z419s');
+  if(!okF()){if(c)c.remove();return}
+  if(f.shf==null){const o=f.id&&S.txs.find(t=>t&&t.id===f.id);f.shf=!!(o&&o.shf)}
+  const at=document.getElementById('zlk')||$1(':scope>.zc-acc',zf);if(!at||at.parentElement!==zf)return;
+  if(!c){c=document.createElement('div');c.id='z419s';c.className='zc z419c'}
+  if(c.previousElementSibling!==at&&mvOk())at.after(c);
+  const E=f.type==='exp',r=shareHTML(f);
+  const html=`<div class="z419h" data-k="share"><span class="zic zc1">${svg(E?'users':'link')}</span><span class="z419t">${E?'المشاركة':'مقابل مصروف؟'}</span><span class="z419v">${esc(r.v)}</span><i class="z419ch"></i></div><div class="z419b">${r.b}</div>`;
+  if(c.innerHTML!==html)c.innerHTML=html;c.classList.toggle('z419o',!!st().share)}
+
+window.z419M=async function(k){const f=FF();if(!f)return;const L=f.zlk||[];
+  if(k!==2&&L.length){if(!await ask('تشيل الربط؟','اللي اتربط بالمعاملة دي هيتشال منها.',{icon:'🔗',ok:'شيل الربط',cancel:'لأ'}))return;f.zlk=[];f.zlkDirty=1}
+  f._z419m=k;if(f.type==='exp')f.shf=k>0;
+  if(k===0&&f.zsh&&f.zsh.on){const cb=$1('#sheet #zsh input[type=checkbox]');if(cb){cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}))}}
+  st().share=true;paint();if(k===2&&!(f.zlk&&f.zlk.length))setTimeout(z419L,80)};
+window.z419L=function(){const f=FF();if(!f)return;try{if(f.type==='inc'&&window.zShfL)zShfL();else zlkOpen()}catch(e){console.error('419 link',e)}};
+window.z419D=function(i){try{zlkDel(i)}catch(e){const f=FF();if(f&&f.zlk){f.zlk.splice(i,1);f.zlkDirty=1}}paint()};
+window.z419P=function(){const cb=$1('#sheet #zsh input[type=checkbox]');if(!cb)return toast('المشاركين مش متاحين هنا');
+  cb.checked=!cb.checked;cb.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(paint,80)};
+
+/* ---------- فتح وقفل الأقسام ---------- */
+document.addEventListener('click',e=>{const h=e.target&&e.target.closest&&e.target.closest('#sheet .z419h');if(!h)return;
+  const k=h.dataset.k,c=h.parentElement,s=st();s[k]=!s[k];c.classList.toggle('z419o',!!s[k])},true);
+
+/* ---------- التشغيل ---------- */
+let busy=false;
+function paint(){const sz=$1('#sheet.open:not(.zoff) .sz'),f=FF();if(!sz||!f||(f.type!=='exp'&&f.type!=='inc'))return;
+  const zf=$1('#zform',sz);if(!zf||!$1('#f-amt',sz)||busy)return;busy=true;
+  try{const I=f.type==='inc';
+    [['acc','.zc-acc','التفاصيل','book','zc3'],['pay','.zc-pay',I?'الاستلام':'الدفع','wallet','zc3'],['when','.zc-when','الوقت والمرفقات','cal','zc4']]
+      .forEach(([k,s,t,ic,cl])=>{const c=$1(':scope>'+s,zf);if(c)head(c,k,t,ic,cl)});
+    $$(':scope>.zng',zf).forEach((g,i)=>{const p=g.previousElementSibling,t=p&&p.classList.contains('zsec')?(p.textContent||'').trim():'إعدادات';head(g,'g'+i,t||'إعدادات','tune','zc2')});
+    shareMount(zf)}catch(e){console.error('419',e)}
+  setTimeout(()=>{busy=false},0)}
+try{const _tf=txForm;txForm=function(){const r=_tf.apply(this,arguments);setTimeout(paint,280);return r}}catch(e){}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{if(busy)return;clearTimeout(t);t=setTimeout(paint,120)}).observe(sh,{childList:true,subtree:true})})();
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#sheet'))setTimeout(paint,40)},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='f-amt')setTimeout(paint,40)},true);
+
+const P='html body #sheet#sheet#sheet:not(.zoff) .sz';
+const css=document.createElement('style');css.id='z419css';css.textContent=`
+${P} #zform .zsec{display:none!important}
+${P} #zform>#zlk,${P} #zform #zshf{display:none!important}
+${P} #zchips .zch-sh{display:none!important}
+${P} #zform .z419c{padding:0 12px!important}
+${P} #zform .z419c:not(.z419o)>:not(.z419h){display:none!important}
+${P} #zform .z419h{display:flex!important;align-items:center;gap:10px;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${P} #zform .z419o>.z419h{border-bottom:1px solid rgba(255,255,255,.05)}
+${P} #zform .z419t{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#e6ebf5}
+${P} #zform .z419v{font-size:12.5px;color:#94a3b8;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+${P} #zform .z419ch{display:inline-block;width:7px;height:7px;border-left:2px solid #64748b;border-bottom:2px solid #64748b;transform:rotate(45deg);transition:transform .2s;flex:none;margin:0 4px}
+${P} #zform .z419o>.z419h .z419ch{transform:rotate(-45deg)}
+${P} #z419s .z419b{padding:2px 0 12px}
+${P} #z419s .z419sg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:#0f1729;border-radius:12px;padding:3px;margin:10px 0}
+${P} #z419s .z419sg span{text-align:center;padding:9px 2px;border-radius:9px;font-size:12.5px;font-weight:700;color:#94a3b8;cursor:pointer}
+${P} #z419s .z419sg span.on{background:#0d9488;color:#fff}
+${P} #z419s .z419mt{font-size:12px;color:#64748b;line-height:1.7;padding:2px 2px 4px}
+${P} #z419s .z419r{display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid rgba(255,255,255,.05);margin-top:6px;cursor:pointer}
+${P} #z419s .z419r span{flex:1;font-size:13.5px;color:#cbd5e1}
+${P} #z419s .z419r small{font-size:11.5px;color:#64748b}
+${P} #z419s .z419li{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid rgba(255,255,255,.05)}
+${P} #z419s .z419av{font-style:normal;width:32px;height:32px;flex:none;border-radius:10px;background:rgba(20,184,166,.16);color:#6ee7b7;display:flex;align-items:center;justify-content:center;font-weight:800}
+${P} #z419s .z419li span{flex:1;min-width:0}
+${P} #z419s .z419li b{display:block;font-size:14px;font-weight:600;color:#e6ebf5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${P} #z419s .z419li small{display:block;font-size:11.5px;color:#64748b}
+${P} #z419s .z419li em{font-style:normal;font-weight:700;color:#6ee7b7;white-space:nowrap}
+${P} #z419s .z419li button{width:28px;height:28px;flex:none;border-radius:50%;border:0;background:rgba(239,68,68,.15);color:#f87171;cursor:pointer;padding:0;min-height:0}
+${P} #z419s .z419add{text-align:center;color:#5eead4;font-size:13px;font-weight:700;padding:12px 0;cursor:pointer}
+${P} #z419s .z419tot{display:flex;justify-content:space-between;align-items:center;background:#0f1729;border-radius:12px;padding:10px 12px}
+${P} #z419s .z419tot span{color:#94a3b8;font-size:13px}
+${P} #z419s .z419tot b{font-size:15px;font-weight:700;color:#e6ebf5}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.419',e)}
+/* ========== نهاية 2.21.419 ========== */
 
 /* نهاية fix.js */
 
