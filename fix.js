@@ -21929,6 +21929,68 @@ try{const _vh=vHome;vHome=function(){let h=_vh.apply(this,arguments);try{if(type
 try{if(view==='home')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.412',e)}
 /* ========== نهاية 2.21.412 ========== */
+/* ========== 2.21.413 · الرئيسية الجديدة: التحصيلات والمصروفات كروت لوحدها + شريط بدل الدايرة ========== */
+try{XVER2='2.21.413';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const CC=502.65;
+const hidAm=()=>{try{return !!amtHidden()}catch(e){return false}};
+const kid=t=>!!(t.feeOf||t.splOf||t.tipOf||t.ztipOf||t.payFeeOf);
+const SV={dn:'<path d="M17 7 7 17M16 17H7V8"/>',up:'<path d="M7 17 17 7M8 7h9v9"/>'};
+const sv=k=>'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SV[k]+'</svg>';
+function counts(){let i=0,x=0;try{keyTx(ym(cur.y,cur.m)).forEach(t=>{if(!t||t.del||t.pend||t.xpre||kid(t))return;if(t.type==='inc')i++;else if(t.type==='exp')x++})}catch(e){}return{i,x}}
+function remake(h){if(typeof h!=='string'||h.indexOf('znh-ring')<0)return h;
+  const tp=document.createElement('template');tp.innerHTML=h;const R=tp.content;
+  const hero=R.querySelector('.znh-hero'),ring=R.querySelector('.znh-ring'),ps=R.querySelector('.znh-ps');if(!hero||!ring||!ps)return h;
+  const rc=ring.querySelector('.znh-rc'),n=rc&&rc.querySelector('.n'),em=rc&&rc.querySelector('em'),st=rc&&rc.querySelector('small b');
+  const neg=!!(st&&/عجز/.test(st.textContent||'')),hid=hidAm();
+  const cA=ring.querySelector('circle.a'),cO=ring.querySelector('circle.o');let pct=0;
+  if(cA)pct=(CC-(+cA.getAttribute('data-off')||CC))/CC;if(cO){const o=+cO.getAttribute('data-off');if(o<CC-.01)pct+=(CC-o)/CC}
+  const w=Math.max(0,Math.min(100,Math.round(pct*100)));
+  const top=document.createElement('div');top.className='z413-in';
+  top.innerHTML=`<div class="z413-hr"><span>الناتج الفعلي · ${esc(MONTHS[cur.m-1])}</span><span class="z413-tg${neg?' n':''}">${neg?'عجز':'فايض'}</span></div>
+  <div class="z413-net${neg?' n':''}" dir="ltr">${n?n.innerHTML:''} <em>ج.م</em></div>
+  ${hid?'':`<div class="z413-bar"><i class="${pct>1?'o':''}" style="width:${w}%"></i></div>`}
+  <div class="z413-ms">${em?em.innerHTML:''}</div>`;
+  hero.setAttribute('onclick','zNhRep()');ring.replaceWith(top);
+  const B=ps.querySelectorAll('.znh-p b'),c=counts();
+  const card=(k,lab,ik,val,cnt,js)=>`<button type="button" class="z413-c ${k}" onclick="${js}"><span class="z413-ct"><i>${sv(ik)}</i><span>${lab}</span><b>‹</b></span><span class="z413-v" dir="ltr">${val}</span><small>${cnt} عملية</small></button>`;
+  const io=document.createElement('div');io.className='z413-io';
+  io.innerHTML=card('i','التحصيلات','dn',B[0]?B[0].innerHTML:'',c.i,"go('col')")+card('x','المصروفات','up',B[1]?B[1].innerHTML:'',c.x,"go('exps')");
+  ps.remove();hero.after(io);
+  const d=document.createElement('div');d.appendChild(R);return d.innerHTML}
+try{const _vh=vHome;vHome=function(){const h=_vh.apply(this,arguments);try{return remake(h)}catch(e){console.error('413 home',e);return h}}}catch(e){console.error('413 wrap',e)}
+
+const V='html body main#view .znh';
+const css=document.createElement('style');css.id='z413css';css.textContent=`
+${V} .znh-hero{cursor:pointer;padding:16px!important}
+${V} .z413-in{position:relative}
+${V} .z413-hr{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#ccfbf1}
+${V} .z413-tg{font-size:11.5px;background:rgba(0,0,0,.22);color:#a7f3d0;border-radius:999px;padding:3px 10px}
+${V} .z413-tg.n{color:#fecaca}
+${V} .z413-net{font-size:34px;font-weight:800;color:#a7f3d0;text-align:right;margin:6px 0 2px;font-variant-numeric:tabular-nums;line-height:1.3}
+${V} .z413-net.n{color:#fecaca}
+${V} .z413-net em{font-style:normal;font-size:14px;font-weight:600;color:#ccfbf1}
+${V} .z413-bar{height:8px;background:rgba(0,0,0,.25);border-radius:4px;overflow:hidden;margin:12px 0 6px}
+${V} .z413-bar i{display:block;height:100%;background:#5eead4;border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+${V} .z413-bar i.o{background:#fca5a5}
+${V} .z413-ms{font-size:12px;color:#ccfbf1;line-height:1.6}
+${V} .z413-io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+${V} .z413-c{font:inherit;text-align:right;background:#121a2b;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;color:#e6ebf5;cursor:pointer;min-width:0;box-shadow:none}
+${V} .z413-c:active{background:#18223a}
+${V} .z413-ct{display:flex;align-items:center;gap:8px;font-size:13px;color:#cbd5e1}
+${V} .z413-ct>span{flex:1;min-width:0}
+${V} .z413-ct i{width:30px;height:30px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center}
+${V} .z413-c.i .z413-ct i{background:rgba(52,211,153,.14);color:#6ee7b7}
+${V} .z413-c.x .z413-ct i{background:rgba(239,68,68,.16);color:#fca5a5}
+${V} .z413-ct b{color:#64748b;font-size:18px;font-weight:400}
+${V} .z413-v{display:block;font-size:20px;font-weight:700;margin-top:14px;font-variant-numeric:tabular-nums}
+${V} .z413-c.i .z413-v{color:#6ee7b7}
+${V} .z413-c.x .z413-v{color:#fca5a5}
+${V} .z413-c small{display:block;font-size:11px;color:#64748b;margin-top:2px}
+`;document.head.appendChild(css);
+try{if(view==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.413',e)}
+/* ========== نهاية 2.21.413 ========== */
 
 /* نهاية fix.js */
 
