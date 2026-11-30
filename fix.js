@@ -21679,78 +21679,7 @@ try{const _zr=window.zwRow;if(_zr)window.zwRow=function(x){let h=_zr.apply(this,
   if(tp&&typeof h==='string')h=h.replace('</small>',' · 🎁 + إكرامية '+num(tp.amount)+'</small>')}catch(e){}return h}}catch(e){}
 })()}catch(e){console.error('fix 2.21.403',e)}
 /* ========== نهاية 2.21.403 ========== */
-/* ========== 2.21.407 · ليها مشاركة + مقابل مصروف / مقابل تحصيل ========== */
-try{XVER2='2.21.407';XVBUILD2='30/11/2026 - 11:30 م'}catch(e){}
-try{(function(){
-const FF=()=>{try{return F}catch(e){return null}};
-const isKid=t=>!!(t&&(t.splOf||t.feeOf||t.tipOf||t.ztipOf||t.payFeeOf));
-function okF(){const f=FF();if(!f||(f.type!=='exp'&&f.type!=='inc')||f.isLoan||f.xtype==='tip')return false;
-  const o=f.id&&S.txs.find(t=>t&&t.id===f.id);return !(o&&(isKid(o)||o.xlno||o.xlnp))}
 
-/* ---------- المفتاح والزرارين ---------- */
-function html(f){const E=f.type==='exp',lk=!!(f.zlk&&f.zlk.length);
-  return `<div class="zshf-r"><span>👥 ليها مشاركة</span><label class="zsw2"><input type="checkbox" ${f.shf?'checked':''} onchange="zShfT(this.checked)"><i></i></label></div>
-  <div class="zshf-s"><button type="button" class="${lk?'':'on'}" onclick="zShfN()">${E?'🛒 مصروف عادي':'💵 تحصيل عادي'}</button><button type="button" class="${lk?'on':''}" onclick="zShfL()">🔗 ${E?'مقابل تحصيل':'مقابل مصروف'}</button></div>`}
-function mount(){if(!okF())return;const f=FF(),zl=document.getElementById('zlk');if(!zl)return;
-  if(f.shf==null){const o=f.id&&S.txs.find(t=>t&&t.id===f.id);f.shf=!!(o&&o.shf)}
-  let b=document.getElementById('zshf');const h=html(f);
-  if(!b){b=document.createElement('div');b.id='zshf';b.className='zc'}
-  if(b.nextElementSibling!==zl)zl.before(b);if(b.innerHTML!==h)b.innerHTML=h}
-window.zShfT=function(v){const f=FF();if(f)f.shf=!!v};
-window.zShfN=async function(){const f=FF();if(!f)return;
-  if(f.zlk&&f.zlk.length){if(!await ask('تشيل الربط؟','المعاملة هتبقى عادية ومش مربوطة بحاجة.',{icon:'🔗',ok:'شيل الربط',cancel:'لأ'}))return;f.zlk=[];f.zlkDirty=1}
-  try{grab()}catch(e){}SHKEEP=1;txForm()};
-
-/* ---------- شاشة الربط: اللي معلّم عليه بس ---------- */
-let FIL=false,OB=null;
-function filt(){const ov=document.getElementById('zlkov');if(!ov||!ov.classList.contains('on'))return;
-  const L=[...ov.querySelectorAll('#zl-list .zl-bx')];let vis=0;
-  L.forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/zlkSel\('([^']+)'\)/),t=m&&S.txs.find(x=>x&&x.id===m[1]);
-    const show=!FIL||!!(t&&t.shf);const v=show?'':'none';if(b.style.display!==v)b.style.display=v;if(show)vis++});
-  let n=document.getElementById('zshf-n');
-  if(FIL){const ls=document.getElementById('zl-list');if(!ls)return;
-    if(!n){n=document.createElement('div');n.id='zshf-n';n.className='zl-mt';ls.before(n)}
-    const h=(vis?'👥 اللي معلّم عليه «ليها مشاركة» بس':'مفيش حاجة معلّم عليها «ليها مشاركة» هنا')+' · <button type="button" class="mini" onclick="zShfAll()">اعرض الكل</button>';
-    if(n.innerHTML!==h)n.innerHTML=h}
-  else if(n)n.remove()}
-window.zShfAll=function(){FIL=false;filt()};
-window.zShfL=function(){FIL=true;try{zlkOpen()}catch(e){console.error('407 open',e)}
-  const ov=document.getElementById('zlkov');if(ov&&!OB){OB=new MutationObserver(()=>{clearTimeout(OB.t);OB.t=setTimeout(filt,20)});OB.observe(ov,{childList:true,subtree:true})}
-  setTimeout(filt,30);setTimeout(filt,200)};
-try{const _c=window.zlkClose;if(_c)window.zlkClose=function(){FIL=false;return _c.apply(this,arguments)}}catch(e){}
-
-/* ---------- الحفظ ---------- */
-try{const _st=saveTx;saveTx=async function(){const f=FF(),on=!!(f&&f.shf),fid=f&&f.id,kind=f&&f.type,mounted=!!document.getElementById('zshf'),before=new Set(S.txs.map(t=>t&&t.id));
-  const r=await _st.apply(this,arguments);
-  try{if(mounted){const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open')&&document.getElementById('f-amt'))return r;
-    const t=fid?S.txs.find(x=>x&&x.id===fid):S.txs.filter(x=>x&&!before.has(x.id)&&x.type===kind&&!isKid(x)).pop();
-    if(t&&!!t.shf!==on){if(on)t.shf=1;else delete t.shf;save()}}}catch(e){console.error('407 save',e)}
-  return r}}catch(e){}
-
-/* ---------- العلامة في القايمة ---------- */
-try{const _zr=window.zwRow;if(_zr)window.zwRow=function(x){let h=_zr.apply(this,arguments);try{if(x&&x.t&&x.t.shf&&typeof h==='string')h=h.replace('</small>',' · 👥 ليها مشاركة</small>')}catch(e){}return h}}catch(e){}
-
-/* ---------- التشغيل ---------- */
-try{const _tf=txForm;txForm=function(){const r=_tf.apply(this,arguments);try{mount()}catch(e){console.error('407 form',e)}return r}}catch(e){}
-(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
-  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{try{mount()}catch(e){}},90)}).observe(sh,{childList:true,subtree:true})})();
-
-const P='html body #sheet#sheet#sheet';
-const css=document.createElement('style');css.id='z407css';css.textContent=`
-${P} #zshf{background:#151e31!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:18px!important;padding:4px 12px!important;margin:0 0 10px!important}
-${P} #zshf .zshf-r{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:14.5px;font-weight:600;color:#e6ebf5}
-${P} #zshf .zsw2{margin:0!important;padding:0!important;cursor:pointer}
-${P} #zshf .zsw2 input{display:none!important}
-${P} #zshf .zsw2 i{display:inline-block;width:44px;height:26px;border-radius:999px;background:#2b3a52;position:relative;transition:background .2s}
-${P} #zshf .zsw2 i::after{content:'';position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .2s}
-${P} #zshf .zsw2 input:checked+i{background:#14b8a6}
-${P} #zshf .zsw2 input:checked+i::after{right:22px}
-${P} #zshf .zshf-s{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 0 10px}
-${P} #zshf .zshf-s button{border:1px solid rgba(255,255,255,.08);background:#18223a;color:#cbd5e1;border-radius:12px;padding:9px 4px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-${P} #zshf .zshf-s button.on{background:#15303a;border-color:#5eead4;color:#5eead4}
-`;document.head.appendChild(css);
-})()}catch(e){console.error('fix 2.21.407',e)}
-/* ========== نهاية 2.21.407 ========== */
 /* ========== 2.21.408 · شاشة الإشعارات الجديدة ========== */
 try{XVER2='2.21.408';XVBUILD2='30/11/2026 - 11:55 م'}catch(e){}
 try{(function(){
@@ -22403,6 +22332,76 @@ window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target
   e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();go()},true);
 })()}catch(e){console.error('fix 2.21.417',e)}
 /* ========== نهاية 2.21.417 ========== */
+/* ========== 2.21.418 · ليها مشاركة + مقابل مصروف / مقابل تحصيل (بدل 407 · من غير رعشة) ========== */
+try{XVER2='2.21.418';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const FF=()=>{try{return F}catch(e){return null}};
+const isKid=t=>!!(t&&(t.splOf||t.feeOf||t.tipOf||t.ztipOf||t.payFeeOf));
+function okF(){const f=FF();if(!f||(f.type!=='exp'&&f.type!=='inc')||f.isLoan||f.xtype==='tip')return false;
+  const o=f.id&&S.txs.find(t=>t&&t.id===f.id);return !(o&&(isKid(o)||o.xlno||o.xlnp))}
+
+/* الكارت: بيتحط بعد كارت الربط مرة واحدة ومش بيتحرك */
+function html(f){const E=f.type==='exp',lk=!!(f.zlk&&f.zlk.length);
+  return `<div class="zshf-r"><span>👥 ليها مشاركة</span><label class="zsw2"><input type="checkbox" ${f.shf?'checked':''} onchange="zShfT(this.checked)"><i></i></label></div>
+  <div class="zshf-s"><button type="button" class="${lk?'':'on'}" onclick="zShfN()">${E?'🛒 مصروف عادي':'💵 تحصيل عادي'}</button><button type="button" class="${lk?'on':''}" onclick="zShfL()">🔗 ${E?'مقابل تحصيل':'مقابل مصروف'}</button></div>`}
+function mount(){if(!okF())return;const f=FF(),sh=document.getElementById('sheet');if(!sh)return;
+  if(f.shf==null){const o=f.id&&S.txs.find(t=>t&&t.id===f.id);f.shf=!!(o&&o.shf)}
+  let b=document.getElementById('zshf');const h=html(f);
+  if(b){if(b.innerHTML!==h)b.innerHTML=h;return}
+  const zl=document.getElementById('zlk');if(!zl)return;
+  b=document.createElement('div');b.id='zshf';b.className='zc';b.innerHTML=h;zl.after(b)}
+window.zShfT=function(v){const f=FF();if(f)f.shf=!!v};
+window.zShfN=async function(){const f=FF();if(!f)return;
+  if(f.zlk&&f.zlk.length){if(!await ask('تشيل الربط؟','المعاملة هتبقى عادية ومش مربوطة بحاجة.',{icon:'🔗',ok:'شيل الربط',cancel:'لأ'}))return;f.zlk=[];f.zlkDirty=1}
+  try{grab()}catch(e){}SHKEEP=1;txForm()};
+
+/* شاشة الربط: اللي معلّم عليه بس */
+let FIL=false,OB=null;
+function filt(){const ov=document.getElementById('zlkov');if(!ov||!ov.classList.contains('on'))return;
+  let vis=0;ov.querySelectorAll('#zl-list .zl-bx').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/zlkSel\('([^']+)'\)/),t=m&&S.txs.find(x=>x&&x.id===m[1]);
+    const show=!FIL||!!(t&&t.shf),v=show?'':'none';if(b.style.display!==v)b.style.display=v;if(show)vis++});
+  let n=document.getElementById('zshf-n');
+  if(FIL){const ls=document.getElementById('zl-list');if(!ls)return;if(!n){n=document.createElement('div');n.id='zshf-n';n.className='zl-mt';ls.before(n)}
+    const h=(vis?'👥 اللي معلّم عليه «ليها مشاركة» بس':'مفيش حاجة معلّم عليها «ليها مشاركة» هنا')+' · <button type="button" class="mini" onclick="zShfAll()">اعرض الكل</button>';
+    if(n.innerHTML!==h)n.innerHTML=h}else if(n)n.remove()}
+window.zShfAll=function(){FIL=false;filt()};
+window.zShfL=function(){FIL=true;try{zlkOpen()}catch(e){console.error('418 open',e)}
+  const ov=document.getElementById('zlkov');if(ov&&!OB){OB=new MutationObserver(()=>{clearTimeout(OB.t);OB.t=setTimeout(filt,20)});OB.observe(ov,{childList:true,subtree:true})}
+  setTimeout(filt,30);setTimeout(filt,200)};
+try{const _c=window.zlkClose;if(_c)window.zlkClose=function(){FIL=false;return _c.apply(this,arguments)}}catch(e){}
+
+/* الحفظ */
+try{const _st=saveTx;saveTx=async function(){const f=FF(),on=!!(f&&f.shf),fid=f&&f.id,kind=f&&f.type,mounted=!!document.getElementById('zshf'),before=new Set(S.txs.map(t=>t&&t.id));
+  const r=await _st.apply(this,arguments);
+  try{if(mounted){const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open')&&document.getElementById('f-amt'))return r;
+    const t=fid?S.txs.find(x=>x&&x.id===fid):S.txs.filter(x=>x&&!before.has(x.id)&&x.type===kind&&!isKid(x)).pop();
+    if(t&&!!t.shf!==on){if(on)t.shf=1;else delete t.shf;save()}}}catch(e){console.error('418 save',e)}
+  return r}}catch(e){}
+
+/* العلامة في القايمة */
+try{const _zr=window.zwRow;if(_zr)window.zwRow=function(x){let h=_zr.apply(this,arguments);try{if(x&&x.t&&x.t.shf&&typeof h==='string'&&h.indexOf('ليها مشاركة')<0)h=h.replace('</small>',' · 👥 ليها مشاركة</small>')}catch(e){}return h}}catch(e){}
+
+/* التشغيل: مرة بعد ما الفورم يترسم، ومرة لو الفورم اتعمل من جديد */
+try{const _tf=txForm;txForm=function(){const r=_tf.apply(this,arguments);setTimeout(()=>{try{mount()}catch(e){}},350);return r}}catch(e){}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{if(document.getElementById('zshf'))return;clearTimeout(t);t=setTimeout(()=>{try{mount()}catch(e){}},350)}).observe(sh,{childList:true,subtree:true})})();
+
+const P='html body #sheet#sheet#sheet';
+const css=document.createElement('style');css.id='z418css';css.textContent=`
+${P} #zshf{background:#151e31!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:18px!important;padding:4px 12px!important;margin:0 0 10px!important}
+${P} #zshf .zshf-r{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:14.5px;font-weight:600;color:#e6ebf5}
+${P} #zshf .zsw2{margin:0!important;padding:0!important;cursor:pointer}
+${P} #zshf .zsw2 input{display:none!important}
+${P} #zshf .zsw2 i{display:inline-block;width:44px;height:26px;border-radius:999px;background:#2b3a52;position:relative;transition:background .2s}
+${P} #zshf .zsw2 i::after{content:'';position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .2s}
+${P} #zshf .zsw2 input:checked+i{background:#14b8a6}
+${P} #zshf .zsw2 input:checked+i::after{right:22px}
+${P} #zshf .zshf-s{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 0 10px}
+${P} #zshf .zshf-s button{border:1px solid rgba(255,255,255,.08);background:#18223a;color:#cbd5e1;border-radius:12px;padding:9px 4px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+${P} #zshf .zshf-s button.on{background:#15303a;border-color:#5eead4;color:#5eead4}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.418',e)}
+/* ========== نهاية 2.21.418 ========== */
 
 /* نهاية fix.js */
 
