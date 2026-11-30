@@ -22381,6 +22381,17 @@ ${V} .zcc-pv>summary::-webkit-details-marker{display:none}
 try{let v='';try{v=view}catch(e){}if(v==='xcc'||v==='zcc'||v==='home')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.415',e)}
 /* ========== نهاية 2.21.415 ========== */
+$f='D:\Private\DE Tech Solutions\masrofi\fix.js'
+$t=[IO.File]::ReadAllText($f,[Text.Encoding]::UTF8)
+$a=$t.IndexOf('/* ========== 2.21.416 ',[StringComparison]::Ordinal)
+$m='2.21.416 ========== */'
+$e=if($a -ge 0){$t.IndexOf($m,$a+30,[StringComparison]::Ordinal)}else{-1}
+if($a -lt 0 -or $e -lt 0){Write-Host 'Patch 416 not found - nothing to remove' -ForegroundColor Yellow}else{
+Copy-Item $f "$f.bak416" -Force
+$t=$t.Substring(0,$a)+$t.Substring($e+$m.Length)
+[IO.File]::WriteAllText($f,$t,(New-Object System.Text.UTF8Encoding($false)))
+Write-Host 'Patch 416 removed' -ForegroundColor Green
+& 'D:\Private\DE Tech Solutions\masrofi\update-readme.ps1'}
 
 /* نهاية fix.js */
 
