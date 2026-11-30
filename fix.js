@@ -21862,6 +21862,40 @@ ${Q} .znf-f span{cursor:pointer}
 `;document.head.appendChild(css);
 })()}catch(e){console.error('fix 2.21.408',e)}
 /* ========== نهاية 2.21.408 ========== */
+/* ========== 2.21.409 · التحصيل المربوط بمصروف يقفل ميعاده الثابت + رقم الجرس ========== */
+try{XVER2='2.21.409';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return isoD(x)};
+
+/* ---------- الميعاد الثابت يتقفل بالتحصيل المربوط ---------- */
+function link(){let ch=false;const used=new Set();
+  (S.cats||[]).forEach(c=>{if(c&&c.st)Object.values(c.st).forEach(s=>{if(s&&s.txId)used.add(s.txId)})});
+  T(()=>pendAll(),[]).forEach(x=>{const o=x&&x.o,r=o&&o.r;if(!r||r.kind!=='inc'||!o.date)return;const m=String(o.date).slice(0,7);
+    const t=S.txs.find(t=>t&&!t.del&&!t.pend&&t.type==='inc'&&t.rmb&&t.cat===r.id&&!used.has(t.id)&&String(t.acm||t.date||'').slice(0,7)===m);
+    if(!t)return;used.add(t.id);r.st=r.st||{};r.st[o.k]={st:'done',txId:t.id,at:Date.now()};ch=true});
+  return ch}
+try{if(link())save()}catch(e){console.error('409 link',e)}
+try{const _rn=render;render=function(){try{if(link())save()}catch(e){console.error('409 link',e)}const r=_rn.apply(this,arguments);try{pb()}catch(e){}return r}}catch(e){}
+
+/* ---------- رقم الجرس = اللي محتاج تتصرف فيه ---------- */
+function cnt(){const td=today(),tm=addD(td,1),lead=Math.max(1,+((S.settings.znh||{}).lead)||3),lim=addD(td,lead),sn=S.settings.znf||{},seen=new Set();let n=0,imp=false;
+  const add=(id,d)=>{if(!d||seen.has(id))return;seen.add(id);if(d>lim||(sn[id]&&sn[id]>td))return;n++;if(d<=tm)imp=true};
+  T(()=>pendAll(),[]).forEach(x=>{if(x.o&&x.o.r)add('o:'+x.o.r.id+':'+x.o.k,x.o.date);else if(x.t&&x.t.pend)add('t:'+x.t.id,x.t.date)});
+  for(let i=-3;i<=1;i++){const k=addMonths(NKM+'-01',i).slice(0,7);T(()=>xInstDue(k),[]).forEach(z=>{if(z&&z.it)add('i:'+z.it.id,z.it.due)})}
+  T(()=>xCcAccts(),[]).forEach(m=>{const k=T(()=>xCcCalc(m.id),null);if(k&&k.due>.009&&k.dd)add('c:'+m.id+':'+k.dd,k.dd)});
+  T(()=>XLN(),[]).forEach(l=>{if(!l||l.del||!(T(()=>xLnRem(l),0)>.009))return;const nx=T(()=>xLnNext(l),null);if(nx&&nx.d)add('l:'+l.id+':'+nx.d,nx.d)});
+  [NKM,addMonths(NKM+'-01',1).slice(0,7)].forEach(k=>T(()=>dueList(k,'','exp'),[]).forEach(o=>{if(o&&o.r&&o.s&&o.s.st==='wait')add('o:'+o.r.id+':'+o.k,o.date)}));
+  T(()=>alerts(),[]).forEach(a=>{if(/^u-/.test(String(a.id))&&!T(()=>READ[a.id],false))n++});
+  return{n,imp}}
+function pb(){const e=document.getElementById('znhbell');if(!e)return;const c=cnt();let b=e.querySelector('b');
+  if(c.n){if(!b){b=document.createElement('b');e.appendChild(b)}if(b.textContent!==String(c.n))b.textContent=c.n}else if(b)b.remove();
+  e.classList.toggle('r',c.imp);const pu=e.querySelector('.znh-pu');
+  if(!c.imp&&pu)pu.remove();if(c.imp&&!pu)e.insertAdjacentHTML('beforeend','<i class="znh-pu" style="background:#f87171;color:#f87171"></i>')}
+try{const _ub=updateBell;updateBell=function(){const r=_ub.apply(this,arguments);try{pb()}catch(e){}return r}}catch(e){}
+try{if(view==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.409',e)}
+/* ========== نهاية 2.21.409 ========== */
 
 /* نهاية fix.js */
 
