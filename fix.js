@@ -21991,6 +21991,396 @@ ${V} .z413-c small{display:block;font-size:11px;color:#64748b;margin-top:2px}
 try{if(view==='home')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.413',e)}
 /* ========== نهاية 2.21.413 ========== */
+/* ========== 2.21.414 · سداد الكريديت الجديد: مطابقة مع البنك ========== */
+try{XVER2='2.21.414';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const N=v=>num(r2(v));
+const PN=v=>{const s=String(v==null?'':v).trim();if(!s)return 0;const x=T(()=>parseNum(s),NaN);return isNaN(x)?0:x};
+const CR=()=>T(()=>xCcAccts(),[]);
+const paidT=t=>T(()=>xCcPaidT(t),!!(t&&t.ccpd));
+const baseOf=id=>T(()=>xCcBaseOf(id),'0000');
+const onCc=(p,id)=>!!(p&&p.acct===id&&(p.cc||p.ptype==='cc'));
+const closed=d=>T(()=>isClosed(d),false);
+let Z=null;
+
+function deb(){return (S.methods||[]).filter(x=>x&&x.active!==false&&!T(()=>xIsCr(x.id),false))}
+function defFrom(id){const cfg=((S.settings.ccpay||{})[id])||{};if(cfg.from&&M(cfg.from))return cfg.from;return T(()=>xCsDeb(id),'')||((deb()[0]||{}).id||'')}
+function init(id,pid){const p=pid&&S.txs.find(x=>x&&x.id===pid),g=T(()=>xCcCfg(id),{lim:0}),bk=Z&&Z.back||'home';
+  Z={id,pid:p?p.id:'',a:p?amtStr(p.amount):'',d:p?p.date:today(),from:p?p.method:defFrom(id),av:'',lim:g.lim?String(g.lim):'',fee:'',sel:new Set(),man:!!p,ign:0,back:bk};
+  if(p)S.txs.forEach(t=>{if(t&&t.ccpd===p.id){if(t.ccfee===p.id)Z.fee=amtStr(t.amount);else Z.sel.add(t.id)}})}
+
+/* المشتريات والأقساط اللي على الكارت ولسه ما اتسددتش */
+function items(){const id=Z.id,base=baseOf(id),out=[];
+  S.txs.forEach(t=>{if(!t||t.type!=='exp'||t.method!==id||t.pend||t.del||t.ccfee)return;const mine=!!(Z.pid&&t.ccpd===Z.pid);
+    if(!mine&&(paidT(t)||t.date<base))return;
+    out.push({k:t.id,n:T(()=>xTxNm(t),'—'),s:t.src&&t.src.k==='i'?'قسط':'',d:t.date,a:+t.amount||0,mine})});
+  (S.plans||[]).forEach(p=>{if(!onCc(p,id))return;(p.items||[]).forEach(it=>{if(it.k==='mnt'||!it.due||it.due>Z.d||it.due<base)return;if(T(()=>itTx(it),null))return;
+    out.push({k:'i:'+p.id+'|'+it.id,n:p.name,s:'قسط · لسه ما اتسجلش',d:it.due,a:+it.amount||0,mine:false})})});
+  return out.sort((a,b)=>a.d.localeCompare(b.d))}
+function auto(L){Z.sel=new Set();let rem=r2(PN(Z.a)-PN(Z.fee));if(!(rem>.009))return;
+  L.filter(x=>x.d<=Z.d).forEach(x=>{if(x.a<=rem+.009){Z.sel.add(x.k);rem=r2(rem-x.a)}})}
+
+/* المطابقة */
+const row=(l,v,c)=>`<div class="zcc-kv"><span>${l}</span><b dir="ltr" class="${c||''}">${v}</b></div>`;
+const note=(ok,t,warn)=>`<div class="zcc-nt ${ok?'ok':warn?'w':'r'}">${t}</div>`;
+function rcHTML(L){const a=PN(Z.a),fee=PN(Z.fee),on=L.filter(x=>Z.sel.has(x.k)),s=r2(on.reduce((q,x)=>q+x.a,0)),left=r2(L.reduce((q,x)=>q+(Z.sel.has(x.k)?0:x.a),0)),d1=r2(a-s-fee);
+  let h=row('العمليات المعلّمة ('+on.length+')',N(s))+(fee?row('مصاريف الكريديت على السداد',N(fee)):'')+row('المبلغ اللي اتخصم',a?N(a):'—');
+  if(a){h+=Math.abs(d1)<.01?note(1,'✓ المعلّم = المبلغ اللي اتخصم'):d1>0?note(0,'فاضل '+N(d1)+' من السداد مش متوزع على عمليات',1):note(0,'المعلّم أكتر من السداد بـ '+N(-d1)+' · شيل علامة من عملية',1);
+    if(d1>.009)h+=`<div class="zcc-bt"><span onclick="zccFeeD1(${d1})">🧾 الـ ${N(d1)} دي مصاريف بنك</span></div>`}
+  h+=`<div class="zcc-sp"></div>`+row('فاضل في Centric',N(left));
+  const lim=PN(Z.lim),hasAv=String(Z.av||'').trim()!=='';
+  if(lim>0&&hasAv){const bank=r2(lim-PN(Z.av)),d2=r2(bank-left);h+=row('فاضل في البنك (الحد − المتاح)',N(bank));
+    if(!Z.ign){h+=Math.abs(d2)<.01?note(1,'✓ رصيدك مطابق للبنك'):d2>0?note(0,'فيه '+N(d2)+' على الكارت مش متسجلة في Centric'):note(0,'فيه '+N(-d2)+' متسجلة في Centric زيادة عن البنك');
+      if(Math.abs(d2)>=.01)h+=`<div class="zcc-bt">${d2>0?`<span onclick="zccAddFee(${d2})">🧾 سجّلها مصاريف كريديت</span><span onclick="zccMiss(${d2})">➕ عملية ناقصة</span>`:`<span onclick="document.getElementById('zcc-ls').scrollIntoView({behavior:'smooth'})">🔍 راجع العمليات</span>`}<span onclick="zccIgn()">تجاهل الفرق</span></div>`}}
+  else h+=`<div class="zcc-hint">اكتب المتاح على الكارت${lim>0?'':' والحد الائتماني'} عشان أطابقلك مع البنك</div>`;
+  return h}
+function paint(){const L=items();document.querySelectorAll('#view .zcc-it').forEach(r=>r.classList.toggle('on',Z.sel.has(r.dataset.k)));
+  const rc=document.getElementById('zcc-rc');if(rc)rc.innerHTML=rcHTML(L)}
+
+/* الشاشة */
+XVW.zcc=()=>{const cr=CR(),bk=(Z&&Z.back&&Z.back!=='zcc'&&Z.back!=='xcc')?Z.back:'home';
+  const head=`<div class="zcc-hd"><button type="button" class="mini" onclick="go('${bk}')">→</button>`;
+  if(!cr.length)return `<div class="zcc">${head}<b>💳 الكريديت</b></div><div class="nempty"><div>💳</div><b>مفيش حساب كريديت</b></div></div>`;
+  if(!Z||!M(Z.id))init(cr[0].id,'');
+  const m=M(Z.id),L=items();if(!Z.man)auto(L);
+  const un=L.filter(x=>!x.mine),tot=r2(un.reduce((q,x)=>q+x.a,0)),pays=T(()=>xCcPays(Z.id),[]).slice(0,15),last=pays[0],lim=PN(Z.lim),base=baseOf(Z.id);
+  const G=new Map();L.forEach(x=>{const k=x.d.slice(0,7);if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+  let h=`<div class="zcc">${head}<b>💳 ${Z.pid?'تعديل سداد '+dmy(Z.d):'سداد '+esc(m.name)}</b><small>${last?'آخر سداد '+dmy(last.date):''}</small></div>`;
+  if(cr.length>1)h+=`<div class="zcc-sg">${cr.map(c=>`<span class="${c.id===Z.id?'on':''}" onclick="zccCard('${c.id}')">${esc(c.name)}</span>`).join('')}</div>`;
+  h+=`<div class="zcc-hero"><small>مسجل على الكارت ولسه ما اتسددش</small><div class="n" dir="ltr">${N(tot)} <em>ج.م</em></div>
+    <div class="zcc-hr"><span>${un.length} عملية${base&&base!=='0000'?' من '+dmy(base):''}</span><span>${lim>0?'الحد '+N(lim):''}</span></div></div>`;
+  h+=`<div class="zcc-lb">1 · السداد اللي اتعمل</div><div class="zcc-cd">
+    <div class="zcc-f"><span>المبلغ اللي اتخصم</span><input inputmode="decimal" dir="ltr" placeholder="0" value="${esc(Z.a)}" oninput="zccIn('a',this.value)"></div>
+    <div class="zcc-f"><span>اتخصم من</span><select onchange="zccIn('from',this.value)">${opt(deb(),Z.from)}</select></div>
+    <div class="zcc-f"><span>التاريخ</span><input type="date" value="${Z.d}" onchange="zccIn('d',this.value)"></div>
+    <div class="zcc-f"><span>المتاح على الكارت دلوقتي</span><input inputmode="decimal" dir="ltr" placeholder="من أبلكيشن البنك" value="${esc(Z.av)}" oninput="zccIn('av',this.value)"></div>
+    ${lim>0&&!Z.editLim?'':`<div class="zcc-f"><span>الحد الائتماني للكارت</span><input inputmode="decimal" dir="ltr" placeholder="0" value="${esc(Z.lim)}" oninput="zccIn('lim',this.value)"></div>`}
+    <div class="zcc-f"><span>مصاريف على السداد (اختياري)</span><input inputmode="decimal" dir="ltr" placeholder="0" value="${esc(Z.fee)}" oninput="zccIn('fee',this.value)"></div></div>`;
+  h+=`<div class="zcc-lb zcc-lr" id="zcc-ls"><span>2 · علّم العمليات اللي السداد ده غطاها</span><span><i onclick="zccAuto()">🔄 تلقائي</i><i onclick="zccNone()">شيل الكل</i></span></div>`;
+  h+=L.length?[...G].map(([k,l])=>`<div class="zcc-cd"><div class="zcc-mh"><span>${esc(mName(k))}</span><b dir="ltr">${N(l.reduce((q,x)=>q+x.a,0))}</b></div>${l.map(x=>`<div class="zcc-it${Z.sel.has(x.k)?' on':''}" data-k="${esc(x.k)}" onclick="zccT(this)"><span class="ck"></span><span class="nm"><b>${esc(x.n)}</b><small>${dmy(x.d)}${x.s?' · '+esc(x.s):''}${x.d>Z.d?' · بعد تاريخ السداد':''}</small></span><b class="am" dir="ltr">${N(x.a)}</b></div>`).join('')}</div>`).join(''):'<div class="zcc-cd"><div class="zcc-hint">مفيش عمليات على الكارت لسه ما اتسددتش</div></div>';
+  h+=`<div class="zcc-lb">3 · المطابقة</div><div class="zcc-cd" id="zcc-rc">${rcHTML(L)}</div>
+  <div class="zcc-go" onclick="zccSave()">${Z.pid?'✅ احفظ التعديل':'✅ سجّل السداد'}</div>
+  <div class="zcc-hint">هيتسجل تحويل من ${esc((M(Z.from)||{}).name||'الحساب')} للكارت، والعمليات المعلّمة تبقى مسددة</div>
+  ${Z.pid?`<div class="zcc-bt"><span onclick="zccNew()">➕ سداد جديد</span><span class="r" onclick="zccDel()">🗑 امسح السداد ده</span></div>`:''}
+  ${pays.length?`<details class="zcc-cd zcc-pv"><summary>📜 السدادات اللي فاتت (${pays.length})</summary>${pays.map(p=>`<div class="zcc-it" onclick="zccLoad('${p.id}')"><span class="nm"><b>${xDW(p.date)}</b><small>من ${esc((M(p.method)||{}).name||'')}</small></span><b class="am" dir="ltr">${N(p.amount)}</b><span class="ed">✏️</span></div>`).join('')}</details>`:''}
+  <div class="zcc-bt"><span onclick="xCcRefund('${Z.id}')">↩️ مرتجع</span><span onclick="xCcTot('${Z.id}')">🧾 إجمالي كشف قديم</span><span onclick="Z414lim()">⚙️ الحد</span></div></div>`;
+  return h};
+
+/* الأزرار */
+window.zccIn=function(k,v){Z[k]=v;if(k==='d'){render();return}if((k==='a'||k==='fee')&&!Z.man)auto(items());if(k==='from'){const e=document.querySelector('#view .zcc-go+.zcc-hint');if(e)e.textContent='هيتسجل تحويل من '+((M(v)||{}).name||'الحساب')+' للكارت، والعمليات المعلّمة تبقى مسددة'}paint()};
+window.zccT=function(el){const k=el.dataset.k;Z.man=true;if(Z.sel.has(k))Z.sel.delete(k);else Z.sel.add(k);paint()};
+window.zccAuto=function(){Z.man=false;auto(items());paint()};
+window.zccNone=function(){Z.man=true;Z.sel.clear();paint()};
+window.zccIgn=function(){Z.ign=1;paint()};
+window.zccFeeD1=function(d){Z.fee=amtStr(r2(PN(Z.fee)+d));render()};
+window.Z414lim=function(){Z.editLim=1;render()};
+window.zccCard=function(id){init(id,'');render()};
+window.zccLoad=function(pid){init(Z.id,pid);render();scrollTo(0,0)};
+window.zccNew=function(){init(Z.id,'');render();scrollTo(0,0)};
+window.zccAddFee=function(d){let dt=Z.d||today();if(closed(dt))dt=today();if(closed(dt))return toast('الشهر مقفول');
+  const c=ensureCat('مصاريف الكريديت','exp');c.active=true;
+  S.txs.push({id:uid(),type:'exp',amount:r2(d),cat:c.id,method:Z.id,via:'card',date:dt,note:'🧾 فرق مع البنك',files:[],created:Date.now(),nofee:1});
+  save();render();toast('🧾 اتسجل '+N(d)+' مصاريف كريديت')};
+window.zccMiss=function(d){try{newTx('exp',1);if(!F)return;F.method=Z.id;F.via='card';F.amount=amtStr(r2(d));SHKEEP=1;txForm();toast('سجّل العملية الناقصة على الكارت')}catch(e){console.error('414 miss',e)}};
+window.zccSave=function(){const c=Z,a=PN(c.a),fee=PN(c.fee),d=c.d;
+  if(!(a>0))return toast('اكتب المبلغ اللي اتخصم');if(!c.from)return toast('اختار الحساب اللي اتخصم منه');if(!d)return toast('اختار التاريخ');
+  if(closed(d))return toast('شهر '+mName(d.slice(0,7))+' مقفول');
+  let p=c.pid&&S.txs.find(x=>x&&x.id===c.pid);
+  if(p)Object.assign(p,{amount:a,method:c.from,date:d,ccPay:d.slice(0,7)});
+  else{p={id:uid(),type:'tr',amount:a,method:c.from,to:c.id,via:'',date:d,note:'💳 سداد الكريديت',files:[],created:Date.now(),ccPay:d.slice(0,7),ccbank:1};S.txs.push(p)}
+  let now=Date.now()+1;const sel=new Set(c.sel);
+  [...sel].filter(k=>k.indexOf('i:')===0).forEach(k=>{sel.delete(k);const ab=k.slice(2).split('|'),pl=T(()=>plan(ab[0]),null),it=pl&&(pl.items||[]).find(x=>x.id===ab[1]);if(!it)return;
+    const t0=T(()=>itTx(it),null);if(t0){sel.add(t0.id);return}
+    const dd=it.due<=d&&!closed(it.due)?it.due:d,cat=C(pl.catId)||ensureCat(pl.name,'exp');
+    const t={id:uid(),type:'exp',amount:+it.amount||0,cat:cat.id,method:c.id,via:'card',date:dd,note:'💳 قسط '+dmy(it.due),files:[],created:now++,src:{k:'i',id:pl.id,p:it.id},nofee:1};
+    S.txs.push(t);it.txId=t.id;sel.add(t.id)});
+  S.txs.forEach(t=>{if(!t||t.type!=='exp'||t.method!==c.id||t.ccfee)return;if(sel.has(t.id))t.ccpd=p.id;else if(t.ccpd===p.id)delete t.ccpd});
+  let f=S.txs.find(t=>t&&t.ccfee===p.id);
+  if(fee>0){if(f)Object.assign(f,{amount:fee,date:d});
+    else{const cat=ensureCat('مصاريف الكريديت','exp');cat.active=true;S.txs.push({id:uid(),type:'exp',amount:fee,cat:cat.id,method:c.id,via:'card',date:d,note:'🧾 مصاريف الكريديت',files:[],created:now++,ccpd:p.id,ccfee:p.id,nofee:1})}}
+  else if(f)S.txs=S.txs.filter(t=>t!==f);
+  const lv=PN(c.lim);if(lv>0){const cc=Object.assign({},S.settings.ccc||{});cc[c.id]=Object.assign({},cc[c.id]||{},{lim:lv});S.settings.ccc=cc}
+  T(()=>xCcPool(c.id),[]).forEach(t=>{t.ccUsed=1});
+  S.settings.ccpay=Object.assign({},S.settings.ccpay,{[c.id]:Object.assign({},(S.settings.ccpay||{})[c.id],{from:c.from})});
+  const n=sel.size,was=!!c.pid;save();init(c.id,'');render();scrollTo(0,0);
+  toast((was?'✅ اتعدّل السداد':'✅ اتسجل سداد '+N(a))+' · '+n+' عملية بقت مسددة')};
+window.zccDel=async function(){const p=Z&&Z.pid&&S.txs.find(x=>x&&x.id===Z.pid);if(!p)return;if(closed(p.date))return toast('الشهر مقفول');
+  if(!await ask('امسح السداد ده؟',N(p.amount)+' · '+dmy(p.date)+'\nالعمليات اللي كانت متعلّمة عليه هترجع مش مسددة.',{danger:true,icon:'🗑',ok:'امسح'}))return;
+  S.txs=S.txs.filter(t=>t!==p&&!(t&&t.ccfee===p.id));S.txs.forEach(t=>{if(t&&t.ccpd===p.id)delete t.ccpd});save();init(Z.id,'');render();toast('اتمسح')};
+
+/* كل الطرق القديمة بتفتح الشاشة دي */
+function zccOpen(id){try{closeSheet()}catch(e){}let v='';try{v=view}catch(e){}const cr=CR();
+  id=id||(Z&&M(Z.id)?Z.id:(cr[0]||{}).id);if(!id)return toast('مفيش حساب كريديت');
+  const bk=v&&v!=='zcc'&&v!=='xcc'?v:(Z&&Z.back)||'home';if(!Z||Z.id!==id)init(id,'');Z.back=bk;
+  if(v==='zcc')render();else go('zcc')}
+window.zccOpen=zccOpen;
+['xCcPay','xCcOpen','xCsGo','xCcSheet','xCcBank','xCcOps'].forEach(n=>{try{window[n]=function(id){zccOpen(typeof id==='string'?id:'')}}catch(e){}});
+try{xCcPay=window.xCcPay;xCcOpen=window.xCcOpen;xCsGo=window.xCsGo;xCcSheet=window.xCcSheet;xCcBank=window.xCcBank;xCcOps=window.xCcOps}catch(e){}
+XVW.xcc=()=>{setTimeout(()=>zccOpen(''),0);return ''};
+XVW.xccp=()=>{setTimeout(()=>zccOpen(''),0);return ''};
+try{if(XFC.cc)XFC.cc[2]='zccOpen()'}catch(e){}
+
+/* كارت الرئيسية يتخبى مع المبالغ */
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{let v='';try{v=view}catch(e){}
+  if(v==='home'&&T(()=>amtHidden(),false))document.querySelectorAll('#view .znh-c').forEach(c=>{const sm=c.querySelector('small');if(!sm||!/سداد الكريديت/.test(sm.textContent))return;
+    const b=c.querySelector('b');if(b&&!b.querySelector('.msk'))b.innerHTML=xMk(b.textContent.trim())})}catch(e){}return r}}catch(e){}
+
+const V='html body main#view .zcc';
+const css=document.createElement('style');css.id='z414css';css.textContent=`
+${V}{direction:rtl;color:#e6ebf5;font-size:13.5px;padding-bottom:20px}
+${V} .zcc-hd{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
+${V} .zcc-hd>b{flex:1;font-size:17px;font-weight:700}
+${V} .zcc-hd>small{font-size:11.5px;color:#64748b}
+${V} .zcc-sg{display:flex;gap:6px;margin:0 0 10px}
+${V} .zcc-sg span{flex:1;text-align:center;background:#18223a;border-radius:10px;padding:8px;font-size:12.5px;color:#94a3b8;cursor:pointer}
+${V} .zcc-sg span.on{background:#0d9488;color:#fff}
+${V} .zcc-hero{background:#1e1b4b;border:1px solid #3730a3;border-radius:20px;padding:14px}
+${V} .zcc-hero small{font-size:12px;color:#c7d2fe}
+${V} .zcc-hero .n{font-size:30px;font-weight:800;color:#fff;text-align:right;margin:4px 0;font-variant-numeric:tabular-nums}
+${V} .zcc-hero .n em{font-style:normal;font-size:13px;color:#c7d2fe;font-weight:600}
+${V} .zcc-hr{display:flex;justify-content:space-between;font-size:11.5px;color:#c7d2fe}
+${V} .zcc-lb{font-size:12px;color:#94a3b8;margin:16px 4px 6px}
+${V} .zcc-lr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+${V} .zcc-lr i{font-style:normal;color:#5eead4;margin-inline-start:10px;cursor:pointer}
+${V} .zcc-cd{background:#121a2b;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:4px 12px;margin:0 0 8px}
+${V} .zcc-f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid rgba(255,255,255,.05)}
+${V} .zcc-f:last-child{border-bottom:0}
+${V} .zcc-f>span{font-size:13.5px;color:#cbd5e1}
+${V} .zcc-f input,${V} .zcc-f select,${V} .zcc-f .xsel{width:150px!important;max-width:55%!important;flex:none!important;background:#0f1729!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:10px!important;color:#e6ebf5!important;font:inherit!important;font-size:14px!important;text-align:center!important;min-height:38px!important;margin:0!important;padding:4px 8px!important;color-scheme:dark}
+${V} .zcc-mh{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;padding:8px 0 4px;border-bottom:1px dashed rgba(255,255,255,.08)}
+${V} .zcc-it{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;-webkit-tap-highlight-color:transparent}
+${V} .zcc-it:last-child{border-bottom:0}
+${V} .zcc-it .ck{width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid #334155;display:flex;align-items:center;justify-content:center}
+${V} .zcc-it.on .ck{background:#5eead4;border-color:#5eead4}
+${V} .zcc-it.on .ck::after{content:'✓';color:#0b1120;font-size:14px;font-weight:800}
+${V} .zcc-it .nm{flex:1;min-width:0}
+${V} .zcc-it .nm b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${V} .zcc-it.on .nm b{color:#94a3b8}
+${V} .zcc-it .nm small{display:block;font-size:11px;color:#64748b}
+${V} .zcc-it .am{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+${V} .zcc-it .ed{color:#64748b}
+${V} .zcc-kv{display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:13px}
+${V} .zcc-kv span{color:#94a3b8}
+${V} .zcc-sp{border-top:1px solid rgba(255,255,255,.06);margin:6px 0}
+${V} .zcc-nt{border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12.5px}
+${V} .zcc-nt.ok{background:#0f2e2a;color:#6ee7b7}
+${V} .zcc-nt.w{background:#3a2a10;color:#fcd34d}
+${V} .zcc-nt.r{background:#3a1a1a;color:#fca5a5}
+${V} .zcc-bt{display:flex;gap:8px;margin:8px 0}
+${V} .zcc-bt span{flex:1;text-align:center;border:1px solid #334155;border-radius:10px;padding:9px 4px;font-size:12px;cursor:pointer;color:#cbd5e1}
+${V} .zcc-bt span.r{color:#fca5a5;border-color:#7f1d1d}
+${V} .zcc-hint{text-align:center;font-size:11.5px;color:#64748b;margin:8px 0}
+${V} .zcc-go{margin-top:14px;background:#0d9488;color:#fff;text-align:center;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+${V} .zcc-pv>summary{list-style:none;cursor:pointer;padding:12px 0;font-size:13px;color:#cbd5e1}
+${V} .zcc-pv>summary::-webkit-details-marker{display:none}
+`;document.head.appendChild(css);
+try{let v='';try{v=view}catch(e){}if(v==='xcc'||v==='zcc'||v==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.414',e)}
+/* ========== نهاية 2.21.414 ========== */
+/* ========== 2.21.415 · سداد الكريديت + الأقساط المحجوزة من الحد (بدل 414) ========== */
+try{XVER2='2.21.415';XVBUILD2='30/11/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const N=v=>num(r2(v));
+const PN=v=>{const s=String(v==null?'':v).trim();if(!s)return 0;const x=T(()=>parseNum(s),NaN);return isNaN(x)?0:x};
+const CR=()=>T(()=>xCcAccts(),[]);
+const paidT=t=>T(()=>xCcPaidT(t),!!(t&&t.ccpd));
+const baseOf=id=>T(()=>xCcBaseOf(id),'0000');
+const onCc=(p,id)=>!!(p&&p.acct===id&&(p.cc||p.ptype==='cc'));
+const closed=d=>T(()=>isClosed(d),false);
+let Z=null;
+
+function deb(){return (S.methods||[]).filter(x=>x&&x.active!==false&&!T(()=>xIsCr(x.id),false))}
+function defFrom(id){const cfg=((S.settings.ccpay||{})[id])||{};if(cfg.from&&M(cfg.from))return cfg.from;return T(()=>xCsDeb(id),'')||((deb()[0]||{}).id||'')}
+function init(id,pid){const p=pid&&S.txs.find(x=>x&&x.id===pid),g=T(()=>xCcCfg(id),{lim:0}),bk=Z&&Z.back||'home';
+  Z={id,pid:p?p.id:'',a:p?amtStr(p.amount):'',d:p?p.date:today(),from:p?p.method:defFrom(id),av:'',lim:g.lim?String(g.lim):'',fee:'',sel:new Set(),man:!!p,ign:0,back:bk};
+  if(p)S.txs.forEach(t=>{if(t&&t.ccpd===p.id){if(t.ccfee===p.id)Z.fee=amtStr(t.amount);else Z.sel.add(t.id)}})}
+
+/* المشتريات والأقساط اللي ميعادها جه ولسه ما اتسددتش */
+function items(){const id=Z.id,base=baseOf(id),out=[];
+  S.txs.forEach(t=>{if(!t||t.type!=='exp'||t.method!==id||t.pend||t.del||t.ccfee)return;const mine=!!(Z.pid&&t.ccpd===Z.pid);
+    if(!mine&&(paidT(t)||t.date<base))return;
+    out.push({k:t.id,n:T(()=>xTxNm(t),'—'),s:t.src&&t.src.k==='i'?'قسط':'',d:t.date,a:+t.amount||0,mine})});
+  (S.plans||[]).forEach(p=>{if(!onCc(p,id))return;(p.items||[]).forEach(it=>{if(it.k==='mnt'||!it.due||it.due>Z.d||it.due<base)return;if(T(()=>itTx(it),null))return;
+    out.push({k:'i:'+p.id+'|'+it.id,n:p.name,s:'قسط · لسه ما اتسجلش',d:it.due,a:+it.amount||0,mine:false})})});
+  return out.sort((a,b)=>a.d.localeCompare(b.d))}
+/* باقي الأقساط اللي الكارت حاجزها من الحد (ميعادها لسه ما جاش) */
+function reserved(L){const keys=new Set(L.map(x=>x.k)),base=baseOf(Z.id),P=[];let s=0;
+  (S.plans||[]).forEach(p=>{if(!onCc(p,Z.id))return;let a=0,c=0;
+    (p.items||[]).forEach(it=>{if(it.k==='mnt'||!(+it.amount>0)||!it.due||it.due<base)return;if(T(()=>itTx(it),null))return;if(keys.has('i:'+p.id+'|'+it.id))return;a+=+it.amount;c++});
+    if(c){P.push({n:p.name,a:r2(a),c});s+=a}});
+  return{s:r2(s),P}}
+function auto(L){Z.sel=new Set();let rem=r2(PN(Z.a)-PN(Z.fee));if(!(rem>.009))return;
+  L.filter(x=>x.d<=Z.d).forEach(x=>{if(x.a<=rem+.009){Z.sel.add(x.k);rem=r2(rem-x.a)}})}
+
+/* المطابقة */
+const row=(l,v,c)=>`<div class="zcc-kv ${c||''}"><span>${l}</span><b dir="ltr">${v}</b></div>`;
+const note=(ok,t,warn)=>`<div class="zcc-nt ${ok?'ok':warn?'w':'r'}">${t}</div>`;
+function rcHTML(L){const a=PN(Z.a),fee=PN(Z.fee),on=L.filter(x=>Z.sel.has(x.k)),s=r2(on.reduce((q,x)=>q+x.a,0)),left=r2(L.reduce((q,x)=>q+(Z.sel.has(x.k)?0:x.a),0)),d1=r2(a-s-fee),R=reserved(L);
+  let h=row('العمليات المعلّمة ('+on.length+')',N(s))+(fee?row('مصاريف الكريديت على السداد',N(fee)):'')+row('المبلغ اللي اتخصم',a?N(a):'—');
+  if(a){h+=Math.abs(d1)<.01?note(1,'✓ المعلّم = المبلغ اللي اتخصم'):d1>0?note(0,'فاضل '+N(d1)+' من السداد مش متوزع على عمليات',1):note(0,'المعلّم أكتر من السداد بـ '+N(-d1)+' · شيل علامة من عملية',1);
+    if(d1>.009)h+=`<div class="zcc-bt"><span onclick="zccFeeD1(${d1})">🧾 الـ ${N(d1)} دي مصاريف بنك</span></div>`}
+  const used=r2(left+R.s);
+  h+=`<div class="zcc-sp"></div>`+row('مشتريات وأقساط لسه ما اتسددتش',N(left));
+  if(R.s>0){h+=row('🏦 باقي الأقساط المحجوزة',N(R.s));R.P.forEach(p=>{h+=row('&nbsp;&nbsp;· '+esc(p.n)+' ('+p.c+' قسط)',N(p.a),'sub')});h+=row('= المستخدم من الحد في Centric',N(used),'tot')}
+  const lim=PN(Z.lim),hasAv=String(Z.av||'').trim()!=='';
+  if(lim>0&&hasAv){const bank=r2(lim-PN(Z.av)),d2=r2(bank-used);h+=row('المستخدم من الحد في البنك (الحد − المتاح)',N(bank),'tot');
+    if(!Z.ign){h+=Math.abs(d2)<.01?note(1,'✓ رصيدك مطابق للبنك'):d2>0?note(0,'فيه '+N(d2)+' على الكارت مش متسجلة في Centric'):note(0,'فيه '+N(-d2)+' متسجلة في Centric زيادة عن البنك');
+      if(Math.abs(d2)>=.01)h+=`<div class="zcc-bt">${d2>0?`<span onclick="zccAddFee(${d2})">🧾 سجّلها مصاريف كريديت</span><span onclick="zccMiss(${d2})">➕ عملية ناقصة</span>`:`<span onclick="document.getElementById('zcc-ls').scrollIntoView({behavior:'smooth'})">🔍 راجع العمليات</span>`}${R.s>0?`<span onclick="go('inst')">🏦 الأقساط</span>`:''}<span onclick="zccIgn()">تجاهل</span></div>`}}
+  else h+=`<div class="zcc-hint">اكتب المتاح على الكارت${lim>0?'':' والحد الائتماني'} عشان أطابقلك مع البنك</div>`;
+  return h}
+function paint(){const L=items();document.querySelectorAll('#view .zcc-it[data-k]').forEach(r=>r.classList.toggle('on',Z.sel.has(r.dataset.k)));
+  const rc=document.getElementById('zcc-rc');if(rc)rc.innerHTML=rcHTML(L)}
+
+/* الشاشة */
+XVW.zcc=()=>{const cr=CR(),bk=(Z&&Z.back&&Z.back!=='zcc'&&Z.back!=='xcc')?Z.back:'home';
+  const head=`<div class="zcc-hd"><button type="button" class="mini" onclick="go('${bk}')">→</button>`;
+  if(!cr.length)return `<div class="zcc">${head}<b>💳 الكريديت</b></div><div class="nempty"><div>💳</div><b>مفيش حساب كريديت</b></div></div>`;
+  if(!Z||!M(Z.id))init(cr[0].id,'');
+  const m=M(Z.id),L=items();if(!Z.man)auto(L);
+  const un=L.filter(x=>!x.mine),tot=r2(un.reduce((q,x)=>q+x.a,0)),R=reserved(L),pays=T(()=>xCcPays(Z.id),[]).slice(0,15),last=pays[0],lim=PN(Z.lim),base=baseOf(Z.id);
+  const G=new Map();L.forEach(x=>{const k=x.d.slice(0,7);if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+  let h=`<div class="zcc">${head}<b>💳 ${Z.pid?'تعديل سداد '+dmy(Z.d):'سداد '+esc(m.name)}</b><small>${last?'آخر سداد '+dmy(last.date):''}</small></div>`;
+  if(cr.length>1)h+=`<div class="zcc-sg">${cr.map(c=>`<span class="${c.id===Z.id?'on':''}" onclick="zccCard('${c.id}')">${esc(c.name)}</span>`).join('')}</div>`;
+  h+=`<div class="zcc-hero"><small>مسجل على الكارت ولسه ما اتسددش</small><div class="n" dir="ltr">${N(tot)} <em>ج.م</em></div>
+    <div class="zcc-hr"><span>${un.length} عملية${base&&base!=='0000'?' من '+dmy(base):''}</span><span>${lim>0?'الحد '+N(lim):''}</span></div>
+    ${R.s>0?`<div class="zcc-hr"><span>🏦 أقساط محجوزة</span><span dir="ltr">${N(R.s)}</span></div>`:''}
+    ${lim>0?`<div class="zcc-hr"><span>🟢 المتاح المتوقع على الكارت</span><span dir="ltr">${N(lim-tot-R.s)}</span></div>`:''}</div>`;
+  h+=`<div class="zcc-lb">1 · السداد اللي اتعمل</div><div class="zcc-cd">
+    <div class="zcc-f"><span>المبلغ اللي اتخصم</span><input inputmode="decimal" dir="ltr" placeholder="0" value="${esc(Z.a)}" oninput="zccIn('a',this.value)"></div>
+    <div class="zcc-f"><span>اتخصم من</span><select onchange="zccIn('from',this.value)">${opt(deb(),Z.from)}</select></div>
+    <div class="zcc-f"><span>التاريخ</span><input type="date" value="${Z.d}" onchange="zccIn('d',this.value)"></div>
+    <div class="zcc-f"><span>المتاح على الكارت دلوقتي</span><input inputmode="decimal" dir="ltr" placeholder="من أبلكيشن البنك" value="${esc(Z.av)}" oninput="zccIn('av',this.value)"></div>
+    ${lim>0&&!Z.editLim?'':`<div class="zcc-f"><span>الحد الائتماني للكارت</span><input inputmode="decimal" dir="ltr" placeholder="0" value="${esc(Z.lim)}" oninput="zccIn('lim',this.value)"></div>`}
+    <div class="zcc-f"><span>مصاريف على السداد (اختياري)</span><input inputmode="decimal" dir="ltr" placeholder="0" value="${esc(Z.fee)}" oninput="zccIn('fee',this.value)"></div></div>`;
+  h+=`<div class="zcc-lb zcc-lr" id="zcc-ls"><span>2 · علّم العمليات اللي السداد ده غطاها</span><span><i onclick="zccAuto()">🔄 تلقائي</i><i onclick="zccNone()">شيل الكل</i></span></div>`;
+  h+=L.length?[...G].map(([k,l])=>`<div class="zcc-cd"><div class="zcc-mh"><span>${esc(mName(k))}</span><b dir="ltr">${N(l.reduce((q,x)=>q+x.a,0))}</b></div>${l.map(x=>`<div class="zcc-it${Z.sel.has(x.k)?' on':''}" data-k="${esc(x.k)}" onclick="zccT(this)"><span class="ck"></span><span class="nm"><b>${esc(x.n)}</b><small>${dmy(x.d)}${x.s?' · '+esc(x.s):''}${x.d>Z.d?' · بعد تاريخ السداد':''}</small></span><b class="am" dir="ltr">${N(x.a)}</b></div>`).join('')}</div>`).join(''):'<div class="zcc-cd"><div class="zcc-hint">مفيش عمليات على الكارت لسه ما اتسددتش</div></div>';
+  h+=`<div class="zcc-lb">3 · المطابقة</div><div class="zcc-cd" id="zcc-rc">${rcHTML(L)}</div>
+  <div class="zcc-go" onclick="zccSave()">${Z.pid?'✅ احفظ التعديل':'✅ سجّل السداد'}</div>
+  <div class="zcc-hint" id="zcc-fh">هيتسجل تحويل من ${esc((M(Z.from)||{}).name||'الحساب')} للكارت، والعمليات المعلّمة تبقى مسددة</div>
+  ${Z.pid?`<div class="zcc-bt"><span onclick="zccNew()">➕ سداد جديد</span><span class="r" onclick="zccDel()">🗑 امسح السداد ده</span></div>`:''}
+  ${pays.length?`<details class="zcc-cd zcc-pv"><summary>📜 السدادات اللي فاتت (${pays.length})</summary>${pays.map(p=>`<div class="zcc-it" onclick="zccLoad('${p.id}')"><span class="nm"><b>${xDW(p.date)}</b><small>من ${esc((M(p.method)||{}).name||'')}</small></span><b class="am" dir="ltr">${N(p.amount)}</b><span class="ed">✏️</span></div>`).join('')}</details>`:''}
+  <div class="zcc-bt"><span onclick="xCcRefund('${Z.id}')">↩️ مرتجع</span><span onclick="xCcTot('${Z.id}')">🧾 إجمالي كشف قديم</span><span onclick="zccLimEd()">⚙️ الحد</span></div></div>`;
+  return h};
+
+/* الأزرار */
+window.zccIn=function(k,v){Z[k]=v;if(k==='d'){render();return}if((k==='a'||k==='fee')&&!Z.man)auto(items());
+  if(k==='from'){const e=document.getElementById('zcc-fh');if(e)e.textContent='هيتسجل تحويل من '+((M(v)||{}).name||'الحساب')+' للكارت، والعمليات المعلّمة تبقى مسددة'}paint()};
+window.zccT=function(el){const k=el.dataset.k;Z.man=true;if(Z.sel.has(k))Z.sel.delete(k);else Z.sel.add(k);paint()};
+window.zccAuto=function(){Z.man=false;auto(items());paint()};
+window.zccNone=function(){Z.man=true;Z.sel.clear();paint()};
+window.zccIgn=function(){Z.ign=1;paint()};
+window.zccFeeD1=function(d){Z.fee=amtStr(r2(PN(Z.fee)+d));render()};
+window.zccLimEd=function(){Z.editLim=1;render()};
+window.Z414lim=window.zccLimEd;
+window.zccCard=function(id){init(id,'');render()};
+window.zccLoad=function(pid){init(Z.id,pid);render();scrollTo(0,0)};
+window.zccNew=function(){init(Z.id,'');render();scrollTo(0,0)};
+window.zccAddFee=function(d){let dt=Z.d||today();if(closed(dt))dt=today();if(closed(dt))return toast('الشهر مقفول');
+  const c=ensureCat('مصاريف الكريديت','exp');c.active=true;
+  S.txs.push({id:uid(),type:'exp',amount:r2(d),cat:c.id,method:Z.id,via:'card',date:dt,note:'🧾 فرق مع البنك',files:[],created:Date.now(),nofee:1});
+  save();render();toast('🧾 اتسجل '+N(d)+' مصاريف كريديت')};
+window.zccMiss=function(d){try{newTx('exp',1);if(!F)return;F.method=Z.id;F.via='card';F.amount=amtStr(r2(d));SHKEEP=1;txForm();toast('سجّل العملية الناقصة على الكارت')}catch(e){console.error('415 miss',e)}};
+window.zccSave=function(){const c=Z,a=PN(c.a),fee=PN(c.fee),d=c.d;
+  if(!(a>0))return toast('اكتب المبلغ اللي اتخصم');if(!c.from)return toast('اختار الحساب اللي اتخصم منه');if(!d)return toast('اختار التاريخ');
+  if(closed(d))return toast('شهر '+mName(d.slice(0,7))+' مقفول');
+  let p=c.pid&&S.txs.find(x=>x&&x.id===c.pid);
+  if(p)Object.assign(p,{amount:a,method:c.from,date:d,ccPay:d.slice(0,7)});
+  else{p={id:uid(),type:'tr',amount:a,method:c.from,to:c.id,via:'',date:d,note:'💳 سداد الكريديت',files:[],created:Date.now(),ccPay:d.slice(0,7),ccbank:1};S.txs.push(p)}
+  let now=Date.now()+1;const sel=new Set(c.sel);
+  [...sel].filter(k=>k.indexOf('i:')===0).forEach(k=>{sel.delete(k);const ab=k.slice(2).split('|'),pl=T(()=>plan(ab[0]),null),it=pl&&(pl.items||[]).find(x=>x.id===ab[1]);if(!it)return;
+    const t0=T(()=>itTx(it),null);if(t0){sel.add(t0.id);return}
+    const dd=it.due<=d&&!closed(it.due)?it.due:d,cat=C(pl.catId)||ensureCat(pl.name,'exp');
+    const t={id:uid(),type:'exp',amount:+it.amount||0,cat:cat.id,method:c.id,via:'card',date:dd,note:'💳 قسط '+dmy(it.due),files:[],created:now++,src:{k:'i',id:pl.id,p:it.id},nofee:1};
+    S.txs.push(t);it.txId=t.id;sel.add(t.id)});
+  S.txs.forEach(t=>{if(!t||t.type!=='exp'||t.method!==c.id||t.ccfee)return;if(sel.has(t.id))t.ccpd=p.id;else if(t.ccpd===p.id)delete t.ccpd});
+  let f=S.txs.find(t=>t&&t.ccfee===p.id);
+  if(fee>0){if(f)Object.assign(f,{amount:fee,date:d});
+    else{const cat=ensureCat('مصاريف الكريديت','exp');cat.active=true;S.txs.push({id:uid(),type:'exp',amount:fee,cat:cat.id,method:c.id,via:'card',date:d,note:'🧾 مصاريف الكريديت',files:[],created:now++,ccpd:p.id,ccfee:p.id,nofee:1})}}
+  else if(f)S.txs=S.txs.filter(t=>t!==f);
+  const lv=PN(c.lim);if(lv>0){const cc=Object.assign({},S.settings.ccc||{});cc[c.id]=Object.assign({},cc[c.id]||{},{lim:lv});S.settings.ccc=cc}
+  T(()=>xCcPool(c.id),[]).forEach(t=>{t.ccUsed=1});
+  S.settings.ccpay=Object.assign({},S.settings.ccpay,{[c.id]:Object.assign({},(S.settings.ccpay||{})[c.id],{from:c.from})});
+  const n=sel.size,was=!!c.pid;save();init(c.id,'');render();scrollTo(0,0);
+  toast((was?'✅ اتعدّل السداد':'✅ اتسجل سداد '+N(a))+' · '+n+' عملية بقت مسددة')};
+window.zccDel=async function(){const p=Z&&Z.pid&&S.txs.find(x=>x&&x.id===Z.pid);if(!p)return;if(closed(p.date))return toast('الشهر مقفول');
+  if(!await ask('امسح السداد ده؟',N(p.amount)+' · '+dmy(p.date)+'\nالعمليات اللي كانت متعلّمة عليه هترجع مش مسددة.',{danger:true,icon:'🗑',ok:'امسح'}))return;
+  S.txs=S.txs.filter(t=>t!==p&&!(t&&t.ccfee===p.id));S.txs.forEach(t=>{if(t&&t.ccpd===p.id)delete t.ccpd});save();init(Z.id,'');render();toast('اتمسح')};
+
+/* كل الطرق القديمة بتفتح الشاشة دي */
+function zccOpen(id){try{closeSheet()}catch(e){}let v='';try{v=view}catch(e){}const cr=CR();
+  id=id||(Z&&M(Z.id)?Z.id:(cr[0]||{}).id);if(!id)return toast('مفيش حساب كريديت');
+  const bk=v&&v!=='zcc'&&v!=='xcc'?v:(Z&&Z.back)||'home';if(!Z||Z.id!==id)init(id,'');Z.back=bk;
+  if(v==='zcc')render();else go('zcc')}
+window.zccOpen=zccOpen;
+['xCcPay','xCcOpen','xCsGo','xCcSheet','xCcBank','xCcOps'].forEach(n=>{try{window[n]=function(id){zccOpen(typeof id==='string'?id:'')}}catch(e){}});
+try{xCcPay=window.xCcPay;xCcOpen=window.xCcOpen;xCsGo=window.xCsGo;xCcSheet=window.xCcSheet;xCcBank=window.xCcBank;xCcOps=window.xCcOps}catch(e){}
+XVW.xcc=()=>{setTimeout(()=>zccOpen(''),0);return ''};
+XVW.xccp=()=>{setTimeout(()=>zccOpen(''),0);return ''};
+try{if(XFC.cc)XFC.cc[2]='zccOpen()'}catch(e){}
+
+/* كارت الرئيسية يتخبى مع المبالغ */
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{let v='';try{v=view}catch(e){}
+  if(v==='home'&&T(()=>amtHidden(),false))document.querySelectorAll('#view .znh-c').forEach(c=>{const sm=c.querySelector('small');if(!sm||!/سداد الكريديت/.test(sm.textContent))return;
+    const b=c.querySelector('b');if(b&&!b.querySelector('.msk'))b.innerHTML=xMk(b.textContent.trim())})}catch(e){}return r}}catch(e){}
+
+const V='html body main#view .zcc';
+const css=document.createElement('style');css.id='z415css';css.textContent=`
+${V}{direction:rtl;color:#e6ebf5;font-size:13.5px;padding-bottom:20px}
+${V} .zcc-hd{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}
+${V} .zcc-hd>b{flex:1;font-size:17px;font-weight:700}
+${V} .zcc-hd>small{font-size:11.5px;color:#64748b}
+${V} .zcc-sg{display:flex;gap:6px;margin:0 0 10px}
+${V} .zcc-sg span{flex:1;text-align:center;background:#18223a;border-radius:10px;padding:8px;font-size:12.5px;color:#94a3b8;cursor:pointer}
+${V} .zcc-sg span.on{background:#0d9488;color:#fff}
+${V} .zcc-hero{background:#1e1b4b;border:1px solid #3730a3;border-radius:20px;padding:14px}
+${V} .zcc-hero small{font-size:12px;color:#c7d2fe}
+${V} .zcc-hero .n{font-size:30px;font-weight:800;color:#fff;text-align:right;margin:4px 0;font-variant-numeric:tabular-nums}
+${V} .zcc-hero .n em{font-style:normal;font-size:13px;color:#c7d2fe;font-weight:600}
+${V} .zcc-hr{display:flex;justify-content:space-between;font-size:11.5px;color:#c7d2fe;margin-top:3px}
+${V} .zcc-lb{font-size:12px;color:#94a3b8;margin:16px 4px 6px}
+${V} .zcc-lr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+${V} .zcc-lr i{font-style:normal;color:#5eead4;margin-inline-start:10px;cursor:pointer}
+${V} .zcc-cd{background:#121a2b;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:4px 12px;margin:0 0 8px}
+${V} .zcc-f{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid rgba(255,255,255,.05)}
+${V} .zcc-f:last-child{border-bottom:0}
+${V} .zcc-f>span{font-size:13.5px;color:#cbd5e1}
+${V} .zcc-f input,${V} .zcc-f select,${V} .zcc-f .xsel{width:150px!important;max-width:55%!important;flex:none!important;background:#0f1729!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:10px!important;color:#e6ebf5!important;font:inherit!important;font-size:14px!important;text-align:center!important;min-height:38px!important;margin:0!important;padding:4px 8px!important;color-scheme:dark}
+${V} .zcc-mh{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;padding:8px 0 4px;border-bottom:1px dashed rgba(255,255,255,.08)}
+${V} .zcc-it{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;-webkit-tap-highlight-color:transparent}
+${V} .zcc-it:last-child{border-bottom:0}
+${V} .zcc-it .ck{width:22px;height:22px;flex:none;border-radius:7px;border:1.5px solid #334155;display:flex;align-items:center;justify-content:center}
+${V} .zcc-it.on .ck{background:#5eead4;border-color:#5eead4}
+${V} .zcc-it.on .ck::after{content:'✓';color:#0b1120;font-size:14px;font-weight:800}
+${V} .zcc-it .nm{flex:1;min-width:0}
+${V} .zcc-it .nm b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${V} .zcc-it.on .nm b{color:#94a3b8}
+${V} .zcc-it .nm small{display:block;font-size:11px;color:#64748b}
+${V} .zcc-it .am{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+${V} .zcc-it .ed{color:#64748b}
+${V} .zcc-kv{display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:13px;gap:8px}
+${V} .zcc-kv span{color:#94a3b8}
+${V} .zcc-kv.sub{min-height:26px;font-size:12px}
+${V} .zcc-kv.sub span,${V} .zcc-kv.sub b{color:#64748b}
+${V} .zcc-kv.tot{border-top:1px dashed rgba(255,255,255,.08);margin-top:2px}
+${V} .zcc-kv.tot span{color:#e6ebf5;font-weight:600}
+${V} .zcc-sp{border-top:1px solid rgba(255,255,255,.06);margin:6px 0}
+${V} .zcc-nt{border-radius:10px;padding:8px 10px;margin:6px 0;font-size:12.5px}
+${V} .zcc-nt.ok{background:#0f2e2a;color:#6ee7b7}
+${V} .zcc-nt.w{background:#3a2a10;color:#fcd34d}
+${V} .zcc-nt.r{background:#3a1a1a;color:#fca5a5}
+${V} .zcc-bt{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+${V} .zcc-bt span{flex:1;min-width:30%;text-align:center;border:1px solid #334155;border-radius:10px;padding:9px 4px;font-size:12px;cursor:pointer;color:#cbd5e1}
+${V} .zcc-bt span.r{color:#fca5a5;border-color:#7f1d1d}
+${V} .zcc-hint{text-align:center;font-size:11.5px;color:#64748b;margin:8px 0}
+${V} .zcc-go{margin-top:14px;background:#0d9488;color:#fff;text-align:center;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+${V} .zcc-pv>summary{list-style:none;cursor:pointer;padding:12px 0;font-size:13px;color:#cbd5e1}
+${V} .zcc-pv>summary::-webkit-details-marker{display:none}
+`;document.head.appendChild(css);
+try{let v='';try{v=view}catch(e){}if(v==='xcc'||v==='zcc'||v==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.415',e)}
+/* ========== نهاية 2.21.415 ========== */
 
 /* نهاية fix.js */
 
