@@ -22528,6 +22528,60 @@ ${P} #z419s .z419tot b{font-size:15px;font-weight:700;color:#e6ebf5}
 `;document.head.appendChild(css);
 })()}catch(e){console.error('fix 2.21.419',e)}
 /* ========== نهاية 2.21.419 ========== */
+/* ========== 2.21.420 · المصروف الثابت مابيتخصمش لوحده + تصليح زرار ما اتدفعش ========== */
+try{XVER2='2.21.420';XVBUILD2='01/12/2026 - 02:40 م'}catch(e){}
+try{(function(){
+
+/* ---------- 1) النسخة القديمة في app.js بتشتغل وقت الفتح قبل fix.js: نرجّع اللي عملته ---------- */
+const T0=+((window.performance&&performance.timeOrigin)||0);
+function undoBoot(){if(!T0)return 0;let n=0;
+  (S.cats||[]).forEach(r=>{if(!r||!r.st||r.kind!=='exp'||!r.fixed)return;
+    Object.keys(r.st).forEach(k=>{const s=r.st[k];if(!s||s.st!=='done'||!s.txId||!(+s.at>=T0))return;
+      const t=S.txs.find(x=>x&&x.id===s.txId);
+      if(!t||t.type!=='exp'||t.pend||!t.src||t.src.k!=='r'||t.src.id!==r.id||String(t.src.p)!==String(k))return;
+      if(!(+t.created>=T0)||t.note||(t.files&&t.files.length))return;
+      S.txs=S.txs.filter(x=>x&&x.id!==t.id&&x.feeOf!==t.id&&x.payFeeOf!==t.id&&x.tipOf!==t.id&&x.splOf!==t.id);
+      S.buys=(S.buys||[]).filter(b=>b&&b.txId!==t.id);
+      r.st[k]={st:'wait'};
+      try{if(S.settings.xlink&&S.settings.xlink[r.id+'|'+k]===t.id)delete S.settings.xlink[r.id+'|'+k]}catch(e){}
+      n++})});
+  return n}
+try{if(undoBoot()){save();try{render()}catch(e){}}}catch(e){console.error('420 boot',e)}
+
+/* ---------- 2) مفيش تسجيل ولا خصم لوحده: الربط بس باللي انت سجلته بإيدك ---------- */
+autoPostFixed=function(){let n=0;try{
+  FX().forEach(r=>{for(let k=0;k<600;k++){let d;try{d=occDate(r,k)}catch(e){break}if(!d||d.slice(0,7)>NKM)break;
+    let s;try{s=stOf(occRec(r,k))}catch(e){break}if(!s||s.st!=='wait')continue;
+    const man=S.txs.find(t=>t&&t.cat===r.id&&t.type===r.kind&&!t.pend&&!t.src&&!t.loan&&t.date&&t.date.slice(0,7)===d.slice(0,7));
+    if(man){man.src={k:'r',id:r.id,p:k};r.st=r.st||{};r.st[k]={st:'done',txId:man.id,at:Date.now()};n++}}});
+  if(n)save()}catch(e){console.error('420 link',e)}return n};
+xAutoPlans=function(){return 0};
+try{S.settings.autoFx=false}catch(e){}
+
+/* ---------- 3) زرار "ده ما اتدفعش لسه" بقى شايف الدالة ---------- */
+window.xFxUnpay=async function(tid){const t=S.txs.find(x=>x&&x.id===tid);if(!t||!t.src||t.src.k!=='r')return;
+  const r=C(t.src.id),k=t.src.p,inc=t.type==='inc';if(isClosed(t.date))return toast('الشهر مقفول');
+  let nm='';try{nm=xTxNm(t)}catch(e){nm=(r&&r.name)||''}
+  if(!await ask(inc?'⏳ ده ما اتحصّلش؟':'⏳ ده ما اتدفعش؟',nm+' · '+fmt(t.amount)+'\nهيتشال ويرجع '+(inc?'غير محصّل':'غير مدفوع')+'.',{icon:'⏳',ok:'أيوه'}))return;
+  S.txs=S.txs.filter(x=>x&&x.id!==t.id&&x.feeOf!==t.id&&x.payFeeOf!==t.id&&x.tipOf!==t.id&&x.splOf!==t.id);
+  S.buys=(S.buys||[]).filter(b=>b&&b.txId!==t.id);
+  if(r){r.st=r.st||{};r.st[k]={st:'wait',hold:true}}
+  try{if(S.settings.xlink&&r)delete S.settings.xlink[r.id+'|'+k]}catch(e){}
+  save();closeSheet();render();toast(inc?'⏳ رجع غير محصّل':'⏳ رجع غير مدفوع')};
+
+/* ---------- 4) اختيار "لوحده في ميعاده" يختفي ---------- */
+try{const i=SETS.findIndex(x=>x&&x[0]==='xauto');if(i>=0)SETS.splice(i,1)}catch(e){}
+try{if(stab==='xauto')stab=''}catch(e){}
+function off(){['cf-auto','sb-au','q7'].forEach(id=>{const el=document.getElementById(id);if(el&&el.checked)el.checked=false})}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(off).observe(sh,{childList:true,subtree:true})})();
+const P='html body #sheet#sheet#sheet';
+const css=document.createElement('style');css.id='z420css';css.textContent=`
+${P} label:has(#cf-auto),${P} label:has(#sb-au),${P} label:has(#q7),${P} #xautn{display:none!important}
+`;document.head.appendChild(css);
+
+})()}catch(e){console.error('fix 2.21.420',e)}
+/* ========== نهاية 2.21.420 ========== */
 
 /* نهاية fix.js */
 
