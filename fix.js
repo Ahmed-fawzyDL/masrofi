@@ -22660,6 +22660,54 @@ function paint(){const v=vw();if((v!=='exps'&&v!=='col')||key()!==K)return;const
 try{if(view==='exps'||view==='col')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.423',e)}
 /* ========== نهاية 2.21.423 ========== */
+/* ========== 2.21.424 · بصمة للمصروفات والتحصيلات كل مرة + الرئيسية من غير فراغ + خط Readex Pro ========== */
+try{XVER2='2.21.424';XVBUILD2='01/12/2026 - 04:35 م'}catch(e){}
+try{(function(){
+
+/* ---------- 1) البصمة أو الباسورد كل ما تفتح المصروفات أو التحصيلات ---------- */
+const G=v=>v==='exps'||v==='col';
+const hasBio=()=>{try{return !!(LK&&LK.bio)}catch(e){return false}};
+const hasPin=()=>{try{return !!(LK&&LK.pin)}catch(e){return false}};
+let busy=false,PASS=false;
+async function auth(){if(busy)return false;busy=true;try{
+  if(hasBio()){try{await bioVerify();return true}catch(e){if(!hasPin()){toast('البصمة ما اتعرفتش');return false}}}
+  if(hasPin()){const x=await ask('الباسورد','',{input:'',num:true,pw:true,icon:'🔒',ok:'فتح'});if(x==null)return false;
+    if(await hash(x)!==LK.pin){toast('الباسورد غلط');return false}return true}
+  return true}catch(e){console.error('424 auth',e);return false}finally{busy=false}}
+try{const _go=go;go=function(v){let cv='';try{cv=view}catch(e){}
+  if(G(v)&&v!==cv&&!PASS){const a=arguments,self=this;
+    auth().then(ok=>{if(!ok)return;PASS=true;try{go.apply(self,a)}finally{PASS=false}});return}
+  return _go.apply(this,arguments)}}catch(e){console.error('424 go',e)}
+try{if(G(view)){view='home';render()}}catch(e){}
+
+/* ---------- 2) الرئيسية: هيكل بدل الشاشة الفاضية ---------- */
+const H=document.documentElement;
+const sk=document.createElement('div');sk.id='z424sk';sk.setAttribute('aria-hidden','true');
+sk.innerHTML='<i class="a"></i><div class="b"><i></i><i></i></div><i class="c"></i><i class="c"></i>';
+(function add(){if(!document.body)return setTimeout(add,50);document.body.appendChild(sk);sync()})();
+function sync(){const on=H.classList.contains('z374w');
+  if(on){const vw=document.getElementById('view');const t=vw?Math.max(0,vw.getBoundingClientRect().top):0;sk.style.top=(t+8)+'px'}
+  sk.classList.toggle('on',on)}
+new MutationObserver(sync).observe(H,{attributes:true,attributeFilter:['class']});
+
+/* ---------- 3) خط Readex Pro (لحد وزن 600) ---------- */
+if(!document.getElementById('gf-z424')){const l=document.createElement('link');l.rel='stylesheet';l.id='gf-z424';
+  l.href='https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..600&display=swap';document.head.appendChild(l)}
+
+const css=document.createElement('style');css.id='z424css';css.textContent=`
+html body,html body *:not(.mono):not(.cc-n):not(code):not(pre){font-family:'Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif!important}
+#z424sk{position:fixed;left:0;right:0;top:0;margin:0 auto;max-width:640px;padding:0 14px;z-index:5;pointer-events:none;opacity:0;transition:opacity .15s ease;display:grid;gap:10px}
+#z424sk.on{opacity:1}
+#z424sk i{display:block;border-radius:14px;background:#121a2b;animation:z424p 1.1s ease-in-out infinite alternate}
+#z424sk .a{height:150px;border-radius:22px;background:linear-gradient(135deg,rgba(15,118,110,.45),rgba(55,48,163,.45))}
+#z424sk .b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#z424sk .b i{height:100px;border-radius:16px}
+#z424sk .c{height:56px}
+@keyframes z424p{from{opacity:.55}to{opacity:1}}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.424',e)}
+/* ========== نهاية 2.21.424 ========== */
 
 /* نهاية fix.js */
 
