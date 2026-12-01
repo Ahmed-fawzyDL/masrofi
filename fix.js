@@ -22611,55 +22611,6 @@ window.xFxUnpay=async function(tid){const t=S.txs.find(x=>x&&x.id===tid);if(!t||
 
 })()}catch(e){console.error('fix 2.21.421',e)}
 /* ========== نهاية 2.21.421 ========== */
-/* ========== 2.21.422 · المصروفات اللي اتدفعت بس + التحصيلات اللي اتحصّلت بس ========== */
-try{XVER2='2.21.422';XVBUILD2='01/12/2026 - 03:00 م'}catch(e){}
-try{(function(){
-const unpaid=x=>!!x&&!x.zinfo&&(x.st==='wait'||x.st==='late'||x.st==='skip'||!!(x.t&&x.t.pend));
-const owed=x=>!!x&&x.st!=='skip';
-
-try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{
-  let v='';try{v=view}catch(e){}
-  if((v!=='exps'&&v!=='col')||!B||!B.S)return B;const inc=v==='col';
-  B.S.forEach(s=>{if(!s||!Array.isArray(s.items))return;let n=0,a=0;
-    s.items=s.items.filter(x=>{if(!unpaid(x))return true;if(owed(x)){n++;a+=+x.a||0}return false});
-    if('sum' in s)s.sum=r2(s.items.reduce((q,x)=>q+(+(x&&x.a)||0),0));
-    if(n)s.note=(s.note||'')+`<div class="z422n"><span>🔔 ${inc?'لسه ما اتحصّلش':'لسه ما اتدفعش'} (${n}) · في الجرس</span><b dir="ltr">${num(r2(a))}</b></div>`});
-}catch(e){console.error('422 zb',e)}return B}}catch(e){console.error('422 wrap',e)}
-
-const css=document.createElement('style');css.id='z422css';css.textContent=`
-html body main#view #zx .z422n{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#94a3b8;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin:0 0 8px}
-html body main#view #zx .z422n b{font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums}
-`;document.head.appendChild(css);
-try{if(view==='exps'||view==='col')render()}catch(e){}
-})()}catch(e){console.error('fix 2.21.422',e)}
-/* ========== نهاية 2.21.422 ========== */
-/* ========== 2.21.423 · أرقام أزرار المصروفات والتحصيلات = اللي ظاهر بس ========== */
-try{XVER2='2.21.423';XVBUILD2='01/12/2026 - 03:10 م'}catch(e){}
-try{(function(){
-const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/[^\u0600-\u06FFA-Za-z ]/g,'').replace(/\s+/g,' ').trim();
-const vw=()=>{try{return view}catch(e){return ''}};
-const key=()=>{try{return view+'|'+ym(cur.y,cur.m)}catch(e){return ''}};
-let K='',MAP={},FULL=false;
-
-/* بنحفظ عدد كل قسم بعد ما 422 شال اللي ما اتدفعش */
-try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{const v=vw();
-  if((v==='exps'||v==='col')&&B&&Array.isArray(B.S)){const k=key(),full=B.S.length>1;
-    if(k!==K||full){K=k;MAP={};FULL=full}
-    B.S.forEach(s=>{if(s&&Array.isArray(s.items))MAP[clean(s.t)]=s.items.length});
-    setTimeout(paint,0)}}catch(e){console.error('423 zb',e)}return B}}catch(e){console.error('423 wrap',e)}
-
-/* الأرقام على الأزرار */
-function paint(){const v=vw();if((v!=='exps'&&v!=='col')||key()!==K)return;const ks=Object.keys(MAP);if(!ks.length)return;
-  document.querySelectorAll('#view .tiles .tile').forEach(t=>{const b=t.querySelector('b'),sm=t.querySelector('small');if(!b||!sm)return;
-    const l=clean(b.textContent);if(!l)return;let n=null;
-    if(l==='الكل'){if(FULL)n=ks.reduce((q,k)=>q+MAP[k],0)}
-    else{const k=ks.find(k=>k===l||k.indexOf(l)>=0||l.indexOf(k)>=0);if(k!=null)n=MAP[k];else if(FULL)n=0}
-    if(n!=null&&sm.textContent!==String(n))sm.textContent=String(n)})}
-(function w(){const el=document.getElementById('view');if(!el)return setTimeout(w,400);
-  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(paint,30)}).observe(el,{childList:true,subtree:true})})();
-try{if(view==='exps'||view==='col')render()}catch(e){}
-})()}catch(e){console.error('fix 2.21.423',e)}
-/* ========== نهاية 2.21.423 ========== */
 /* ========== 2.21.424 · بصمة للمصروفات والتحصيلات كل مرة + الرئيسية من غير فراغ + خط Readex Pro ========== */
 try{XVER2='2.21.424';XVBUILD2='01/12/2026 - 04:35 م'}catch(e){}
 try{(function(){
@@ -22708,6 +22659,59 @@ html body,html body *:not(.mono):not(.cc-n):not(code):not(pre){font-family:'Read
 try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.424',e)}
 /* ========== نهاية 2.21.424 ========== */
+/* ========== 2.21.425 · المدفوع بس في المصروفات والتحصيلات (بدل 422 و423 · من غير ما يشيل سداد الكريديت) + لم يتم الدفع للقسط ========== */
+try{XVER2='2.21.425';XVBUILD2='01/12/2026 - 05:40 م'}catch(e){}
+try{(function(){
+
+/* ---------- 1) اللي اتدفع واتحصّل بس، وسداد الكريديت ماحدش يلمسه ---------- */
+const isCcp=x=>!!(x&&(x.ccp||(x.t&&x.t.ccPay)||/^↳/.test(String(x.n||''))));
+const unpaid=x=>!!x&&!x.zinfo&&!isCcp(x)&&(x.st==='wait'||x.st==='late'||x.st==='skip'||!!(x.t&&x.t.pend));
+const owed=x=>!!x&&x.st!=='skip';
+const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/[^\u0600-\u06FFA-Za-z ]/g,'').replace(/\s+/g,' ').trim();
+const vw=()=>{try{return view}catch(e){return ''}};
+const key=()=>{try{return view+'|'+ym(cur.y,cur.m)}catch(e){return ''}};
+let K='',MAP={},FULL=false;
+
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{const v=vw();
+  if((v!=='exps'&&v!=='col')||!B||!Array.isArray(B.S))return B;const inc=v==='col';
+  B.S.forEach(s=>{if(!s||!Array.isArray(s.items)||s.k==='ccpay')return;let n=0,a=0;
+    s.items=s.items.filter(x=>{if(!unpaid(x))return true;if(owed(x)){n++;a+=+x.a||0}return false});
+    if('sum' in s)s.sum=r2(s.items.reduce((q,x)=>q+(+(x&&x.a)||0),0));
+    if(n)s.note=(s.note||'')+`<div class="z422n"><span>🔔 ${inc?'لسه ما اتحصّلش':'لسه ما اتدفعش'} (${n}) · في الجرس</span><b dir="ltr">${num(r2(a))}</b></div>`});
+  const k=key(),full=B.S.length>1;if(k!==K||full){K=k;MAP={};FULL=full}
+  B.S.forEach(s=>{if(s&&Array.isArray(s.items))MAP[clean(s.t)]=s.items.length});
+  setTimeout(paint,0);
+}catch(e){console.error('425 zb',e)}return B}}catch(e){console.error('425 wrap',e)}
+
+/* أرقام الأزرار اللي فوق = اللي ظاهر */
+function paint(){const v=vw();if((v!=='exps'&&v!=='col')||key()!==K)return;const ks=Object.keys(MAP);if(!ks.length)return;
+  document.querySelectorAll('#view .tiles .tile').forEach(t=>{const b=t.querySelector('b'),sm=t.querySelector('small');if(!b||!sm)return;
+    const l=clean(b.textContent);if(!l)return;let n=null;
+    if(l==='الكل'){if(FULL)n=ks.reduce((q,k)=>q+MAP[k],0)}
+    else{const k=ks.find(k=>k===l||k.indexOf(l)>=0||l.indexOf(k)>=0);if(k!=null)n=MAP[k];else if(FULL)n=0}
+    if(n!=null&&sm.textContent!==String(n))sm.textContent=String(n)})}
+(function w(){const el=document.getElementById('view');if(!el)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(paint,30)}).observe(el,{childList:true,subtree:true})})();
+
+/* ---------- 2) «⏳ لم يتم الدفع» للقسط ---------- */
+window.xInUnpay=async function(tid){const t=S.txs.find(x=>x&&x.id===tid);if(!t||!t.src||t.src.k!=='i')return;
+  if(isClosed(t.date))return toast('الشهر مقفول');
+  try{await unpay(t.src.id,t.src.p)}catch(e){console.error('425 unpay',e);return toast('ما اتلغاش')}
+  if(!S.txs.some(x=>x&&x.id===tid)){try{closeSheet()}catch(e){}try{render()}catch(e){}}};
+function btn(){const o=(typeof F!=='undefined'&&F&&F.id)?S.txs.find(t=>t&&t.id===F.id):null;
+  if(!o||!o.src||o.src.k!=='i'||o.pend||document.getElementById('xinun'))return;
+  const sv=document.querySelector('#sheet .sz .btn[onclick="saveTx()"]');if(!sv)return;
+  sv.insertAdjacentHTML('afterend',`<button class="btn ghost" id="xinun" onclick="xInUnpay('${o.id}')">⏳ لم يتم الدفع</button>`)}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{btn()}catch(e){}}).observe(sh,{childList:true,subtree:true})})();
+
+const css=document.createElement('style');css.id='z425css';css.textContent=`
+html body main#view #zx .z422n{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#94a3b8;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+html body main#view #zx .z422n b{font-weight:600;color:#cbd5e1;font-variant-numeric:tabular-nums}
+`;document.head.appendChild(css);
+try{if(view==='exps'||view==='col')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.425',e)}
+/* ========== نهاية 2.21.425 ========== */
 
 /* نهاية fix.js */
 
