@@ -22611,6 +22611,28 @@ window.xFxUnpay=async function(tid){const t=S.txs.find(x=>x&&x.id===tid);if(!t||
 
 })()}catch(e){console.error('fix 2.21.421',e)}
 /* ========== نهاية 2.21.421 ========== */
+/* ========== 2.21.422 · المصروفات اللي اتدفعت بس + التحصيلات اللي اتحصّلت بس ========== */
+try{XVER2='2.21.422';XVBUILD2='01/12/2026 - 03:00 م'}catch(e){}
+try{(function(){
+const unpaid=x=>!!x&&!x.zinfo&&(x.st==='wait'||x.st==='late'||x.st==='skip'||!!(x.t&&x.t.pend));
+const owed=x=>!!x&&x.st!=='skip';
+
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{
+  let v='';try{v=view}catch(e){}
+  if((v!=='exps'&&v!=='col')||!B||!B.S)return B;const inc=v==='col';
+  B.S.forEach(s=>{if(!s||!Array.isArray(s.items))return;let n=0,a=0;
+    s.items=s.items.filter(x=>{if(!unpaid(x))return true;if(owed(x)){n++;a+=+x.a||0}return false});
+    if('sum' in s)s.sum=r2(s.items.reduce((q,x)=>q+(+(x&&x.a)||0),0));
+    if(n)s.note=(s.note||'')+`<div class="z422n"><span>🔔 ${inc?'لسه ما اتحصّلش':'لسه ما اتدفعش'} (${n}) · في الجرس</span><b dir="ltr">${num(r2(a))}</b></div>`});
+}catch(e){console.error('422 zb',e)}return B}}catch(e){console.error('422 wrap',e)}
+
+const css=document.createElement('style');css.id='z422css';css.textContent=`
+html body main#view #zx .z422n{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#94a3b8;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+html body main#view #zx .z422n b{font-weight:700;color:#cbd5e1;font-variant-numeric:tabular-nums}
+`;document.head.appendChild(css);
+try{if(view==='exps'||view==='col')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.422',e)}
+/* ========== نهاية 2.21.422 ========== */
 
 /* نهاية fix.js */
 
