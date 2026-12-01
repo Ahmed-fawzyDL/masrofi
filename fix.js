@@ -22582,6 +22582,35 @@ ${P} label:has(#cf-auto),${P} label:has(#sb-au),${P} label:has(#q7),${P} #xautn{
 
 })()}catch(e){console.error('fix 2.21.420',e)}
 /* ========== نهاية 2.21.420 ========== */
+/* ========== 2.21.421 · زرار لم يتم الدفع ========== */
+try{XVER2='2.21.421';XVBUILD2='01/12/2026 - 02:50 م'}catch(e){}
+try{(function(){
+const W=t=>t==='inc'?'⏳ لم يتم التحصيل':'⏳ لم يتم الدفع';
+
+/* الزرار في شاشة التعديل */
+function fix(){const b=document.getElementById('xfxun');if(!b)return;
+  const o=(typeof F!=='undefined'&&F&&F.id)?S.txs.find(t=>t&&t.id===F.id):null,w=W(o&&o.type);
+  if(b.textContent!==w)b.textContent=w}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(fix).observe(sh,{childList:true,subtree:true})})();
+
+/* الزرار في تفاصيل المعاملة */
+try{const _tb=txBody;txBody=function(t){let h=_tb.apply(this,arguments);try{
+  if(typeof h==='string')h=h.replace('⏳ ما اتدفعش','⏳ لم يتم الدفع').replace('⏳ ما اتحصّلش','⏳ لم يتم التحصيل')}catch(e){}return h}}catch(e){}
+
+/* رسالة التأكيد */
+window.xFxUnpay=async function(tid){const t=S.txs.find(x=>x&&x.id===tid);if(!t||!t.src||t.src.k!=='r')return;
+  const r=C(t.src.id),k=t.src.p,inc=t.type==='inc';if(isClosed(t.date))return toast('الشهر مقفول');
+  let nm='';try{nm=xTxNm(t)}catch(e){nm=(r&&r.name)||''}
+  if(!await ask(W(t.type)+'؟',nm+' · '+fmt(t.amount)+'\nهيتشال ويرجع '+(inc?'غير محصّل':'غير مدفوع')+'.',{icon:'⏳',ok:'أيوه'}))return;
+  S.txs=S.txs.filter(x=>x&&x.id!==t.id&&x.feeOf!==t.id&&x.payFeeOf!==t.id&&x.tipOf!==t.id&&x.splOf!==t.id);
+  S.buys=(S.buys||[]).filter(b=>b&&b.txId!==t.id);
+  if(r){r.st=r.st||{};r.st[k]={st:'wait',hold:true}}
+  try{if(S.settings.xlink&&r)delete S.settings.xlink[r.id+'|'+k]}catch(e){}
+  save();closeSheet();render();toast(inc?'⏳ رجع غير محصّل':'⏳ رجع غير مدفوع')};
+
+})()}catch(e){console.error('fix 2.21.421',e)}
+/* ========== نهاية 2.21.421 ========== */
 
 /* نهاية fix.js */
 
