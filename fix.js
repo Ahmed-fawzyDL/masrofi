@@ -22633,6 +22633,33 @@ html body main#view #zx .z422n b{font-weight:700;color:#cbd5e1;font-variant-nume
 try{if(view==='exps'||view==='col')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.422',e)}
 /* ========== نهاية 2.21.422 ========== */
+/* ========== 2.21.423 · أرقام أزرار المصروفات والتحصيلات = اللي ظاهر بس ========== */
+try{XVER2='2.21.423';XVBUILD2='01/12/2026 - 03:10 م'}catch(e){}
+try{(function(){
+const clean=s=>String(s||'').replace(/<[^>]*>/g,'').replace(/[^\u0600-\u06FFA-Za-z ]/g,'').replace(/\s+/g,' ').trim();
+const vw=()=>{try{return view}catch(e){return ''}};
+const key=()=>{try{return view+'|'+ym(cur.y,cur.m)}catch(e){return ''}};
+let K='',MAP={},FULL=false;
+
+/* بنحفظ عدد كل قسم بعد ما 422 شال اللي ما اتدفعش */
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{const v=vw();
+  if((v==='exps'||v==='col')&&B&&Array.isArray(B.S)){const k=key(),full=B.S.length>1;
+    if(k!==K||full){K=k;MAP={};FULL=full}
+    B.S.forEach(s=>{if(s&&Array.isArray(s.items))MAP[clean(s.t)]=s.items.length});
+    setTimeout(paint,0)}}catch(e){console.error('423 zb',e)}return B}}catch(e){console.error('423 wrap',e)}
+
+/* الأرقام على الأزرار */
+function paint(){const v=vw();if((v!=='exps'&&v!=='col')||key()!==K)return;const ks=Object.keys(MAP);if(!ks.length)return;
+  document.querySelectorAll('#view .tiles .tile').forEach(t=>{const b=t.querySelector('b'),sm=t.querySelector('small');if(!b||!sm)return;
+    const l=clean(b.textContent);if(!l)return;let n=null;
+    if(l==='الكل'){if(FULL)n=ks.reduce((q,k)=>q+MAP[k],0)}
+    else{const k=ks.find(k=>k===l||k.indexOf(l)>=0||l.indexOf(k)>=0);if(k!=null)n=MAP[k];else if(FULL)n=0}
+    if(n!=null&&sm.textContent!==String(n))sm.textContent=String(n)})}
+(function w(){const el=document.getElementById('view');if(!el)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(paint,30)}).observe(el,{childList:true,subtree:true})})();
+try{if(view==='exps'||view==='col')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.423',e)}
+/* ========== نهاية 2.21.423 ========== */
 
 /* نهاية fix.js */
 
