@@ -22712,6 +22712,129 @@ html body main#view #zx .z422n b{font-weight:600;color:#cbd5e1;font-variant-nume
 try{if(view==='exps'||view==='col')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.425',e)}
 /* ========== نهاية 2.21.425 ========== */
+/* ========== 2.21.426 · الكونتكت بيتمسح + الأصناف + إجمالي الإكرامية + الرعشة + الريسيت أسرع ========== */
+try{XVER2='2.21.426';XVBUILD2='02/12/2026 - 11:55 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const ES=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const NUM=v=>{try{return num(r2(v))}catch(e){return String(v)}};
+const P='html body #sheet#sheet#sheet';
+
+/* ---------- 1) الكونتكت: كل سطر ليه ✕ + العنوان الغلط مايدخلش ---------- */
+const BADADR=/(برجاء|يرجى|الرجاء|الاحتفاظ|الاستبدال|الاسترجاع|شكرا|شكراً|نتشرف|زيارتكم|فاتور|ضريب|كاشير|thank|visit|return|exchange|invoice|receipt)/i;
+const okAdr=a=>{a=String(a||'').trim();return a.length>=5&&!BADADR.test(a)};
+try{const _cf=contactFromReceipt;contactFromReceipt=function(rc){try{
+  if(rc&&!okAdr(rc.address))arguments[0]=Object.assign({},rc,{address:''});
+  if(XGLAST&&XGLAST.j&&!okAdr(XGLAST.j.address))XGLAST.j.address=''}catch(e){}
+  return _cf.apply(this,arguments)}}catch(e){console.error('426 cfr',e)}
+let CT=null;
+function ctHtml(){const row=(ic,inner,del)=>`<div class="z426cr"><span class="z426ci">${ic}</span>${inner}${del?`<button type="button" class="z426cx" aria-label="امسح" onclick="${del}">✕</button>`:''}</div>`;
+  return `<h2>تضيف المحل ده في Contacts؟</h2><div class="z426cc">
+  ${row('👤',`<input value="${ES(CT.n)}" placeholder="اسم المحل" oninput="z426S('n',this.value)">`)}
+  ${CT.ph.map((p,i)=>row('📞',`<input dir="ltr" inputmode="tel" value="${ES(p)}" placeholder="رقم" oninput="z426S('p',this.value,${i})">`,`z426D('p',${i})`)).join('')}
+  ${CT.ad!==null?row('📍',`<input value="${ES(CT.ad)}" placeholder="العنوان" oninput="z426S('a',this.value)">`,`z426D('a')`):''}
+  </div><div class="z426ca"><button type="button" class="mini" onclick="z426Add()">➕ رقم</button>${CT.ad===null?'<button type="button" class="mini" onclick="z426AddA()">➕ عنوان</button>':''}</div>
+  <button class="btn" onclick="xCtNewSv()">أضفه</button><button class="btn ghost" onclick="closeSheet()">لأ</button>`}
+function ctDraw(first){if(!CT)return;const b=document.getElementById('z426box');if(!first&&b){b.innerHTML=ctHtml();return}sheet('<div id="z426box">'+ctHtml()+'</div>')}
+xCtNew=function(){const x=XCTR;if(!x)return;CT={n:x.nm||'',ph:(x.ph||[]).slice(),ad:okAdr(x.addr)?x.addr:null};ctDraw(true)};
+window.z426S=function(k,v,i){if(!CT)return;if(k==='n')CT.n=v;else if(k==='a')CT.ad=v;else CT.ph[i]=v};
+window.z426D=function(k,i){if(!CT)return;if(k==='a')CT.ad=null;else CT.ph.splice(i,1);ctDraw()};
+window.z426Add=function(){if(!CT)return;CT.ph.push('');ctDraw();setTimeout(()=>{const L=$$('#z426box input[inputmode=tel]');if(L.length)L[L.length-1].focus()},60)};
+window.z426AddA=function(){if(!CT)return;CT.ad='';ctDraw()};
+xCtNewSv=function(){if(!CT)return;const x=XCTR||{},n=String(CT.n||'').trim();if(!n)return toast('اكتب الاسم');
+  const ph=[...new Set(CT.ph.map(p=>String(p||'').replace(/\D/g,'')).filter(p=>p.length>=5))],ad=String(CT.ad||'').trim();
+  S.contacts.push({id:uid(),name:n,kind:'shop',spec:'',phones:ph,address:ad,loc:'',catId:x.cat&&!/^أخرى$/.test(x.cat.name)?x.cat.id:'',at:Date.now()});
+  CT=null;save();closeSheet();toast('📇 اتضاف ✓')};
+
+/* ---------- 2) الأصناف: الكمية والسعر والقيمة تحت عناوينهم ---------- */
+function items(){$$('#sheet .bir .three').forEach(th=>{if(th.dataset.z426)return;const cells=[...th.children];if(cells.length<2)return;
+  const g=document.createElement('div');g.className='z426g';const NM=['الكمية','السعر','القيمة'];
+  cells.forEach((c,i)=>{const ctl=c.querySelector('input')||c.querySelector('b'),m=(c.textContent||'').match(/الكمية|السعر|القيمة|الإجمالي/);
+    const d=document.createElement('div');d.className='z426c';d.innerHTML='<span>'+ES(m?m[0]:(NM[i]||''))+'</span>';if(ctl)d.appendChild(ctl);g.appendChild(d)});
+  th.dataset.z426='1';th.style.setProperty('display','none','important');th.after(g)})}
+
+/* ---------- 3) الإجمالي بعد الإكرامية في سطر لوحده ---------- */
+const TIPS={'f-tip':'f-amt','f-tipx':'f-amt','rc-t':'rc-a'};
+function tipTot(){Object.keys(TIPS).forEach(k=>{const ti=document.getElementById(k),ai=document.getElementById(TIPS[k]),id='z426t-'+k;let el=document.getElementById(id);
+  const row=ti&&(ti.closest('label')||ti.parentElement),v=ti?PN(ti.value):0;
+  if(!ti||!ai||!row||!(v>0)||row.offsetParent===null){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id=id;el.className='z426tt'}
+  if(el.previousElementSibling!==row)row.after(el);
+  const b=PN(ai.value),w='💰 الإجمالي: '+NUM(b)+' + '+NUM(v)+' إكرامية = '+NUM(b+v)+' ج.م';if(el.textContent!==w)el.textContent=w})}
+
+/* ---------- 4) الرعشة: الإخفاء والهيكل وقت أول فتح بس ---------- */
+setTimeout(()=>{try{document.documentElement.classList.add('z426ok')}catch(e){}},2500);
+
+/* ---------- 5) Gemini: أسرع + العنوان الصح ---------- */
+let NOTH=false;try{NOTH=localStorage.getItem('z426noth')==='1'}catch(e){}
+xGCall=async function(parts){const k=xGK();if(!k)throw new Error('مفيش مفتاح');const m=xGMod(),img=(parts||[]).some(p=>p&&p.inline_data);let last=null;
+  const ML=[m].concat(XGM.filter(x=>x!==m)).slice(0,3);
+  for(const md of ML){for(let a=0;a<2;a++){
+    const gc={maxOutputTokens:2048,temperature:0};
+    if(!NOTH){gc.thinkingConfig=/gemini-2\.5/.test(md)?{thinkingBudget:0}:{thinkingLevel:'low'};if(img)gc.responseMimeType='application/json'}
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);let res,j;
+    try{res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+md+':generateContent',{method:'POST',signal:ctl.signal,
+        headers:{'content-type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:gc})});
+      j=await res.json().catch(()=>({}))}
+    catch(e){clearTimeout(to);last=new Error(e.name==='AbortError'?'الرد اتأخر':'مفيش نت أو الاتصال اتقطع');continue}
+    clearTimeout(to);
+    if(res.ok){const t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+      if(t){if(md!==xGMod())localStorage.setItem('centric-aim',md);try{xGSt({ok:1,m:md})}catch(e){}return t}
+      last=new Error('Gemini ما رجّعش رد');continue}
+    const msg=(j&&j.error&&j.error.message)||('HTTP '+res.status);
+    if(res.status===400&&!NOTH&&/thinking|mime|Unknown name|Invalid JSON payload/i.test(msg)){NOTH=true;try{localStorage.setItem('z426noth','1')}catch(e){}a--;continue}
+    if(res.status===404){last=new Error('الموديل '+md+' مش متاح');break}
+    if(res.status===400||res.status===401||res.status===403){const er=new Error(/key|API_KEY|permission/i.test(msg)?'المفتاح غلط أو ناقص، انسخه تاني كامل':msg);try{xGSt({ok:0,err:er.message})}catch(e){}throw er}
+    if(res.status===429||res.status>=500){last=new Error(res.status===429?'الحد المجاني خلص دلوقتي، جرّب كمان شوية':'سيرفر Google زحمة دلوقتي');await new Promise(r=>setTimeout(r,1200));continue}
+    last=new Error(msg);break}}
+  try{xGSt({ok:0,err:(last&&last.message)||'مش شغال'})}catch(e){}throw last||new Error('مفيش موديل متاح')};
+xGRead=async function(fid){const r=await FDB.get(fid);if(!r||!r.blob)return null;
+  const c=await fileToCanvas(r.blob),sc=Math.min(1,1024/Math.max(c.width,c.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(c.width*sc);cv.height=Math.round(c.height*sc);cv.getContext('2d').drawImage(c,0,0,cv.width,cv.height);
+  const data=cv.toDataURL('image/jpeg',.78).split(',')[1];
+  const u={};S.txs.forEach(t=>{if(t&&t.type==='exp'&&t.cat&&String(t.date||'')>String(u[t.cat]||''))u[t.cat]=t.date});
+  const names=[...new Set(S.cats.filter(x=>x&&!x.mrg&&!x.par&&!x.cl&&!x.ppo&&x.kind==='exp'&&x.active!==false)
+    .sort((a,b)=>String(u[b.id]||'').localeCompare(String(u[a.id]||''))).map(x=>x.name))].slice(0,80);
+  const prompt=`ريسيت مشتريات من مصر. رجّع JSON بس:
+{"store":"","match":"","total":0,"date":"","time":"","items":[{"n":"","q":1,"p":0,"v":0}],"phones":[],"address":"","tax_id":""}
+store: اسم المحل المكتوب فوق (مش الكاشير ولا الفرع).
+match: لو المحل هو واحد من دول اكتبه بالظبط، غير كده فاضي: ${names.join(' | ')}
+total: المبلغ النهائي المدفوع. date: YYYY-MM-DD. time: HH:MM.
+items: n الاسم، q الكمية، p سعر الوحدة، v الإجمالي.
+phones: أرقام المحل نفسه بس، مش رقم شركة البرمجة أو سيستم الكاشير.
+address: عنوان المحل (شارع أو منطقة أو مدينة) زي ما هو مكتوب. لو مفيش عنوان سيبه فاضي. مش أي جملة زي "برجاء الاحتفاظ بالفاتورة" أو "شكرا لزيارتكم".
+tax_id: رقم التسجيل الضريبي.`;
+  const tx=await xGCall([{inline_data:{mime_type:'image/jpeg',data}},{text:prompt}]);
+  const s=tx.indexOf('{'),e=tx.lastIndexOf('}');if(s<0)return null;const j=JSON.parse(tx.slice(s,e+1));
+  if(!okAdr(j.address))j.address='';try{XGLAST={at:Date.now(),j}}catch(er){}return j};
+
+/* ---------- التشغيل ---------- */
+let bz=0;function run(){if(bz)return;bz=1;try{items()}catch(e){console.error('426 items',e)}try{tipTot()}catch(e){console.error('426 tip',e)}bz=0}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(run,60)}).observe(sh,{childList:true,subtree:true});run()})();
+document.addEventListener('input',e=>{const i=e.target&&e.target.id;if(i&&(TIPS[i]||Object.values(TIPS).includes(i)))setTimeout(run,0)},true);
+
+const css=document.createElement('style');css.id='z426css';css.textContent=`
+${P} .xtipT{display:none!important}
+${P} .z426tt{font-size:12.5px!important;font-weight:600!important;color:#f9a8d4!important;margin:4px 4px 8px!important;white-space:normal!important;line-height:1.6!important}
+${P} .z426cc{background:#151e31!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:16px!important;padding:2px 12px!important;margin:8px 0!important}
+${P} .z426cr{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;border-top:1px solid rgba(255,255,255,.05)!important}
+${P} .z426cr:first-child{border-top:0!important}
+${P} .z426ci{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(20,184,166,.15)!important;font-size:15px!important}
+${P} .z426cr input{flex:1!important;min-width:0!important;width:auto!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#e6ebf5!important;font-size:14.5px!important;padding:6px 0!important;min-height:38px!important}
+${P} .z426cx{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important;border:0!important;background:rgba(248,113,113,.14)!important;color:#fca5a5!important;font-size:14px!important;padding:0!important;min-height:0!important;margin:0!important}
+${P} .z426ca{display:flex!important;gap:8px!important;margin:0 2px 12px!important}
+${P} .bir .z426g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:10px!important;width:100%!important}
+${P} .bir .z426c{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+${P} .bir .z426c>span{font-size:11.5px!important;color:#94a3b8!important;text-align:center!important}
+${P} .bir .z426c input{width:100%!important;min-width:0!important;box-sizing:border-box!important;text-align:center!important;margin:0!important;min-height:40px!important;background:#0f1729!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:10px!important;color:#e6ebf5!important;font-size:15px!important}
+${P} .bir .z426c>b{display:flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;font-size:15px!important;color:#5eead4!important}
+html.z426ok.z374w body main#view#view{opacity:1!important}
+html.z426ok #z424sk{display:none!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.426',e)}
+/* ========== نهاية 2.21.426 ========== */
 
 /* نهاية fix.js */
 
