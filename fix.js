@@ -22875,6 +22875,41 @@ ${P} #nm-in{grid-column:1/-1!important;width:100%!important;max-width:100%!impor
 `;document.head.appendChild(css);
 })()}catch(e){console.error('fix 2.21.427',e)}
 /* ========== نهاية 2.21.427 ========== */
+/* ========== 2.21.428 · الريسيت: اسم المحل بالعربي + التعديل من اليمين ومن غير مقترحات ========== */
+try{XVER2='2.21.428';XVBUILD2='03/12/2026 - 12:05 ص'}catch(e){}
+try{(function(){
+const P='html body #sheet#sheet#sheet';
+const AR=/[\u0600-\u06FF]/;
+
+/* ---------- 1) Gemini: الاسم العربي الأول ---------- */
+try{const _gc=xGCall;xGCall=function(parts){try{const p=parts&&parts[parts.length-1];
+  if(p&&p.text&&/ريسيت مشتريات/.test(p.text)&&p.text.indexOf('z428')<0)
+    p.text+='\nمهم (z428): store لو اسم المحل مكتوب بالعربي وبالإنجليزي، اكتب الاسم العربي بس زي ما هو مكتوب.'}catch(e){}
+  return _gc.apply(this,arguments)}}catch(e){console.error('428 gc',e)}
+
+/* ---------- 2) خانة التعديل من اليمين، وبتقلب لوحدها مع الإنجليزي ---------- */
+function dirFix(i){if(!i)return;const v=i.value||'',rtl=!v.trim()||AR.test(v.trim().charAt(0))||(AR.test(v)&&!/^[A-Za-z0-9]/.test(v.trim()));
+  i.setAttribute('dir',rtl?'rtl':'ltr');i.style.setProperty('direction',rtl?'rtl':'ltr','important');i.style.setProperty('text-align',rtl?'right':'left','important')}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='nm-in')dirFix(e.target)},true);
+
+/* ---------- 3) طول ما بتعدّل: من غير مقترحات تحت ---------- */
+function sug(){const sz=document.querySelector('#sheet.open .sz');if(!sz)return;const inp=sz.querySelector('#nm-in');
+  if(!inp){sz.querySelectorAll('.z428h').forEach(e=>e.classList.remove('z428h'));return}
+  dirFix(inp);
+  [...sz.querySelectorAll('div,p,small,span,b,label')].forEach(e=>{if(e.classList.contains('z428h')||e.contains(inp)||e.closest('.btn'))return;
+    if(e.querySelector('input,.btn'))return;
+    const bs=[...e.querySelectorAll('button')];
+    if(bs.length&&bs.every(b=>!b.classList.contains('btn')))return e.classList.add('z428h');
+    if(!e.children.length&&/^\s*📄?\s*(أو ربما يكون|أو اضغط|أو دوس|يمكن تقصد)/.test(e.textContent||''))e.classList.add('z428h')})}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{try{sug()}catch(e){console.error('428 sug',e)}},30)}).observe(sh,{childList:true,subtree:true})})();
+
+const css=document.createElement('style');css.id='z428css';css.textContent=`
+${P} .sz .z428h{display:none!important}
+${P} #nm-in{unicode-bidi:plaintext!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.428',e)}
+/* ========== نهاية 2.21.428 ========== */
 
 /* نهاية fix.js */
 
