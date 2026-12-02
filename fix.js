@@ -22835,6 +22835,46 @@ html.z426ok #z424sk{display:none!important}
 `;document.head.appendChild(css);
 })()}catch(e){console.error('fix 2.21.426',e)}
 /* ========== نهاية 2.21.426 ========== */
+/* ========== 2.21.427 · الريسيت: من غير «أخرى» + شاشة تعديل الاسم + ✕ بيقفل ========== */
+try{XVER2='2.21.427';XVBUILD2='02/12/2026 - 11:59 م'}catch(e){}
+try{(function(){
+const P='html body #sheet#sheet#sheet';
+const GEN=/^(أخرى|اخرى|أخري|اخري|متنوع|متنوعة|مصروفات أخرى|مصروفات اخرى|other|others|misc)$/i;
+const isGen=s=>GEN.test(String(s||'').replace(/[^\u0600-\u06FFa-zA-Z ]/g,'').trim());
+
+/* ---------- 1) Gemini: «أخرى» مش اسم محل + الاسم من اللوجو ---------- */
+try{const _gc=xGCall;xGCall=function(parts){try{const p=parts&&parts[parts.length-1];
+  if(p&&p.text&&/ريسيت مشتريات/.test(p.text)&&p.text.indexOf('z427')<0){
+    p.text=p.text.replace(/match: لو المحل هو واحد من دول اكتبه بالظبط، غير كده فاضي: ([^\n]*)/,(m,L)=>'match: لو المحل هو واحد من دول اكتبه بالظبط، غير كده فاضي: '+L.split(' | ').filter(n=>!isGen(n)).join(' | '))
+      +'\nمهم (z427): اسم المحل ممكن يكون مكتوب جوه اللوجو بس، اقراه من اللوجو. الاسم اللي بعد "مهندس" أو "أستاذ" أو "دكتور" أو "السيد" ده اسم العميل مش المحل. ماتكتبش في match أي اسم عام زي "أخرى".'}}catch(e){}
+  return _gc.apply(this,arguments)}}catch(e){console.error('427 gc',e)}
+try{const _gr=xGRead;xGRead=async function(){const j=await _gr.apply(this,arguments);
+  try{if(j){if(isGen(j.match))j.match='';if(isGen(j.store)||/^(مهندس|م\.|أستاذ|استاذ|دكتور|د\.|السيد)\s/.test(String(j.store||'').trim()))j.store=''}}catch(e){}return j}}catch(e){console.error('427 gr',e)}
+
+/* ---------- 2) اسم المحل من غير نقط ولا علامات على الأطراف ---------- */
+const trim=s=>String(s||'').replace(/^[\s.\-·:،,_*]+|[\s.\-·:،,_*]+$/g,'');
+try{const _ln=xNmLn;xNmLn=function(i){try{if(XNML&&XNML[i])XNML[i]=trim(XNML[i])}catch(e){}return _ln.apply(this,arguments)}}catch(e){}
+
+/* ---------- 3) ✕ بيقفل، ومايرجّعش «بقرا الريسيت» ---------- */
+let ZRD=false;
+const RD='بقرا الريسيت';
+function clean(){try{if(typeof SHST==='undefined'||!Array.isArray(SHST))return;
+  for(let i=SHST.length-1;i>=0;i--){let s='';try{s=typeof SHST[i]==='string'?SHST[i]:JSON.stringify(SHST[i]||'')}catch(e){}if(s.indexOf(RD)>=0)SHST.splice(i,1)}}catch(e){}}
+try{const _rf=receiptFlow;receiptFlow=function(){ZRD=true;return _rf.apply(this,arguments)}}catch(e){}
+try{const _sh=sheet;sheet=function(h){try{if(typeof h==='string'){
+  if(h.indexOf(RD)>=0){if(!ZRD){setTimeout(()=>{try{closeSheet()}catch(e){}},0);return}}
+  else{ZRD=false;clean()}}}catch(e){}
+  return _sh.apply(this,arguments)}}catch(e){console.error('427 sheet',e)}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{if(!ZRD&&sh.classList.contains('open')&&sh.querySelector('#xgtk')){try{clean();closeSheet()}catch(e){}}}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- 4) شاشة تعديل الاسم: خانة كبيرة بعرض الشاشة ---------- */
+const css=document.createElement('style');css.id='z427css';css.textContent=`
+${P} label:has(#nm-in){display:grid!important;grid-template-columns:auto 1fr!important;align-items:center!important;gap:10px!important;min-height:0!important;padding:8px 0!important;height:auto!important}
+${P} #nm-in{grid-column:1/-1!important;width:100%!important;max-width:100%!important;flex:none!important;box-sizing:border-box!important;direction:rtl!important;text-align:right!important;font-size:17px!important;font-weight:600!important;min-height:50px!important;height:auto!important;padding:10px 14px!important;margin:0!important;background:#0f1729!important;border:1px solid rgba(45,212,191,.35)!important;border-radius:12px!important;color:#e6ebf5!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.427',e)}
+/* ========== نهاية 2.21.427 ========== */
 
 /* نهاية fix.js */
 
