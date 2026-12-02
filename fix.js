@@ -23275,6 +23275,45 @@ try{if(view==='pmv')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.432',e)}
 /* ========== نهاية 2.21.432 ========== */
 
+/* ========== 2.21.433 · الشاشة بطول الموبايل + المعاملة ظاهرة تحت المبلغ ========== */
+try{XVER2='2.21.433';XVBUILD2='03/12/2026 - 12:55 ص'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s);
+const FF=()=>{try{return F}catch(e){return null}};
+const PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+
+/* ---------- المعاملة: كارت ظاهر تحت المبلغ ---------- */
+function mount(){const sz=$1('#sheet.open .sz'),f=FF(),old=document.getElementById('z433n');
+  const fn=sz&&$1('#f-n',sz),zgh=sz&&$1(':scope>.zgh',sz);
+  const ok=!!(sz&&f&&f.type==='exp'&&fn&&zgh&&fn.closest('.z355r'));
+  if(!ok){if(old)old.remove();return}
+  let c=old;if(!c){c=document.createElement('div');c.id='z433n';
+    c.innerHTML=`<span class="z433i">${PEN}</span><span class="z433l">المعاملة</span><input id="z433in" autocomplete="off" placeholder="اختياري">`}
+  if(zgh.nextElementSibling!==c)zgh.after(c);
+  const mi=c.querySelector('input');if(document.activeElement!==mi&&mi.value!==fn.value)mi.value=fn.value}
+document.addEventListener('input',e=>{const t=e.target;if(!t)return;
+  if(t.id==='z433in'){const fn=$1('#sheet #f-n');if(fn){fn.value=t.value;fn.dispatchEvent(new Event('input',{bubbles:true}))}try{if(F)F.note=t.value}catch(x){}}
+  else if(t.id==='f-n'){const mi=$1('#sheet #z433in');if(mi&&document.activeElement!==mi&&mi.value!==t.value)mi.value=t.value}},true);
+try{const _tf=txForm;txForm=function(){const r=_tf.apply(this,arguments);setTimeout(()=>{try{mount()}catch(e){}},320);return r}}catch(e){}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{try{mount()}catch(e){console.error('433 mount',e)}},60)}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- الشكل ---------- */
+const P='html body #sheet#sheet#sheet';
+const css=document.createElement('style');css.id='z433css';css.textContent=`
+${P}.open .body{height:calc(100vh - 10px)!important;height:calc(100dvh - 10px)!important;max-height:calc(100vh - 10px)!important;max-height:calc(100dvh - 10px)!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+${P}.open .body>.shbar{flex:0 0 auto!important}
+${P}.open .body>.sz{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+${P} .sz:has(#z433n) .z355r{display:none!important}
+${P} #z433n{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;background:#151e31!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:18px!important;padding:0 12px!important;margin:0 0 12px!important}
+${P} #z433n .z433i{width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:rgba(20,184,166,.18)!important;color:#5eead4!important}
+${P} #z433n .z433l{font-size:14.5px!important;font-weight:600!important;color:#e6ebf5!important;white-space:nowrap!important}
+${P} #z433n input{flex:1!important;min-width:0!important;width:auto!important;margin:0!important;margin-inline-start:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#e6ebf5!important;font-size:14px!important;text-align:left!important;padding:6px 0!important;min-height:38px!important;unicode-bidi:plaintext!important}
+${P} #z433n input::placeholder{color:#475569!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.433',e)}
+/* ========== نهاية 2.21.433 ========== */
+
 /* نهاية fix.js */
 
 
