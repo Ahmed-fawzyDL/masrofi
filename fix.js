@@ -22910,6 +22910,46 @@ ${P} #nm-in{unicode-bidi:plaintext!important}
 `;document.head.appendChild(css);
 })()}catch(e){console.error('fix 2.21.428',e)}
 /* ========== نهاية 2.21.428 ========== */
+/* ========== 2.21.429 · الريسيت: الاسم العربي من غير ترجمة + المقترحات بس وقت التعديل ========== */
+try{XVER2='2.21.429';XVBUILD2='03/12/2026 - 12:15 ص'}catch(e){}
+try{(function(){
+const P='html body #sheet#sheet#sheet';
+const AR=/[\u0600-\u06FF]/;
+
+/* ---------- 1) Gemini: العربي لو مكتوب فعلًا، والإنجليزي زي ما هو ---------- */
+try{const _gc=xGCall;xGCall=function(parts){try{const p=parts&&parts[parts.length-1];
+  if(p&&p.text&&/ريسيت مشتريات/.test(p.text)&&p.text.indexOf('z429')<0){
+    p.text=p.text.replace('{"store":""','{"store":"","store_ar":"","store_en":""')
+      +'\nمهم (z429 z428): store_ar = اسم المحل بالحروف العربية لو مطبوع بالعربي فعلًا على الريسيت أو جوه اللوجو، غير كده فاضي. store_en = اسم المحل بالحروف الإنجليزية لو مطبوع بالإنجليزي، غير كده فاضي. ممنوع تترجم أو تكتب كلام إنجليزي بحروف عربية.'}}catch(e){}
+  return _gc.apply(this,arguments)}}catch(e){console.error('429 gc',e)}
+try{const _gr=xGRead;xGRead=async function(){const j=await _gr.apply(this,arguments);try{if(j){
+  const a=String(j.store_ar||'').trim(),en=String(j.store_en||'').trim();
+  if(a&&AR.test(a))j.store=a;else if(en)j.store=en}}catch(e){}return j}}catch(e){console.error('429 gr',e)}
+
+/* ---------- 2) المقترحات: بتظهر عادي، وبتختفي وإنت بتكتب التعديل بس ---------- */
+try{const o=document.getElementById('z428css');if(o)o.disabled=true}catch(e){}
+const vis=e=>!!e&&e.offsetParent!==null&&getComputedStyle(e).visibility!=='hidden';
+function run(){const sz=document.querySelector('#sheet.open .sz');if(!sz)return;
+  sz.querySelectorAll('.z428h').forEach(e=>e.classList.remove('z428h'));
+  const inp=sz.querySelector('#nm-in'),ed=vis(inp);
+  if(!ed){sz.querySelectorAll('.z429h').forEach(e=>e.classList.remove('z429h'));return}
+  ['autocomplete','autocorrect','autocapitalize'].forEach(k=>inp.setAttribute(k,'off'));inp.setAttribute('spellcheck','false');
+  if(inp.hasAttribute('list'))inp.removeAttribute('list');
+  sz.querySelectorAll('datalist').forEach(d=>d.remove());
+  [...sz.querySelectorAll('button,[onclick]')].forEach(b=>{if(b.classList.contains('btn')||b.closest('.btn')||b.contains(inp)||b.closest('.shbar')||b===inp)return;
+    if(b.closest('label')&&b.closest('label').contains(inp))return;b.classList.add('z429h')});
+  [...sz.querySelectorAll('div,p,small,span,b')].forEach(e=>{if(e.children.length||e.contains(inp))return;
+    if(/^\s*📄?\s*(أو ربما يكون|أو اضغط|أو دوس|يمكن تقصد)/.test(e.textContent||''))e.classList.add('z429h')})}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>{try{run()}catch(e){console.error('429 run',e)}},40)}).observe(sh,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']})})();
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='nm-in')setTimeout(run,0)},true);
+
+const css=document.createElement('style');css.id='z429css';css.textContent=`
+${P} .sz .z429h{display:none!important}
+${P} #nm-in{unicode-bidi:plaintext!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.429',e)}
+/* ========== نهاية 2.21.429 ========== */
 
 /* نهاية fix.js */
 
