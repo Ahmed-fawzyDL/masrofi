@@ -23227,6 +23227,205 @@ html body #sheet#sheet#sheet#sheet#sheet .sz .fxin :is(select,input[type=date]):
 })()}catch(e){console.error('fix 2.21.436',e)}
 /* ========== نهاية 2.21.436 ========== */
 
+/* ========== 2.21.437 · الإشعارات: كارت بسطر واحد + قايمة ⋯ + تخطّي ميعاد ووقف البند · فورم الميعاد الثابت من غير اختيارات زيادة ========== */
+try{XVER2='2.21.437';XVBUILD2='04/12/2026 - 03:45 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const A=v=>T(()=>amtHidden()?xMk(num(r2(+v||0))):esc(num(r2(+v||0))),esc(num(r2(+v||0))));
+const SN=()=>{S.settings.znf=S.settings.znf||{};return S.settings.znf};
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return isoD(x)};
+const nmT=t=>T(()=>xTxNm(t),(C(t.cat)||{}).name||'—');
+const MN=d=>T(()=>MONTHS[+String(d).slice(5,7)-1],'')+' '+String(d).slice(0,4);
+let ZT='all',PG={t:'list'},ACT=[],IT=[],OPEN={late:1,soon:1,week:0,rem:0};
+const reg=a=>{ACT.push(a);return ACT.length-1};
+
+/* ---------- 1) الصفحة ---------- */
+function ov(){let o=document.getElementById('zn7');if(!o){o=document.createElement('div');o.id='zn7';document.body.appendChild(o)}return o}
+function closeOv(){const o=document.getElementById('zn7');if(o){o.classList.remove('on');o.innerHTML=''}try{document.documentElement.style.overflow=''}catch(e){}}
+function menuX(){const w=document.querySelector('#zn7 .zn7-mw');if(w)w.remove()}
+window.zn7Close=closeOv;window.zn7MenuX=menuX;
+window.zn7A=function(i){const a=ACT[i];if(!a)return;if(a.keep)menuX();else closeOv();try{a.fn()}catch(e){console.error('437 act',e)}};
+window.zn7Go=function(i){const x=IT[i];if(!x||!x.go)return;closeOv();try{x.go()}catch(e){console.error('437 go',e)}};
+window.zn7T=function(k){ZT=k;draw()};
+window.zn7Sec=function(k){OPEN[k]=!OPEN[k];draw()};
+window.zn7Back=function(){if(PG.t!=='list'){PG={t:'list'};draw()}else closeOv()};
+
+/* ---------- 2) الحاجات اللي محتاجة تتعمل ---------- */
+function items(){const td=today(),lead=Math.max(1,+((S.settings.znh||{}).lead)||3),lim=addD(td,Math.max(lead,7)),out=[],seen=new Set(),sn=SN();
+  const push=o=>{if(seen.has(o.id))return;seen.add(o.id);if(!o.d||o.d>lim)return;if(sn[o.id]&&sn[o.id]>td)return;o.late=o.d<td;out.push(o)};
+  T(()=>pendAll(),[]).forEach(x=>{
+    if(x&&x.o){const o=x.o,r=o.r;if(!r)return;const inc=r.kind==='inc';
+      push({id:'o:'+r.id+':'+o.k,ic:inc?'💰':'💸',c:inc?'i2':'i1',inc,n:r.name,s:inc?'تحصيل ثابت':'مصروف ثابت',a:+o.amt||0,d:o.date,occ:{r,k:o.k,d:o.date},
+        go:()=>occSheet(r.id,o.k),
+        ex:inc?[{l:'🔗 اتحصّل قبل كده',sub:'سجلته قبل كده كتحصيل عادي، اربطه بالميعاد',keep:1,fn:()=>{PG={t:'link',r,k:o.k,d:o.date};draw()}}]:[]})}
+    else if(x&&x.t){const t=x.t;if(!t.pend)return;const inc=t.type==='inc';
+      push({id:'t:'+t.id,ic:inc?'💰':'💸',c:inc?'i2':'i1',inc,n:nmT(t),s:inc?'تحصيل':'مصروف',a:+t.amount||0,d:t.date,post:1,
+        go:()=>xColSheet(t.id),ex:[{l:'💵 جزء من المبلغ',fn:()=>xPartial(t.id)},{l:'🗓️ غيّر الميعاد',fn:()=>xPost(t.id)}]})}});
+  for(let i=-3;i<=1;i++){const k=addMonths(NKM+'-01',i).slice(0,7);
+    T(()=>xInstDue(k),[]).forEach(z=>{const p=z&&z.p,it=z&&z.it;if(!p||!it)return;
+      push({id:'i:'+it.id,ic:'🏦',c:'i3',n:p.name,s:'قسط',a:+it.amount||0,d:it.due,go:()=>p.cc?xCcPay(p.acct):payStart(p.id,it.id),
+        ex:[{l:'✔ مدفوع سابقًا',sub:'يتعلّم مدفوع ومش هيتخصم من أي حساب',keep:1,fn:()=>{xInstPre(p.id,it.id);try{updateBell()}catch(e){}PG={t:'list'};draw();toast('✔ اتعلّم مدفوع سابقًا')}}]})})}
+  T(()=>xCcAccts(),[]).forEach(m=>{const k=T(()=>xCcCalc(m.id),null);if(!k||!(k.due>.009)||!k.dd)return;
+    push({id:'c:'+m.id+':'+k.dd,ic:'💳',c:'i4',n:m.name,s:'سداد كريديت',a:k.due,d:k.dd,go:()=>xCcPay(m.id),ex:[]})});
+  T(()=>XLN(),[]).forEach(l=>{if(!l||l.del)return;const rem=T(()=>xLnRem(l),0);if(!(rem>.009))return;const nx=T(()=>xLnNext(l),null);if(!nx||!nx.d)return;
+    push({id:'l:'+l.id+':'+nx.d,ic:'🤝',c:'i2',inc:1,n:l.who||'سلفة',s:'سداد سلفة · فاضل '+num(r2(rem)),a:+nx.rem||rem,d:nx.d,
+      go:()=>xLnPay(l.id),ex:[{l:'📄 افتح السلفة',fn:()=>xLnOpen(l.id)}]})});
+  [NKM,addMonths(NKM+'-01',1).slice(0,7)].forEach(k=>T(()=>dueList(k,'','exp'),[]).forEach(o=>{if(!o||!o.r||!o.s||o.s.st!=='wait')return;
+    push({id:'o:'+o.r.id+':'+o.k,ic:'💸',c:'i1',n:o.r.name,s:'مصروف ثابت',a:+o.amt||0,d:o.date,occ:{r:o.r,k:o.k,d:o.date},go:()=>occSheet(o.r.id,o.k),ex:[]})}));
+  return out.sort((a,b)=>a.d.localeCompare(b.d))}
+function rems(){let al=[];try{al=alerts().filter(a=>/^(u-|cashlow|backup|close)/.test(String(a.id)))}catch(e){}
+  return al.map(a=>({rem:1,post:1,ic:a.ic||'🔔',c:'i4',n:a.title,s:a.body||'',go:()=>xNGo(a.id),
+    ex:[{l:'⏰ أجّل التنبيه',fn:()=>xNSnooze(a.id)},{l:'🔕 كتم',sub:'مش هيظهر تاني',keep:1,fn:()=>xNMute(a.id)}]}))}
+
+/* ---------- 3) قايمة ⋯ ---------- */
+function menuOf(x){const L=(x.ex||[]).slice();
+  if(!x.post)L.push({l:'⏰ أجّل التنبيه',sub:'يختفي لحد اليوم اللي تختاره',keep:1,fn:()=>{PG={t:'sn',o:x};draw()}});
+  if(x.occ){const m=MN(x.occ.d);
+    L.push({l:'⏭ تخطّي ميعاد '+m+' بس',sub:(x.inc?'مش هيتحصّل':'مش هيتدفع')+'، والشهور القادمة عادي',keep:1,fn:()=>{PG={t:'skip',o:x};draw()}});
+    L.push({l:'⏸ وقّف البند خالص',sub:'مش هيظهر تاني من الميعاد ده',dg:1,keep:1,fn:()=>{PG={t:'stop',o:x};draw()}})}
+  return L}
+window.zn7Menu=function(i){const x=IT[i],o=document.getElementById('zn7');if(!x||!o)return;menuX();
+  const L=menuOf(x),w=document.createElement('div');w.className='zn7-mw';
+  w.innerHTML=`<div class="zn7-mb" onclick="zn7MenuX()"></div><div class="zn7-mn"><div class="zn7-mh"><b>${esc(x.n)}</b>${x.a!=null?`<span>${A(x.a)}</span>`:''}</div>
+    ${L.map(a=>`<div class="zn7-mi${a.dg?' dg':''}" onclick="zn7A(${reg(a)})"><b>${a.l}</b>${a.sub?`<small>${esc(a.sub)}</small>`:''}</div>`).join('')}
+    <div class="zn7-mi zn7-mc" onclick="zn7MenuX()"><b>إلغاء</b></div></div>`;
+  o.appendChild(w)};
+
+/* ---------- 4) الصفحات ---------- */
+const head=x=>`<div class="zn7-cd"><span class="zn7-ic ${x.c}">${x.ic}</span><span class="zn7-nm"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></span>${x.a!=null?`<b class="zn7-a">${A(x.a)}</b>`:''}</div>`;
+function pList(){const L=items(),R=rems();IT=L.concat(R);const td=today(),tm=addD(td,1),sum=a=>r2(a.reduce((s,x)=>s+(+x.a||0),0));
+  const when=x=>x.late?'متأخر '+(-daysBetween(x.d,td))+' يوم':x.d===td?'اليوم':x.d===tm?'بكرة':T(()=>xDW(x.d),dmy(x.d));
+  const LI=L.filter(x=>x.inc),LE=L.filter(x=>!x.inc),lateAll=L.filter(x=>x.d<td);
+  const F=ZT==='inc'?LI:ZT==='exp'?LE:ZT==='rem'?[]:L;
+  const late=F.filter(x=>x.d<td),soon=F.filter(x=>x.d>=td&&x.d<=tm),week=F.filter(x=>x.d>tm);
+  const card=x=>{const i=IT.indexOf(x);return `<div class="zn7-c${x.late?' late':''}${x.inc?' inc':''}" onclick="zn7Go(${i})"><span class="zn7-ic ${x.c}">${x.ic}</span><span class="zn7-nm"><b>${esc(x.n)}</b><small class="${x.late?'lt':''}">${esc(x.rem?x.s:x.s+' · '+when(x))}</small></span>${x.a!=null?`<b class="zn7-a">${A(x.a)}</b>`:''}<span class="zn7-more" onclick="event.stopPropagation();zn7Menu(${i})">⋯</span></div>`};
+  const sec=(k,t,arr,cls,force)=>{if(!arr.length)return '';const op=force||OPEN[k];
+    return `<div class="zn7-s${op?' on':''}" onclick="zn7Sec('${k}')"><span>${t} · ${arr.length}</span>${arr[0].rem?'':`<b class="${cls||''}">${A(sum(arr))}</b>`}<i></i></div>${op?arr.map(card).join(''):''}`};
+  let h=`<div class="zn7-hero"><div class="zn7-r"><span>محتاج تتصرف فيه</span><b>${L.length}</b></div>
+    <div class="zn7-st"><div class="lt"><small>⚠️ متأخر · ${lateAll.length}</small><b>${A(sum(lateAll))}</b></div><div class="in"><small>💰 هتحصّل · ${LI.length}</small><b>${A(sum(LI))}</b></div><div><small>💸 هتدفع · ${LE.length}</small><b>${A(sum(LE))}</b></div></div></div>
+    <div class="zn7-ch">${[['all','الكل '+L.length],['inc','هتحصّل '+LI.length],['exp','هتدفع '+LE.length],['rem','تذكيرات '+R.length]].map(([k,l])=>`<span class="${ZT===k?'on':''}" onclick="zn7T('${k}')">${l}</span>`).join('')}</div>`;
+  if(ZT!=='rem')h+=sec('late','⚠️ متأخر',late,'lt')+sec('soon','🗓️ اليوم وبكرة',soon)+sec('week','⏳ خلال الأسبوع',week);
+  if(ZT==='all'||ZT==='rem')h+=sec('rem','🔔 تذكيرات وتنبيهات',R,'',ZT==='rem');
+  if(!(ZT==='rem'?R.length:F.length||(ZT==='all'&&R.length)))h+='<div class="zn7-e"><div>✅</div><b>مافيش حاجة محتاجة تتصرف فيها</b></div>';
+  h+=`<div class="zn7-f"><span onclick="zn7A(${reg({fn:()=>xRemForm()})})">➕ تذكير جديد</span><span onclick="zn7A(${reg({keep:1,fn:()=>{try{readAll()}catch(e){}try{if(document.querySelector('#sheet.open .ncard'))closeSheet()}catch(e){}try{updateBell()}catch(e){}draw()}})})">✓ علّم الكل مقروء</span><span onclick="zn7A(${reg({fn:()=>{try{zNfOld()}catch(e){}}})})">📭 كل الإشعارات</span></div>`;
+  return{t:'الإشعارات',h}}
+function pLink(){const r=PG.r,k=PG.k,d=PG.d;
+  const L=S.txs.filter(t=>t&&!t.del&&!t.pend&&t.type==='inc'&&Math.abs(daysBetween(t.rdate||t.date,d))<=45)
+    .sort((a,b)=>((b.rmb?1:0)-(a.rmb?1:0))||String(b.date).localeCompare(String(a.date))).slice(0,40);
+  return{t:'🔗 اتحصّل قبل كده',h:`<div class="zn7-cd2"><small>الميعاد</small><div class="zn7-r"><span>${esc(r.name)}</span><b>${esc(dmy(d))}</b></div></div>
+    <div class="zn7-tx">اختر التحصيل اللي سجلته للميعاد ده</div>
+    ${L.map(t=>`<div class="zn7-c inc" onclick="zn7A(${reg({keep:1,fn:()=>linkDo(r.id,k,t.id)})})"><span class="zn7-nm"><b>${esc(nmT(t))}</b><small>${esc(T(()=>xDW(t.rdate||t.date),dmy(t.date)))}${t.rmb?' · 🔗 مقابل مصروف':''}</small></span><b class="zn7-a">${A(t.amount)}</b></div>`).join('')||'<div class="zn7-e"><b>مافيش تحصيلات قريبة من الميعاد ده</b></div>'}`}}
+function linkDo(rid,k,tid){const r=C(rid);if(!r)return;r.st=r.st||{};r.st[k]={st:'done',txId:tid,at:Date.now()};
+  (S.settings.xlink=S.settings.xlink||{})[rid+'|'+k]=tid;save();try{render()}catch(e){}try{updateBell()}catch(e){}PG={t:'list'};draw();toast('🔗 اتربط ومش هيظهر تاني')}
+function pSnooze(){const x=PG.o;
+  return{t:'⏰ أجّل التنبيه',h:`${head(x)}<label class="zn7-lb">🗓️ يظهر تاني يوم<input id="zn7-d" type="date" value="${addD(today(),1)}"></label>
+    <div class="zn7-go" onclick="zn7A(${reg({keep:1,fn:()=>{const d=(document.getElementById('zn7-d')||{}).value;if(!d||d<=today())return toast('اختر يوم بعد اليوم');SN()[x.id]=d;save();try{updateBell()}catch(e){}PG={t:'list'};draw();toast('⏰ هيظهر تاني '+dmy(d))}})})">⏰ أجّل</div>`}}
+function pSkip(){const x=PG.o,o=x.occ,m=MN(o.d);
+  return{t:'⏭ تخطّي ميعاد',h:`${head(x)}<div class="zn7-tx">ميعاد <b>${esc(m)}</b> (${esc(dmy(o.d))}) ${x.inc?'مش هيتحصّل':'مش هيتدفع'}، ويختفي من الإشعارات والقوايم.<br>الشهور القادمة هتفضل زي ما هي.</div>
+    <div class="zn7-go" onclick="zn7A(${reg({keep:1,fn:()=>{const r=C(o.r.id)||o.r;r.st=r.st||{};r.st[o.k]={st:'skip',at:Date.now()};save();try{render()}catch(e){}try{updateBell()}catch(e){}PG={t:'list'};draw();toast('⏭ اتشال ميعاد '+m)}})})">⏭ تخطّي ميعاد ${esc(m)}</div>`}}
+function pStop(){const x=PG.o,o=x.occ,r=C(o.r.id)||o.r,kids=T(()=>xAcKids(r.id),[]);
+  return{t:'⏸ وقّف البند',h:`${head(x)}<div class="zn7-tx">«${esc(r.name)}» مش هيظهر تاني من ميعاد <b>${esc(dmy(o.d))}</b> والشهور القادمة.<br>العمليات القديمة هتفضل زي ما هي.${kids.length?'<br>والبنود اللي تحته ('+kids.length+') هتتوقف معاه.':''}<br>تقدر ترجّعه من ⚙️ الإعدادات ← ⏸ البنود الموقوفة.</div>
+    <div class="zn7-go dg" onclick="zn7A(${reg({keep:1,fn:()=>{[r].concat(kids).forEach(c=>{if(!c)return;c.active=false;c.offAt=o.d});save();try{render()}catch(e){}try{updateBell()}catch(e){}PG={t:'list'};draw();toast('⏸ «'+r.name+'» اتوقف')}})})">⏸ وقّفه</div>`}}
+function draw(){const o=document.getElementById('zn7');if(!o||!o.classList.contains('on'))return;ACT=[];
+  let p;try{p=PG.t==='link'?pLink():PG.t==='sn'?pSnooze():PG.t==='skip'?pSkip():PG.t==='stop'?pStop():pList()}catch(e){console.error('437 draw',e);p={t:'الإشعارات',h:'<div class="zn7-e"><b>حصل خطأ</b></div>'}}
+  o.innerHTML=`<div class="zn7-pg"><div class="zn7-top"><span class="zn7-btn" onclick="zn7Back()">→ رجوع</span><b>${p.t}</b><span class="zn7-btn" onclick="zn7Close()">✕</span></div>${p.h}</div>`}
+
+/* ---------- 5) زرار الجرس ---------- */
+openNotifs=function(){try{const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open'))closeSheet()}catch(e){}
+  try{const old=document.getElementById('znfov');if(old){old.classList.remove('on');old.innerHTML=''}}catch(e){}
+  const o=ov(),was=o.classList.contains('on');if(!was){ZT='all';PG={t:'list'}}else if(PG.t!=='list')PG={t:'list'};
+  o.classList.add('on');try{document.documentElement.style.overflow='hidden'}catch(e){}draw();if(!was)o.scrollTop=0};
+let HID=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){HID=Date.now();return}if(HID&&Date.now()-HID>10000)closeOv();HID=0});
+
+/* ---------- 6) فورم سداد الميعاد الثابت: من غير الاختيارات الزيادة ---------- */
+function occMode(){const sh=document.getElementById('sheet');if(!sh)return;
+  const f=T(()=>F,null),on=!!(f&&f._occ&&sh.classList.contains('open')&&document.querySelector('#sheet .sz #f-amt'));
+  if(on){if(sh.getAttribute('data-zocc')!=='1')sh.setAttribute('data-zocc','1')}else{if(sh.hasAttribute('data-zocc'))sh.removeAttribute('data-zocc');return}
+  const sz=document.querySelector('#sheet .sz');if(!sz)return;
+  sz.querySelectorAll('button:not(.z437h),.zchip:not(.z437h),.xchip:not(.z437h)').forEach(b=>{const t=(b.textContent||'').replace(/[^\u0600-\u06FF ]/g,'').replace(/\s+/g,' ').trim();
+    if(t==='ثابت'||t==='لسداد الكريديت')b.classList.add('z437h')});
+  sz.querySelectorAll('small,p').forEach(e=>{if(!e.classList.contains('z437h')&&/البند (ده|هذا) ثابت/.test(e.textContent||''))e.classList.add('z437h')});
+  sz.querySelectorAll('.z437h').forEach(b=>{const p=b.parentElement;if(p&&p!==sz&&!p.classList.contains('z437h')&&p.id!=='zform'&&[...p.children].every(c=>c.classList.contains('z437h')))p.classList.add('z437h')});
+  const d=sz.querySelector('#z435d');if(d&&!sz.querySelector('#z437l')){const r=C(f._occ.id);if(r){const cl=r.cl&&T(()=>xClL(r.cl),null),e=document.createElement('div');e.id='z437l';
+    e.textContent='📌 '+(r.kind==='inc'?'تحصيل ثابت':'مصروف ثابت')+' · ميعاد '+MN(f._occ.due)+(cl?' · 👥 '+cl.name:'');d.after(e)}}}
+try{const _tf=txForm;txForm=function(){const r=_tf.apply(this,arguments);try{occMode()}catch(e){}setTimeout(()=>{try{occMode()}catch(e){}},400);setTimeout(()=>{try{occMode()}catch(e){}},750);return r}}catch(e){console.error('437 tf',e)}
+try{const _cs=closeSheet;closeSheet=function(){try{const sh=document.getElementById('sheet');if(sh)sh.removeAttribute('data-zocc')}catch(e){}return _cs.apply(this,arguments)}}catch(e){}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let t=0;new MutationObserver(()=>{const f=T(()=>F,null);if(!(f&&f._occ)&&!sh.hasAttribute('data-zocc'))return;clearTimeout(t);t=setTimeout(()=>{try{occMode()}catch(e){}},40)}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- 7) الشكل ---------- */
+const O='html body #zn7#zn7',Q='html body #sheet#sheet#sheet#sheet[data-zocc="1"] .sz';
+const css=document.createElement('style');css.id='z437css';css.textContent=`
+${O}{display:none}
+${O}.on{display:block;position:fixed;inset:0;z-index:3400;background:#0D1220;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:#E6EAF2;font-family:inherit;animation:zn7In .18s ease-out}
+@keyframes zn7In{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+${O} .zn7-pg{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+${O} .zn7-top{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+${O} .zn7-top>b{flex:1;text-align:center;font-size:16px;font-weight:800}
+${O} .zn7-btn{background:#151C2C;border:1px solid #222B3D;color:#E6EAF2;border-radius:14px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+${O} .zn7-r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+${O} .zn7-hero{background:#18213A;border:1px solid #2A3557;border-radius:20px;padding:14px;margin:0 0 12px}
+${O} .zn7-hero>.zn7-r span{font-size:14px;color:#B9C3DD}
+${O} .zn7-hero>.zn7-r b{font-size:22px;font-weight:800}
+${O} .zn7-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+${O} .zn7-st>div{background:#0F1729;border-radius:12px;padding:8px 9px;min-width:0}
+${O} .zn7-st small{display:block;font-size:11px;color:#8B95A9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${O} .zn7-st b{display:block;font-size:15px;font-weight:800;direction:ltr;text-align:right;margin-top:2px;white-space:nowrap}
+${O} .zn7-st .lt b{color:#E8806F}${O} .zn7-st .in b{color:#4CC38A}
+${O} .zn7-ch{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+${O} .zn7-ch span{background:#151C2C;border:1px solid #222B3D;border-radius:999px;padding:6px 13px;font-size:12.5px;color:#8B95A9;cursor:pointer}
+${O} .zn7-ch span.on{background:#2BB5A0;border-color:#2BB5A0;color:#052620;font-weight:700}
+${O} .zn7-s{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;padding:6px 4px;font-size:13px;color:#B9C3DD;cursor:pointer}
+${O} .zn7-s span{flex:1;font-weight:700}
+${O} .zn7-s b{color:#E6EAF2;direction:ltr;font-weight:700}
+${O} .zn7-s b.lt{color:#E8806F}
+${O} .zn7-s i{width:8px;height:8px;border-left:2px solid #8B95A9;border-bottom:2px solid #8B95A9;transform:rotate(-45deg);margin:0 4px 4px 2px;transition:transform .2s}
+${O} .zn7-s.on i{transform:rotate(135deg);margin:4px 4px 0 2px}
+${O} .zn7-c{display:flex;align-items:center;gap:10px;background:#151C2C;border:1px solid #222B3D;border-radius:16px;padding:10px 6px 10px 12px;margin:0 0 7px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${O} .zn7-c:active{background:#1A2235}
+${O} .zn7-c.late{border-color:rgba(232,128,111,.45)}
+${O} .zn7-ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px}
+${O} .i1{background:#2E1D1F}${O} .i2{background:#16302F}${O} .i3{background:#1A2744}${O} .i4{background:#2D2616}
+${O} .zn7-nm{flex:1;min-width:0}
+${O} .zn7-nm b{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .zn7-nm small{display:block;font-size:12px;color:#8B95A9;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .zn7-nm small.lt{color:#E8806F}
+${O} .zn7-a{font-size:15px;font-weight:800;white-space:nowrap;direction:ltr}
+${O} .zn7-c.inc .zn7-a{color:#4CC38A}
+${O} .zn7-more{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#B9C3DD;cursor:pointer}
+${O} .zn7-more:active{background:#222B3D}
+${O} .zn7-f{display:flex;justify-content:space-between;gap:8px;margin:18px 4px 0;font-size:12.5px;color:#2BB5A0;font-weight:700}
+${O} .zn7-f span{cursor:pointer}
+${O} .zn7-e{text-align:center;color:#8B95A9;padding:28px 0}
+${O} .zn7-e div{font-size:32px;margin-bottom:6px}
+${O} .zn7-cd{display:flex;align-items:center;gap:10px;background:#18213A;border:1px solid #2A3557;border-radius:18px;padding:12px;margin:0 0 12px}
+${O} .zn7-cd2{background:#18213A;border:1px solid #2A3557;border-radius:18px;padding:12px 14px;margin:0 0 10px}
+${O} .zn7-cd2 small{font-size:12px;color:#8B95A9}
+${O} .zn7-cd2 .zn7-r span{font-size:15px;font-weight:700}
+${O} .zn7-tx{font-size:13.5px;line-height:1.9;color:#C7CEDD;margin:4px 4px 14px}
+${O} .zn7-lb{display:block;margin:12px 2px;font-size:13px;color:#B9C3DD}
+${O} .zn7-lb input{display:block;width:100%;box-sizing:border-box;margin-top:6px;background:#0F1729;border:1px solid #222B3D;border-radius:12px;color:#E6EAF2;padding:10px 12px;font:inherit;min-height:44px}
+${O} .zn7-go{text-align:center;background:#2BB5A0;color:#052620;border-radius:14px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px}
+${O} .zn7-go.dg{background:#E8806F;color:#2A0E09}
+${O} .zn7-mw{position:fixed;inset:0;z-index:2}
+${O} .zn7-mb{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+${O} .zn7-mn{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#151C2C;border-top:1px solid #222B3D;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));animation:zn7Up .16s ease-out}
+@keyframes zn7Up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+${O} .zn7-mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 4px 10px;border-bottom:1px solid #222B3D;margin-bottom:6px}
+${O} .zn7-mh b{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .zn7-mh span{font-weight:800;direction:ltr;white-space:nowrap}
+${O} .zn7-mi{padding:11px 8px;border-radius:12px;cursor:pointer}
+${O} .zn7-mi:active{background:#1C2438}
+${O} .zn7-mi b{display:block;font-size:14.5px;font-weight:700}
+${O} .zn7-mi small{display:block;font-size:12px;color:#8B95A9;margin-top:2px}
+${O} .zn7-mi.dg b{color:#E8806F}
+${O} .zn7-mc{text-align:center;margin-top:4px;background:#1C2438}
+${Q} :is(.xclf,#xvseg,#f-clm,.z437h){display:none!important}
+${Q} #z437l{text-align:center;font-size:12px;color:#9AA6C4;margin:2px 0 6px}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.437',e)}
+/* ========== نهاية 2.21.437 ========== */
+
 /* نهاية fix.js */
 
 
