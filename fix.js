@@ -24227,6 +24227,17 @@ ${O} .zac-e{text-align:center;color:#8B95A9;padding:28px 0}
 })()}catch(e){console.error('fix 2.21.442',e)}
 /* ========== نهاية 2.21.442 ========== */
 
+/* ========== 2.21.443 · الرئيسية: من غير كلمة فايض/عجز · الرقم أخضر أو أحمر ========== */
+try{XVER2='2.21.443';XVBUILD2='04/12/2026 - 05:10 م'}catch(e){}
+try{(function(){
+try{const _vh=vHome;vHome=function(){let h=_vh.apply(this,arguments);try{if(typeof h!=='string'||h.indexOf('znh-rc')<0)return h;
+  h=h.replace(/(الناتج الفعلي)\s*·\s*<b[^>]*>\s*(?:فايض|عجز)\s*<\/b>/,'$1');
+  h=h.replace(/(<span class="n" style="color:)#fecaca/,'$1#E8806F').replace(/(<span class="n" style="color:)#a7f3d0/,'$1#4CC38A');
+}catch(e){console.error('443 home',e)}return h}}catch(e){console.error('443 wrap',e)}
+try{if(view==='home')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.443',e)}
+/* ========== نهاية 2.21.443 ========== */
+
 /* نهاية fix.js */
 
 
