@@ -24067,6 +24067,166 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.441',e)}
 /* ========== نهاية 2.21.441 ========== */
 
+/* ========== 2.21.442 · صفحة الحساب: صفحة لوحدها (من غير رعشة) + الأسامي يمين + الأرقام زي برّه + أدوات الحساب مقفولة ========== */
+try{XVER2='2.21.442';XVBUILD2='04/12/2026 - 05:00 م'}catch(e){}
+try{(function(){
+const ES=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=v=>{try{return num(r2(v))}catch(e){return String(v)}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const isCr=id=>T(()=>xIsCr(id),false);
+const IC=m=>T(()=>xMIc(m),'🏦');
+const nm=id=>((id&&M(id))||{}).name||'—';
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return isoD(x)};
+const HID='••••••';
+let AC={id:null},RET=null,ACT=[],TOOLS=false;
+const reg=a=>{ACT.push(a);return ACT.length-1};
+
+/* ---------- 1) اسم المعاملة: مش رقم ---------- */
+function nmOf(t){let n=String(T(()=>xTxNm(t),'')||'').trim();
+  if(!n||/^[\d.,\s٠-٩]+$/.test(n)){const c=T(()=>xTopC(t.cat),null)||C(t.cat);n=(c&&c.name)||(t.type==='inc'?'تحصيل':'مصروف')}return n}
+function subOf(t){const c=C(t.cat),fx=(c&&c.fixed)||(t.src&&t.src.k==='r');let s;
+  if(t.type==='inc')s=fx?'تحصيل ثابت':'تحصيل';else if(t.src&&t.src.k==='i')s='قسط';else s=fx?'مصروف ثابت':'مصروف';
+  if(t.via)s+=' · '+T(()=>viaTxt(t.via),t.via);return s}
+function kindTr(t,id){
+  if(t.xadd||t.xcwk==='a')return['🏠','كاش اتضاف',t.note||'','c4'];
+  if(isCr(t.to)&&t.to!==id)return['💳','سداد الكريديت','لـ '+nm(t.to),'c5'];
+  if(isCr(t.to))return['💳','سداد الكريديت','من '+nm(t.method),'c5'];
+  if(t.xdep||t.xcwk==='d')return['🏦','إيداع في البنك',t.to===id?'من '+nm(t.method):'في '+nm(t.to),'c3'];
+  if(t.xwho||t.xcwk==='p')return['🔁','كاش قصاد تحويل',(t.xwho?'من '+t.xwho+' · ':'')+(t.to===id?'من '+nm(t.method):'لـ '+nm(t.to)),'c3'];
+  if(t.xcwk==='m')return['🏧','سحب من الماكينة',t.to===id?'من '+nm(t.method):'لـ '+nm(t.to),'c4'];
+  return['🔁',t.to===id?'تحويل من '+nm(t.method):'تحويل لـ '+nm(t.to),t.note&&!/^[\d.,\s]+$/.test(t.note)?t.note:'','c3']}
+function moves(id){const ca=T(()=>xCashAcct(),''),out=[],kids={},P={};
+  S.txs.forEach(t=>{if(t&&t.id)P[t.id]=t});
+  S.txs.forEach(t=>{if(!t||t.pend||t.xpre||t.del)return;const p=t.tipOf||t.feeOf;
+    if(p&&t.method===id&&P[p]&&!P[p].pend&&(P[p].method===id||P[p].to===id))(kids[p]=kids[p]||[]).push(t)});
+  const kid=new Set([].concat(...Object.values(kids)).map(t=>t.id));
+  S.txs.forEach(t=>{if(!t||t.pend||t.xpre||t.del||kid.has(t.id))return;if(t.method!==id&&t.to!==id)return;
+    let e=t.type==='tr'?((t.to===id?+t.amount:0)-(t.method===id?+t.amount:0)):t.type==='inc'?+t.amount:-(+t.amount);let ic,ti,sub,c;
+    if(t.type==='tr'){[ic,ti,sub,c]=kindTr(t,id)}else{ic=t.type==='inc'?'💰':'💸';c=t.type==='inc'?'c2':'c1';ti=nmOf(t);sub=subOf(t)}
+    (kids[t.id]||[]).forEach(k=>{e-=+k.amount||0;sub+=(k.tipOf?' · إكرامية ':' · مصاريف ')+N(k.amount)});
+    const cw=t.type==='tr'&&(t.xadd||t.xcwk||t.xdep||t.xwho);
+    out.push({d:t.date,c:t.created||0,e:r2(e),ic,ti,sub,cl:c,
+      fn:cw&&typeof zcwOpen==='function'?()=>zcwOpen('t',t.id):t.type==='tr'?()=>{typeof xTxPeek==='function'?xTxPeek(t.id):editTx(t.id)}:()=>{typeof z361Open==='function'?z361Open(t.id):editTx(t.id)}})});
+  (S.cash||[]).forEach(c=>{if(!c)return;let e=0;if(c.method===id&&id!==ca)e=-c.amount;else if(id===ca&&c.method!==ca)e=+c.amount;if(!e)return;
+    out.push({d:c.date,c:c.created||0,e:r2(e),ic:'🏧',ti:'سحب من الماكينة',sub:id===ca?'من '+nm(c.method):'للكاش',cl:'c4',
+      fn:typeof zcwOpen==='function'?()=>zcwOpen('c',c.id):()=>cashForm(c.id)})});
+  return out.sort((a,b)=>String(b.d).localeCompare(String(a.d))||b.c-a.c)}
+function ccInfo(id){const b=T(()=>xBal(id),0),g=T(()=>xCcCfg(id),{})||{},lim=+g.lim||0,used=Math.max(0,-b);let dd='';
+  try{const k=xCcCur(id).k;if(k&&k.due>.009)dd=k.dd}catch(e){}return{b,lim,used,av:lim>0?r2(lim-used):0,dd}}
+
+/* ---------- 2) الصفحة ---------- */
+function ov(){let o=document.getElementById('zac');if(!o){o=document.createElement('div');o.id='zac';document.body.appendChild(o)}return o}
+function closeAc(){const o=document.getElementById('zac');if(o){o.classList.remove('on');o.innerHTML=''}try{document.documentElement.style.overflow=''}catch(e){}}
+window.zacClose=function(){RET=null;closeAc()};
+window.zacA=function(i){const a=ACT[i];if(!a)return;const id=AC.id;closeAc();RET=a.ret===false?null:{id,v:T(()=>view,'')};try{a.fn()}catch(e){console.error('442 act',e)}};
+window.zacTools=function(){TOOLS=!TOOLS;draw()};
+window.zacShow=function(){const id=AC.id;if(!id||XBALOK)return;if(XPMU===id){XPMU=null;draw();return}
+  xPmAuth(id).then(ok=>{if(ok){XPMU=id;draw()}})};
+function draw(){const o=document.getElementById('zac');if(!o||!o.classList.contains('on'))return;ACT=[];
+  const id=AC.id,m=M(id);if(!m){closeAc();return}
+  const cr=isCr(id),un=!!(XBALOK||XPMU===id||T(()=>XBSHOW.has(id),false)),W=v=>un?N(v):HID,b=T(()=>xBal(id),0),L=moves(id),mn=T(()=>MONTHS[NM-1],'');
+  let mi=0,mo=0;L.forEach(x=>{if(String(x.d).startsWith(NKM)){if(x.e>0)mi+=x.e;else mo-=x.e}});
+  const kind=cr?'cr':m.type==='cash'?'cash':'bank',tl=cr?'كريديت':m.type==='cash'?'كاش':'حساب بنكي';
+  const ld=L.length?L[0].d:'',ldT=ld?(ld===today()?'آخر حركة اليوم':ld===addD(today(),-1)?'آخر حركة أمس':'آخر حركة '+dmy(ld).slice(0,5)):'لا يوجد حركة';
+  const lab=cr?(b<-.009?'عليك للبنك':b>.009?'ليك عند البنك':'الرصيد'):'الرصيد الآن',val=cr?Math.abs(b):b;
+  let h=`<div class="zac-pg"><div class="zac-h"><span class="zac-ib" onclick="zacClose()">→</span><span class="zac-lg ${kind}">${IC(m)}</span>
+    <div class="zac-ht"><b>${ES(m.name)}</b><small>${ES(tl)} · ${ES(ldT)}${m.active===false?' · ⏸ موقوف':''}</small></div>
+    <span class="zac-ib" onclick="zacA(${reg({fn:()=>editMethod(id)})})">✏️</span></div>
+  <div class="zac-hero"><small>${lab}</small><div class="zac-big" onclick="zacShow()"><b class="n ${un&&!cr&&b<0?'o':''}">${W(val)}</b><span>ج.م</span></div>
+    <div class="zac-mo"><div><small>⬇ داخل ${ES(mn)}</small><b class="n i">${W(mi)}</b></div><div><small>⬆ خارج ${ES(mn)}</small><b class="n o">${W(mo)}</b></div></div>`;
+  if(cr){const c=ccInfo(id);
+    if(c.lim>0)h+=`<div class="zac-bar"><i style="width:${un?Math.min(100,c.used/c.lim*100):0}%"></i></div><div class="zac-lr"><span>الحد <b class="n">${W(c.lim)}</b></span><span class="i">متاح <b class="n">${W(c.av)}</b></span></div>`;
+    if(c.dd)h+=`<div class="zac-dd">ميعاد السداد ${ES(dmy(c.dd))}</div>`;
+    h+=`<div class="zac-go" onclick="zacA(${reg({fn:()=>xCcPay(id)})})">💳 سدد الكريديت</div>`}
+  if(!un&&!XBALOK)h+='<em>👁️ اضغط على الرصيد عشان الأرقام تظهر</em>';
+  h+=`</div>`;
+  const tools=[['⚖️',m.type==='cash'?'مطابقة مع اللي معاك':'مطابقة مع البنك',()=>xRecon(id)],['📄','كشف حساب',()=>xAcctRep(id),false],['🔁','تحويل منه',()=>xPmTr(id)],['🔎','إيه اللي غيّر الرصيد؟',()=>xBalWhy(id)]];
+  if(!cr&&typeof xBfGo==='function')tools.push(['🧾','مصاريف الحساب',()=>xBfGo(id),false]);
+  tools.push(['✅','مراجعة الحسابات',()=>xRvAll()],['✏️','تعديل الحساب',()=>editMethod(id)],['🗑','حذف الحساب',()=>delMethod(id),true,1]);
+  h+=`<div class="zac-tl"><div class="zac-ts${TOOLS?' on':''}" onclick="zacTools()"><span>⚙️ أدوات الحساب</span><small>مطابقة · كشف · تحويل · المزيد</small><i></i></div>
+    ${TOOLS?tools.map(([ic,l,fn,ret,dg])=>`<div class="zac-ti${dg?' dg':''}" onclick="zacA(${reg({fn,ret:ret===false?false:true})})"><i>${ic}</i><span>${l}</span></div>`).join(''):''}</div>`;
+  if(L.length){const days={},ord=[];L.slice(0,40).forEach(x=>{if(!days[x.d]){days[x.d]=[];ord.push(x.d)}days[x.d].push(x)});
+    h+=ord.map(d=>{const net=r2(days[d].reduce((s,x)=>s+x.e,0));
+      return `<div class="zac-day"><span>${ES(T(()=>xDW(d),dmy(d)))}</span><b class="n ${net<0?'o':'i'}">${W(Math.abs(net))}</b></div><div class="zac-c">${days[d].map(x=>`<div class="zac-r" onclick="zacA(${reg({fn:x.fn})})"><span class="zac-ic ${x.cl}">${x.ic}</span><div class="zac-t"><b>${ES(x.ti)}</b>${x.sub?`<small>${ES(x.sub)}</small>`:''}</div><b class="n zac-a ${x.e<0?'o':'i'}">${W(Math.abs(x.e))}</b></div>`).join('')}</div>`}).join('');
+    h+=`<div class="zac-all" onclick="zacA(${reg({fn:()=>xAcctRep(id),ret:false})})">كل الحركات في كشف الحساب</div>`}
+  else h+='<div class="zac-e">لا يوجد حركات على الحساب ده</div>';
+  o.innerHTML=h+'</div>'}
+
+xPmOpen=function(id){if(!M(id))return;try{const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open'))closeSheet()}catch(e){}
+  const o=ov(),same=o.classList.contains('on')&&AC.id===id;AC={id};if(!same)TOOLS=false;
+  o.classList.add('on');try{document.documentElement.style.overflow='hidden'}catch(e){}draw();if(!same)o.scrollTop=0};
+
+/* ---------- 3) الرجوع لصفحة الحساب بعد ما تقفل الشاشة اللي فتحتها ---------- */
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);let was=sh.classList.contains('open');
+  new MutationObserver(()=>{const now=sh.classList.contains('open');
+    if(was&&!now&&RET){const r=RET;clearTimeout(w.t);w.t=setTimeout(()=>{if(!RET||sh.classList.contains('open'))return;RET=null;
+      if(T(()=>view,'')!==r.v||!M(r.id))return;xPmOpen(r.id)},320)}
+    was=now}).observe(sh,{attributes:true,attributeFilter:['class']})})();
+try{const _go=go;go=function(){RET=null;closeAc();return _go.apply(this,arguments)}}catch(e){}
+let HID2=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){HID2=Date.now();return}if(HID2&&Date.now()-HID2>10000){RET=null;closeAc()}HID2=0});
+
+/* ---------- 4) الشكل ---------- */
+const O='html body #zac#zac';
+const css=document.createElement('style');css.id='z442css';css.textContent=`
+${O}{display:none}
+${O}.on{display:block;position:fixed;inset:0;z-index:3400;background:#0D1220;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:#E6EAF2;animation:zacIn .18s ease-out}
+@keyframes zacIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+${O} .zac-pg{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+${O} .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+${O} .i{color:#4CC38A!important}${O} .o{color:#E8806F!important}
+${O} .zac-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+${O} .zac-ib{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#151C2C;border:1px solid #222B3D;display:flex;align-items:center;justify-content:center;font-size:17px;color:#B9C3DD;cursor:pointer}
+${O} .zac-lg{width:44px;height:44px;flex:0 0 44px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+${O} .zac-lg.bank{background:#1A2744}${O} .zac-lg.cash{background:#2D2616}${O} .zac-lg.cr{background:#241F3D}
+${O} .zac-lg>*{width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center;justify-content:center;font-size:20px!important;border:0!important;box-shadow:none!important}
+${O} .zac-lg img{width:100%!important;height:100%!important;object-fit:cover!important}
+${O} .zac-ht{flex:1;min-width:0}
+${O} :is(.zac-ht,.zac-t) :is(b,small){display:block;direction:rtl!important;text-align:right!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .zac-ht b{font-size:19px;font-weight:700;line-height:1.35}
+${O} .zac-ht small{font-size:12px;color:#8B95A9}
+${O} .zac-hero{background:#18213A;border:1px solid #2A3557;border-radius:20px;padding:16px;margin:0 0 12px}
+${O} .zac-hero>small{display:block;font-size:12.5px;color:#8B95A9}
+${O} .zac-big{display:flex;align-items:baseline;gap:6px;margin:2px 0 12px;cursor:pointer}
+${O} .zac-big b{font-size:30px;font-weight:700;line-height:1.25}
+${O} .zac-big span{font-size:13px;color:#8B95A9}
+${O} .zac-mo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+${O} .zac-mo>div{background:#0F1729;border-radius:12px;padding:10px 12px}
+${O} .zac-mo small{display:block;font-size:11.5px;color:#8B95A9}
+${O} .zac-mo b{display:block;font-size:17px;font-weight:700;text-align:right;margin-top:2px}
+${O} .zac-bar{height:6px;border-radius:3px;background:#1C2438;overflow:hidden;margin-top:12px}
+${O} .zac-bar i{display:block;height:100%;background:#E3B341}
+${O} .zac-lr{display:flex;justify-content:space-between;font-size:12px;color:#8B95A9;margin-top:6px}
+${O} .zac-lr b{font-weight:600;color:#C7CEDD}
+${O} .zac-dd{font-size:12.5px;color:#E3B341;margin-top:8px}
+${O} .zac-go{text-align:center;background:#2BB5A0;color:#052620;border-radius:14px;padding:12px;font-size:14.5px;font-weight:700;cursor:pointer;margin-top:12px}
+${O} .zac-hero em{display:block;font-style:normal;font-size:11.5px;color:#8B95A9;margin-top:10px}
+${O} .zac-tl{background:#151C2C;border:1px solid #222B3D;border-radius:16px;margin:0 0 14px;overflow:hidden}
+${O} .zac-ts{display:flex;align-items:center;gap:8px;padding:13px 14px;cursor:pointer}
+${O} .zac-ts span{font-size:14px;font-weight:600}
+${O} .zac-ts small{flex:1;text-align:left;font-size:12px;color:#8B95A9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${O} .zac-ts i{width:8px;height:8px;border-left:2px solid #8B95A9;border-bottom:2px solid #8B95A9;transform:rotate(-45deg);margin:0 4px 4px 2px;transition:transform .2s}
+${O} .zac-ts.on i{transform:rotate(135deg);margin:4px 4px 0 2px}
+${O} .zac-ti{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #1C2438;cursor:pointer;font-size:14px}
+${O} .zac-ti:active{background:#1A2235}
+${O} .zac-ti i{font-style:normal;width:24px;text-align:center}
+${O} .zac-ti.dg span{color:#E8806F}
+${O} .zac-day{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8B95A9;margin:14px 4px 6px}
+${O} .zac-day b{font-weight:600}
+${O} .zac-c{background:#151C2C;border:1px solid #222B3D;border-radius:16px;padding:2px 12px}
+${O} .zac-r{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #1C2438;cursor:pointer}
+${O} .zac-r:first-child{border-top:0}
+${O} .zac-ic{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px}
+${O} .c1{background:#2E1D1F}${O} .c2{background:#16302F}${O} .c3{background:#1A2744}${O} .c4{background:#2D2616}${O} .c5{background:#241F3D}
+${O} .zac-t{flex:1;min-width:0}
+${O} .zac-t b{font-size:14.5px;font-weight:600;line-height:1.4}
+${O} .zac-t small{font-size:12px;color:#8B95A9;margin-top:1px}
+${O} .zac-a{font-size:15.5px;font-weight:700;white-space:nowrap;flex-shrink:0}
+${O} .zac-all{text-align:center;font-size:13.5px;color:#2BB5A0;font-weight:600;padding:16px 0 4px;cursor:pointer}
+${O} .zac-e{text-align:center;color:#8B95A9;padding:28px 0}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.442',e)}
+/* ========== نهاية 2.21.442 ========== */
+
 /* نهاية fix.js */
 
 
