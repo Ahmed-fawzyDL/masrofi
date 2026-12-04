@@ -24238,6 +24238,25 @@ try{if(view==='home')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.443',e)}
 /* ========== نهاية 2.21.443 ========== */
 
+/* ========== 2.21.444 · الرئيسية: شيل كلمة فايض/عجز من أي شكل للكارت + لون الرقم ========== */
+try{XVER2='2.21.444';XVBUILD2='04/12/2026 - 05:20 م'}catch(e){}
+try{(function(){
+const RX=/^(?:·\s*)?(فايض|فائض|عجز)$/;
+function fixHome(){let v='';try{v=view}catch(e){}if(v!=='home')return;const vw=document.getElementById('view');if(!vw)return;
+  vw.querySelectorAll('*').forEach(e=>{if(e.children.length||e.dataset.z444)return;const t=(e.textContent||'').trim(),m=t.match(RX);if(!m)return;
+    e.dataset.z444='1';const neg=m[1]==='عجز';e.style.setProperty('display','none','important');
+    const box=e.closest('[class*="hero"],[class*="znh"],div');let hero=e.parentElement;
+    for(let i=0;i<5&&hero&&!/ج\.?م/.test(hero.textContent||'');i++)hero=hero.parentElement;
+    if(!hero)return;
+    const p=e.parentElement;if(p&&p!==hero&&!(p.textContent||'').trim().replace(RX,'').length)p.style.setProperty('display','none','important');
+    let big=null,bs=0;hero.querySelectorAll('*').forEach(x=>{if(x.children.length>2)return;const tx=(x.textContent||'').trim();
+      if(!/^[\d,.\-−•■▪●\s]+$/.test(tx)||tx.length<2)return;const fs=parseFloat(getComputedStyle(x).fontSize)||0;if(fs>bs){bs=fs;big=x}});
+    if(big&&bs>=22){const c=neg?'#E8806F':'#4CC38A';big.style.setProperty('color',c,'important');big.querySelectorAll('*').forEach(y=>y.style.setProperty('color',c,'important'))}})}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{fixHome()}catch(e){console.error('444',e)}return r}}catch(e){}
+try{fixHome()}catch(e){}
+})()}catch(e){console.error('fix 2.21.444',e)}
+/* ========== نهاية 2.21.444 ========== */
+
 /* نهاية fix.js */
 
 
