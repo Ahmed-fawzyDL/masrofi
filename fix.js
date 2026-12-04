@@ -23968,6 +23968,105 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.440',e)}
 /* ========== نهاية 2.21.440 ========== */
 
+/* ========== 2.21.441 · خط Cairo + ترتيب شاشة البنوك والكاش + الزراير جوه الكارت + إخفاء كل الأرقام ========== */
+try{XVER2='2.21.441';XVBUILD2='04/12/2026 - 04:45 م'}catch(e){}
+try{(function(){
+const ES=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=v=>{try{return num(r2(v))}catch(e){return String(v)}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const isCr=id=>T(()=>xIsCr(id),false);
+const IC=m=>T(()=>xMIc(m),'🏦');
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return isoD(x)};
+const HID='••••••';
+
+/* ---------- 1) الخط ---------- */
+if(!document.getElementById('gf-z441')){const l=document.createElement('link');l.rel='stylesheet';l.id='gf-z441';
+  l.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap';document.head.appendChild(l)}
+
+/* ---------- 2) الحسابات ---------- */
+function ioMonth(k){const m={},add=(id,f,v)=>{if(!id)return;const x=m[id]=m[id]||{i:0,o:0};x[f]=r2(x[f]+v)};const ca=T(()=>xCashAcct(),'');let tin=0,tout=0;
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.xpre||!(t.date||'').startsWith(k+'-'))return;const a=+t.amount||0;
+    if(t.type==='tr'){add(t.method,'o',a);add(t.to,'i',a);if(isCr(t.to)&&!isCr(t.method))tout+=a}
+    else if(t.type==='inc'){add(t.method,'i',a);if(!isCr(t.method))tin+=a}
+    else if(t.type==='exp'){add(t.method,'o',a);if(!isCr(t.method))tout+=a}});
+  (S.cash||[]).forEach(c=>{if(!c||!(c.date||'').startsWith(k+'-'))return;const a=+c.amount||0;if(ca&&c.method!==ca){add(c.method,'o',a);add(ca,'i',a)}});
+  return{m,tin:r2(tin),tout:r2(tout)}}
+function ccInfo(id){const b=T(()=>xBal(id),0),g=T(()=>xCcCfg(id),{})||{},lim=+g.lim||0,used=Math.max(0,-b);let dd='';
+  try{const k=xCcCur(id).k;if(k&&k.due>.009)dd=k.dd}catch(e){}return{b,lim,used,av:lim>0?r2(lim-used):0,dd}}
+function lastD(id){let d='';const td=today(),ca=T(()=>xCashAcct(),'');
+  S.txs.forEach(t=>{if(t&&!t.pend&&!t.del&&(t.method===id||t.to===id)&&t.date<=td&&String(t.date||'')>d)d=t.date});
+  (S.cash||[]).forEach(c=>{if(c&&(c.method===id||(id===ca&&c.method!==ca))&&String(c.date||'')>d)d=c.date});return d}
+const lastTxt=d=>{if(!d)return 'لا يوجد حركة';const td=today();return d===td?'آخر حركة اليوم':d===addD(td,-1)?'آخر حركة أمس':'آخر حركة '+dmy(d)};
+var Z11T='all';
+window.z11T=function(k){Z11T=k;render()};
+
+/* الزراير من غير onclick عشان مفيش باتش قديم يخبيها */
+const QA={tr:()=>xNewTr(),cash:()=>go('xcw'),rec:()=>xRvAll(),st:()=>{const m=S.methods.find(x=>x&&x.active!==false&&!isCr(x.id)&&x.type!=='cash')||S.methods.find(x=>x&&x.active!==false);if(m)xAcctRep(m.id)}};
+document.addEventListener('click',e=>{const q=e.target&&e.target.closest&&e.target.closest('[data-z11a]');if(!q)return;const f=QA[q.getAttribute('data-z11a')];if(f){e.preventDefault();try{f()}catch(x){console.error('441 qa',x)}}},true);
+
+/* ---------- 3) الشاشة ---------- */
+vPmv=function(){
+  const all=S.methods.filter(Boolean),act=all.filter(m=>m.active!==false),off=all.filter(m=>m.active===false);
+  const by={bank:[],cash:[],cr:[]};act.forEach(m=>by[isCr(m.id)?'cr':m.type==='cash'?'cash':'bank'].push(m));
+  const bal={};all.forEach(m=>bal[m.id]=T(()=>xBal(m.id),0));
+  const IO=ioMonth(NKM),mn=T(()=>MONTHS[NM-1],''),H=!!XBALOK;
+  const sum=L=>r2(L.reduce((s,m)=>s+bal[m.id],0)),sc=sum(by.cash),sb=sum(by.bank),mine=r2(sc+sb);
+  const V=v=>H?N(v):HID,vis=id=>H||T(()=>XBSHOW.has(id),false),tap=id=>H?'':`event.stopPropagation();xBalOne('${id}')`;
+  const pc=mine>0?Math.max(0,Math.min(100,Math.max(0,sc)/mine*100)):0;
+  const card=m=>{const b=bal[m.id],v=vis(m.id),cr=isCr(m.id),x=IO.m[m.id]||{i:0,o:0},mx=Math.max(x.i,x.o,1),kind=cr?'cr':m.type==='cash'?'cash':'bank';
+    const W=val=>v?N(val):HID;
+    const amt=(val,cls,lab)=>`<div class="z10-amt" onclick="${tap(m.id)}"><b class="n ${v?cls:''}">${W(val)}</b>${lab?`<small>${lab}</small>`:''}</div>`;
+    let top,sub,ext='';
+    if(cr){const c=ccInfo(m.id);sub=ES(c.dd?'السداد '+dmy(c.dd).slice(0,5):'كريديت');top=amt(c.used,c.used>.009?'o':'',v?'مستخدم':'اضغط للإظهار');
+      if(c.lim>0)ext=`<div class="z10-bar z10-lim"><i style="width:${v?Math.min(100,c.used/c.lim*100):0}%"></i></div><div class="z10-lr"><span>الحد <b class="n">${W(c.lim)}</b></span><span class="i">متاح <b class="n">${W(c.av)}</b></span></div>`}
+    else{sub=v&&b<0?'<span class="w">⚠️ الرصيد بالسالب · راجعه</span>':ES(lastTxt(lastD(m.id)));top=amt(b,b<0?'o':'',v?'':'اضغط للإظهار')}
+    const io=x.i||x.o?`<div class="z10-io"><div><div class="z10-il"><span>داخل</span><b class="n i">${W(x.i)}</b></div><div class="z10-bar"><i class="bi" style="width:${v?x.i/mx*100:0}%"></i></div></div><div><div class="z10-il"><span>خارج</span><b class="n o">${W(x.o)}</b></div><div class="z10-bar"><i class="bo" style="width:${v?x.o/mx*100:0}%"></i></div></div></div>`:'';
+    return `<div class="z10-c z11-c" onclick="xPmOpen('${m.id}')"><div class="z10-top"><span class="z10-lg ${kind}">${IC(m)}</span><div class="z10-t z11-t"><b dir="auto">${ES(m.name)}</b><small>${sub}</small></div>${top}</div>${ext}${cr?'':io}</div>`};
+  const crU=r2(by.cr.reduce((s,m)=>s+Math.max(0,-bal[m.id]),0));
+  const sec=(t,L,tot)=>L.length?`<div class="z10-s"><span>${t}</span><b class="n">${tot}</b></div>${L.map(card).join('')}`:'';
+  let h=`<div class="z10-h"><span class="z10-ib" onclick="go('more')">→</span><div class="z10-ht"><b>البنوك والكاش</b><small>${ES(mn)} ${NY} · ${act.length} حسابات</small></div><span class="z10-ib" onclick="${H?'XBALOK=false;render()':'xBalUnlock()'}">${H?'🙈':'👁️'}</span><span class="z10-ib p" onclick="editMethod()">＋</span></div>
+  <div class="z10-hero"><small>صافي فلوسك</small><div class="z10-big" onclick="${H?'':'xBalUnlock()'}"><b class="n">${V(mine)}</b><span>ج.م</span></div>
+    <div class="z10-bar z10-mix">${H?`<i style="width:${pc}%;background:#E3B341"></i><i style="width:${100-pc}%;background:#2BB5A0"></i>`:''}</div>
+    <div class="z11-lgd"><span><i style="color:#E3B341">●</i> كاش <b class="n">${V(sc)}</b></span><span><i style="color:#2BB5A0">●</i> بنوك <b class="n">${V(sb)}</b></span></div>
+    <div class="z10-mo"><div><small>⬇ دخل ${ES(mn)}</small><b class="n i">${V(IO.tin)}</b></div><div><small>⬆ خرج ${ES(mn)}</small><b class="n o">${V(IO.tout)}</b></div></div>
+    <div class="z11-qa"><div data-z11a="tr"><i>🔁</i><span>تحويل</span></div><div data-z11a="cash"><i>🏧</i><span>كاش</span></div><div data-z11a="rec"><i>⚖️</i><span>مطابقة</span></div><div data-z11a="st"><i>📄</i><span>كشف</span></div></div>
+    ${H?'':'<em>👁️ اضغط على الرقم عشان كل الأرقام تظهر</em>'}</div>
+  <div class="z10-ch">${[['all','الكل'],['bank','بنوك '+by.bank.length],['cash','كاش '+by.cash.length],['cr','كريديت '+by.cr.length]].filter(([k])=>k==='all'||by[k].length).map(([k,l])=>`<span class="${Z11T===k?'on':''}" onclick="z11T('${k}')">${l}</span>`).join('')}</div>`;
+  if(Z11T==='all')h+=sec('🏦 البنوك',by.bank,V(sb))+sec('💵 الكاش',by.cash,V(sc))+sec('💳 الكريديت',by.cr,H?'مستخدم '+N(crU):HID);
+  else h+=(by[Z11T]||[]).map(card).join('')||'<div class="z10-e">لا يوجد حسابات</div>';
+  if(off.length&&Z11T==='all')h+=`<details class="z10-off"><summary>⏸ الحسابات الموقوفة (${off.length})</summary>${off.map(card).join('')}</details>`;
+  if(!H&&S.settings.balPw)h+=`<div class="z10-fg" onclick="xBalForgot()">🔑 نسيت باسورد الأرصدة؟</div>`;
+  return h};
+
+/* ---------- 4) الشكل ---------- */
+const V='html body main#view#view#view#view#view#view';
+const css=document.createElement('style');css.id='z441css';css.textContent=`
+html body *:not(#z1a):not(#z1b):not(#z1c){font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif!important}
+${V} .z11-t b,${V} .z11-t small{direction:rtl!important;text-align:right!important}
+${V} .z11-t b{font-size:15.5px!important;font-weight:600!important;line-height:1.35!important}
+${V} .z11-t small{font-size:12px!important;line-height:1.5!important}
+${V} .z10-amt b{font-size:17px!important;font-weight:700!important}
+${V} .z10-ht b{font-size:21px!important;font-weight:700!important}
+${V} .z10-big b{font-size:30px!important;font-weight:700!important}
+${V} .z10-mo b{font-size:17px!important;font-weight:700!important}
+${V} .z11-lgd{display:flex;justify-content:flex-start;gap:20px;font-size:12.5px;color:#B9C3DD;margin:8px 0 14px}
+${V} .z11-lgd i{font-style:normal;font-size:10px;margin-inline-end:3px}
+${V} .z11-lgd b{font-weight:600;color:#E6EAF2;margin-inline-start:4px}
+${V} .z10-lgd{display:none!important}
+${V} .z10-qa{display:none!important}
+${V} .z11-qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #2A3557}
+${V} .z11-qa>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;background:#0F1729;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${V} .z11-qa>div:active{background:#1C2438}
+${V} .z11-qa i{font-style:normal;font-size:19px;line-height:1}
+${V} .z11-qa span{font-size:12px;font-weight:600;color:#C7CEDD}
+${V} .z10-il{font-size:12px!important}
+${V} .z10-il b{font-weight:600!important}
+${V} .z10-s{font-size:13px!important;font-weight:600}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.441',e)}
+/* ========== نهاية 2.21.441 ========== */
+
 /* نهاية fix.js */
 
 
