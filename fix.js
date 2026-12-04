@@ -23808,6 +23808,166 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.439',e)}
 /* ========== نهاية 2.21.439 ========== */
 
+/* ========== 2.21.440 · البنوك والكاش بالتصميم المعتمد + خط IBM Plex Sans Arabic في البرنامج كله + عدد الجرس فوق ========== */
+try{XVER2='2.21.440';XVBUILD2='04/12/2026 - 04:30 م'}catch(e){}
+try{(function(){
+const ES=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=v=>{try{return num(r2(v))}catch(e){return String(v)}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const isCr=id=>T(()=>xIsCr(id),false);
+const IC=m=>T(()=>xMIc(m),'🏦');
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return isoD(x)};
+const HID='••••••';
+
+/* ---------- 1) الخط ---------- */
+if(!document.getElementById('gf-z440')){const l=document.createElement('link');l.rel='stylesheet';l.id='gf-z440';
+  l.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap';document.head.appendChild(l)}
+
+/* ---------- 2) حسابات الشاشة ---------- */
+function ioMonth(k){const m={},add=(id,f,v)=>{if(!id)return;const x=m[id]=m[id]||{i:0,o:0};x[f]=r2(x[f]+v)};const ca=T(()=>xCashAcct(),'');let tin=0,tout=0;
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.xpre||!(t.date||'').startsWith(k+'-'))return;const a=+t.amount||0;
+    if(t.type==='tr'){add(t.method,'o',a);add(t.to,'i',a);if(isCr(t.to)&&!isCr(t.method))tout+=a}
+    else if(t.type==='inc'){add(t.method,'i',a);if(!isCr(t.method))tin+=a}
+    else if(t.type==='exp'){add(t.method,'o',a);if(!isCr(t.method))tout+=a}});
+  (S.cash||[]).forEach(c=>{if(!c||!(c.date||'').startsWith(k+'-'))return;const a=+c.amount||0;if(ca&&c.method!==ca){add(c.method,'o',a);add(ca,'i',a)}});
+  return{m,tin:r2(tin),tout:r2(tout)}}
+function ccInfo(id){const b=T(()=>xBal(id),0),g=T(()=>xCcCfg(id),{})||{},lim=+g.lim||0,used=Math.max(0,-b);let dd='';
+  try{const k=xCcCur(id).k;if(k&&k.due>.009)dd=k.dd}catch(e){}return{b,lim,used,av:lim>0?r2(lim-used):0,dd}}
+function lastD(id){let d='';const td=today(),ca=T(()=>xCashAcct(),'');
+  S.txs.forEach(t=>{if(t&&!t.pend&&!t.del&&(t.method===id||t.to===id)&&t.date<=td&&String(t.date||'')>d)d=t.date});
+  (S.cash||[]).forEach(c=>{if(c&&(c.method===id||(id===ca&&c.method!==ca))&&String(c.date||'')>d)d=c.date});return d}
+const lastTxt=d=>{if(!d)return 'لا يوجد حركة';const td=today();return d===td?'آخر حركة اليوم':d===addD(td,-1)?'آخر حركة أمس':'آخر حركة '+dmy(d)};
+var Z10T='all';
+window.z10T=function(k){Z10T=k;render()};
+window.z10Stmt=function(){const m=S.methods.find(x=>x&&x.active!==false&&!isCr(x.id)&&x.type!=='cash')||S.methods.find(x=>x&&x.active!==false);if(m)xAcctRep(m.id)};
+
+/* ---------- 3) الشاشة ---------- */
+vPmv=function(){
+  const all=S.methods.filter(Boolean),act=all.filter(m=>m.active!==false),off=all.filter(m=>m.active===false);
+  const by={bank:[],cash:[],cr:[]};act.forEach(m=>by[isCr(m.id)?'cr':m.type==='cash'?'cash':'bank'].push(m));
+  const bal={};all.forEach(m=>bal[m.id]=T(()=>xBal(m.id),0));
+  const IO=ioMonth(NKM),mn=T(()=>MONTHS[NM-1],''),H=!!XBALOK;
+  const sum=L=>r2(L.reduce((s,m)=>s+bal[m.id],0)),sc=sum(by.cash),sb=sum(by.bank),mine=r2(sc+sb);
+  const V=v=>H?N(v):HID,vis=id=>H||T(()=>XBSHOW.has(id),false),tap=id=>H?'':`event.stopPropagation();xBalOne('${id}')`;
+  const pc=mine>0?Math.max(0,Math.min(100,Math.max(0,sc)/mine*100)):0;
+  const card=m=>{const b=bal[m.id],v=vis(m.id),cr=isCr(m.id),x=IO.m[m.id]||{i:0,o:0},mx=Math.max(x.i,x.o,1),kind=cr?'cr':m.type==='cash'?'cash':'bank';
+    const amt=(val,cls,lab)=>`<div class="z10-amt" onclick="${tap(m.id)}"><b class="n ${v?cls:''}">${v?N(val):HID}</b>${lab?`<small>${lab}</small>`:''}</div>`;
+    let top,sub,ext='';
+    if(cr){const c=ccInfo(m.id);sub=ES(c.dd?'السداد '+dmy(c.dd).slice(0,5):'كريديت');top=amt(c.used,c.used>.009?'o':'',v?'مستخدم':'اضغط للإظهار');
+      if(c.lim>0)ext=`<div class="z10-bar z10-lim"><i style="width:${v?Math.min(100,c.used/c.lim*100):0}%"></i></div><div class="z10-lr"><span>الحد <b class="n">${N(c.lim)}</b></span><span class="i">متاح <b class="n">${v?N(c.av):HID}</b></span></div>`}
+    else{sub=v&&b<0?'<span class="w">⚠️ الرصيد بالسالب · راجعه</span>':ES(lastTxt(lastD(m.id)));top=amt(b,b<0?'o':'',v?'':'اضغط للإظهار')}
+    const io=x.i||x.o?`<div class="z10-io"><div><div class="z10-il"><span>داخل</span><b class="n i">${N(x.i)}</b></div><div class="z10-bar"><i class="bi" style="width:${x.i/mx*100}%"></i></div></div><div><div class="z10-il"><span>خارج</span><b class="n o">${N(x.o)}</b></div><div class="z10-bar"><i class="bo" style="width:${x.o/mx*100}%"></i></div></div></div>`:'';
+    return `<div class="z10-c" onclick="xPmOpen('${m.id}')"><div class="z10-top"><span class="z10-lg ${kind}">${IC(m)}</span><div class="z10-t"><b>${ES(m.name)}</b><small>${sub}</small></div>${top}</div>${ext}${cr?'':io}</div>`};
+  const crU=r2(by.cr.reduce((s,m)=>s+Math.max(0,-bal[m.id]),0));
+  const sec=(t,L,tot)=>L.length?`<div class="z10-s"><span>${t}</span><b class="n">${tot}</b></div>${L.map(card).join('')}`:'';
+  let h=`<div class="z10-h"><span class="z10-ib" onclick="go('more')">→</span><div class="z10-ht"><b>البنوك والكاش</b><small>${ES(mn)} ${NY} · ${act.length} حسابات</small></div><span class="z10-ib" onclick="${H?'XBALOK=false;render()':'xBalUnlock()'}">${H?'🙈':'👁️'}</span><span class="z10-ib p" onclick="editMethod()">＋</span></div>
+  <div class="z10-hero"><small>صافي فلوسك</small><div class="z10-big" onclick="${H?'':'xBalUnlock()'}"><b class="n">${H?N(mine):HID}</b><span>ج.م</span></div>
+    <div class="z10-bar z10-mix">${H?`<i style="width:${pc}%;background:#E3B341"></i><i style="width:${100-pc}%;background:#2BB5A0"></i>`:''}</div>
+    <div class="z10-lgd"><span><i style="color:#E3B341">●</i> كاش <b class="n">${V(sc)}</b></span><span><i style="color:#2BB5A0">●</i> بنوك <b class="n">${V(sb)}</b></span></div>
+    <div class="z10-mo"><div><small>⬇ دخل ${ES(mn)}</small><b class="n i">${N(IO.tin)}</b></div><div><small>⬆ خرج ${ES(mn)}</small><b class="n o">${N(IO.tout)}</b></div></div>
+    ${H?'':'<em>👁️ اضغط على الرقم عشان الأرصدة تظهر</em>'}</div>
+  <div class="z10-qa"><span onclick="xNewTr()"><i>🔁</i>تحويل</span><span onclick="go('xcw')"><i>🏧</i>حركة كاش</span><span onclick="xRvAll()"><i>⚖️</i>مطابقة</span><span onclick="z10Stmt()"><i>📄</i>كشف</span></div>
+  <div class="z10-ch">${[['all','الكل'],['bank','بنوك '+by.bank.length],['cash','كاش '+by.cash.length],['cr','كريديت '+by.cr.length]].filter(([k])=>k==='all'||by[k].length).map(([k,l])=>`<span class="${Z10T===k?'on':''}" onclick="z10T('${k}')">${l}</span>`).join('')}</div>`;
+  if(Z10T==='all')h+=sec('🏦 البنوك',by.bank,V(sb))+sec('💵 الكاش',by.cash,V(sc))+sec('💳 الكريديت',by.cr,H?'مستخدم '+N(crU):HID);
+  else h+=(by[Z10T]||[]).map(card).join('')||'<div class="z10-e">لا يوجد حسابات</div>';
+  if(off.length&&Z10T==='all')h+=`<details class="z10-off"><summary>⏸ الحسابات الموقوفة (${off.length})</summary>${off.map(card).join('')}</details>`;
+  if(!H&&S.settings.balPw)h+=`<div class="z10-fg" onclick="xBalForgot()">🔑 نسيت باسورد الأرصدة؟</div>`;
+  return h};
+
+/* ---------- 4) عدد الجرس اللي فوق = عدد الإشعارات ---------- */
+function cntAll(){const td=today(),lead=Math.max(1,+((S.settings.znh||{}).lead)||3),lim=addD(td,Math.max(lead,7)),sn=S.settings.znf||{},seen=new Set();let n=0,late=false;
+  const push=(id,d)=>{if(seen.has(id))return;seen.add(id);if(!d||d>lim)return;if(sn[id]&&sn[id]>td)return;n++;if(d<td)late=true};
+  T(()=>pendAll(),[]).forEach(x=>{if(x&&x.o&&x.o.r)push('o:'+x.o.r.id+':'+x.o.k,x.o.date);else if(x&&x.t&&x.t.pend)push('t:'+x.t.id,x.t.date)});
+  for(let i=-3;i<=1;i++){const k=addMonths(NKM+'-01',i).slice(0,7);T(()=>xInstDue(k),[]).forEach(z=>{if(z&&z.p&&z.it)push('i:'+z.it.id,z.it.due)})}
+  T(()=>xCcAccts(),[]).forEach(m=>{const k=T(()=>xCcCalc(m.id),null);if(k&&k.due>.009&&k.dd)push('c:'+m.id+':'+k.dd,k.dd)});
+  T(()=>XLN(),[]).forEach(l=>{if(!l||l.del||!(T(()=>xLnRem(l),0)>.009))return;const nx=T(()=>xLnNext(l),null);if(nx&&nx.d)push('l:'+l.id+':'+nx.d,nx.d)});
+  [NKM,addMonths(NKM+'-01',1).slice(0,7)].forEach(k=>T(()=>dueList(k,'','exp'),[]).forEach(o=>{if(o&&o.r&&o.s&&o.s.st==='wait')push('o:'+o.r.id+':'+o.k,o.date)}));
+  let R=[];try{R=alerts().filter(a=>/^(u-|cashlow|backup|close)/.test(String(a.id)))}catch(e){}
+  n+=R.length;if(R.some(a=>a.urgent||a.lv==='late'))late=true;return{n,late}}
+function fixHdr(){const c=cntAll();
+  document.querySelectorAll('header [onclick*="openNotifs"],header #bell,header .bell').forEach(e=>{if(e.id==='znhbell')return;
+    const b=[...e.querySelectorAll('*')].find(x=>!x.children.length&&/^\d+\+?$/.test((x.textContent||'').trim()));if(!b)return;
+    if(c.n){if(b.textContent!==String(c.n))b.textContent=String(c.n);if(b.style.display==='none')b.style.display=''}else if(b.style.display!=='none')b.style.display='none'})}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{fixHdr()}catch(e){}return r}}catch(e){}
+try{const _ub=updateBell;updateBell=function(){const r=_ub.apply(this,arguments);try{fixHdr()}catch(e){}return r}}catch(e){}
+
+/* ---------- 5) الشكل ---------- */
+const V='html body main#view#view#view#view#view',SH='html body #sheet#sheet#sheet#sheet#sheet';
+const css=document.createElement('style');css.id='z440css';css.textContent=`
+html body *:not(#z0a):not(#z0b){font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif!important}
+html body{letter-spacing:0!important}
+html body :is(.n,.amt,.zx-a,.z36a,.znf-a,.zn8-a,.z432amt b){font-variant-numeric:tabular-nums}
+${V} .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+${V} .z10-h{display:flex;align-items:center;gap:8px;margin:6px 0 14px}
+${V} .z10-ht{flex:1;min-width:0}
+${V} .z10-ht b{display:block;font-size:20px;font-weight:600;color:#E6EAF2;line-height:1.3}
+${V} .z10-ht small{display:block;font-size:12px;color:#8B95A9}
+${V} .z10-ib{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#151C2C;border:1px solid #222B3D;display:flex;align-items:center;justify-content:center;font-size:17px;color:#B9C3DD;cursor:pointer}
+${V} .z10-ib.p{background:#2BB5A0;border-color:#2BB5A0;color:#052620;font-size:22px;font-weight:600}
+${V} .z10-hero{background:#18213A;border:1px solid #2A3557;border-radius:20px;padding:16px;margin:0 0 14px;color:#E6EAF2}
+${V} .z10-hero>small{display:block;font-size:12.5px;color:#8B95A9}
+${V} .z10-big{display:flex;align-items:baseline;gap:6px;margin:2px 0 12px;cursor:pointer}
+${V} .z10-big b{font-size:30px;font-weight:600;line-height:1.25}
+${V} .z10-big span{font-size:13px;color:#8B95A9}
+${V} .z10-bar{height:5px;border-radius:3px;background:#1C2438;overflow:hidden;display:flex}
+${V} .z10-bar i{display:block;height:100%}
+${V} .z10-mix{height:8px}
+${V} .z10-lgd{display:flex;justify-content:space-between;font-size:12px;color:#B9C3DD;margin:7px 0 14px}
+${V} .z10-lgd i{font-style:normal;font-size:10px}
+${V} .z10-lgd b{font-weight:500;color:#E6EAF2}
+${V} .z10-mo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+${V} .z10-mo>div{background:#0F1729;border-radius:12px;padding:10px 12px}
+${V} .z10-mo small{display:block;font-size:11.5px;color:#8B95A9}
+${V} .z10-mo b{display:block;font-size:17px;font-weight:600;text-align:right;margin-top:2px}
+${V} .z10-hero em{display:block;font-style:normal;font-size:11.5px;color:#8B95A9;margin-top:10px}
+${V} :is(.z10-hero,.z10-c) .i{color:#4CC38A}${V} :is(.z10-hero,.z10-c) .o{color:#E8806F}
+${V} .z10-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 16px}
+${V} .z10-qa span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#B9C3DD;cursor:pointer}
+${V} .z10-qa i{width:50px;height:50px;border-radius:15px;background:#151C2C;border:1px solid #222B3D;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:21px}
+${V} .z10-ch{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+${V} .z10-ch span{background:#151C2C;border:1px solid #222B3D;border-radius:999px;padding:6px 15px;font-size:12.5px;color:#8B95A9;cursor:pointer}
+${V} .z10-ch span.on{background:#2BB5A0;border-color:#2BB5A0;color:#052620;font-weight:600}
+${V} .z10-s{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8B95A9;margin:16px 4px 8px}
+${V} .z10-s b{color:#B9C3DD;font-weight:500}
+${V} .z10-c{background:#151C2C;border:1px solid #222B3D;border-radius:16px;padding:12px;margin:0 0 8px;cursor:pointer}
+${V} .z10-c:active{background:#1A2235}
+${V} .z10-top{display:flex;align-items:center;gap:10px}
+${V} .z10-lg{width:42px;height:42px;flex:0 0 42px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+${V} .z10-lg.bank{background:#1A2744}${V} .z10-lg.cash{background:#2D2616}${V} .z10-lg.cr{background:#241F3D}
+${V} .z10-lg>*{width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center;justify-content:center;font-size:19px!important;box-shadow:none!important;border:0!important}
+${V} .z10-lg img{width:100%!important;height:100%!important;object-fit:cover!important}
+${V} .z10-t{flex:1;min-width:0}
+${V} .z10-t b{display:block;font-size:15px;font-weight:500;color:#E6EAF2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${V} .z10-t small{display:block;font-size:12px;color:#8B95A9;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${V} .z10-t small .w{color:#E3B341}
+${V} .z10-amt{text-align:left;flex-shrink:0}
+${V} .z10-amt b{display:block;font-size:17px;font-weight:600;color:#E6EAF2;white-space:nowrap}
+${V} .z10-amt small{display:block;font-size:11px;color:#8B95A9;text-align:left}
+${V} .z10-io{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px}
+${V} .z10-il{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:4px}
+${V} .z10-il span{color:#8B95A9}
+${V} .z10-il b{font-weight:500}
+${V} .z10-bar i.bi{background:#4CC38A}${V} .z10-bar i.bo{background:#E8806F}
+${V} .z10-lim{height:6px;margin-top:11px}${V} .z10-lim i{background:#E3B341}
+${V} .z10-lr{display:flex;justify-content:space-between;font-size:11.5px;color:#8B95A9;margin-top:5px}
+${V} .z10-lr b{font-weight:500;color:#B9C3DD}${V} .z10-lr .i b{color:#4CC38A}
+${V} .z10-off>summary{list-style:none;cursor:pointer;font-size:12.5px;color:#8B95A9;margin:16px 4px 8px}
+${V} .z10-off>summary::-webkit-details-marker{display:none}
+${V} .z10-e{text-align:center;color:#8B95A9;padding:24px 0}
+${V} .z10-fg{text-align:center;font-size:12.5px;color:#2BB5A0;margin:14px 0;cursor:pointer}
+${SH} .z432dh>div b{font-size:18px!important;font-weight:600!important}
+${SH} .z432hero>b{font-size:28px!important;font-weight:600!important;font-variant-numeric:tabular-nums}
+${SH} .z432a{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+${SH} .z432a button{border-radius:14px!important;padding:12px 6px!important;font-size:13px!important;font-weight:500!important}
+${SH} .z432t b{font-size:14.5px!important;font-weight:500!important}
+${SH} .z432amt b{font-size:15.5px!important;font-weight:600!important}
+${SH} .z432day{font-size:12px!important;color:#8B95A9!important;margin:12px 4px 6px!important}
+${SH} .z432ic{overflow:hidden}${SH} .z432ic img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.440',e)}
+/* ========== نهاية 2.21.440 ========== */
+
 /* نهاية fix.js */
 
 
