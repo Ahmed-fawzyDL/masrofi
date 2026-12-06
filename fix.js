@@ -26229,6 +26229,77 @@ try{icons()}catch(e){}
 })()}catch(e){console.error('fix 2.21.469',e)}
 /* ========== نهاية 2.21.469 ========== */
 
+/* ========== 2.21.470 · جرس واحد في البرنامج كله + الثيم في مكان واحد في الإعدادات + اسم البرنامج مش ظاهر جوه الشاشات ========== */
+try{XVER2='2.21.470';XVBUILD2='06/12/2026 - 04:05 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const $i=id=>document.getElementById(id);
+const on=()=>T(()=>V3all(),false);
+const ic=k=>T(()=>V3ic(k),'');
+
+/* ---------- ستايل على العنصر نفسه · بيتشال لما يتقفل ---------- */
+const KS=['display','background','border','border-radius','box-shadow','color','width','height','min-width','padding','margin','font-size','align-items','justify-content','gap','position'];
+const DONE=new Set();
+const sty=(el,o)=>{if(!el)return;DONE.add(el);for(const k in o)el.style.setProperty(k,o[k],'important')};
+const unsty=()=>{DONE.forEach(el=>{if(el.isConnected)KS.forEach(k=>el.style.removeProperty(k))});DONE.clear()};
+
+/* ---------- الجرس الموحد: أي شاشة جديدة بتستخدم V3bell() ---------- */
+/* بيدوس على #bell الأصلي · عشان أي حاجة متركبة عليه (البصمة 411) تفضل شغالة */
+window.z470bell=function(){const b=$i('bell');if(b)b.click();else T(()=>openNotifs(),0)};
+window.V3bell=function(){const n=T(()=>unread().length,0);
+  return `<button type="button" class="v3-ib z470b" onclick="z470bell()" aria-label="التنبيهات">${ic('bell')}${n?`<span class="v3-badge">${n}</span>`:''}</button>`};
+
+/* الرئيسية القديمة: الجرس والعين والشهر بنفس الشكل (لحد ما الرئيسية الجديدة تيجي) */
+const circ={width:'40px',height:'40px','min-width':'40px',padding:'0',margin:'0','border-radius':'50%',background:'var(--c-in)',color:'var(--c-acc2)',border:'0','box-shadow':'none',display:'flex','align-items':'center','justify-content':'center','font-size':'19px',position:'relative'};
+function homeTop(){if(T(()=>view,'')!=='home'||!on())return;const tr=document.querySelector('#view .znh-tr');if(!tr)return;
+  [...tr.children].forEach(el=>{if(el.classList.contains('z470b'))return;
+    const oc=el.getAttribute('onclick')||'',hx=el.innerHTML||'';
+    if(el.classList.contains('znh-chip')){sty(el,{height:'40px',padding:'0 14px','border-radius':'999px',background:'var(--c-in)',color:'var(--c-acc2)',border:'0','box-shadow':'none','font-size':'13px'});return}
+    if(/revealAmts|hideAmts/.test(oc)){const hid=/revealAmts/.test(oc);const w=hid?'eye':'eye-off';if(el.dataset.z470!==w){el.dataset.z470=w;el.innerHTML=ic(w)}sty(el,circ);return}
+    if(/Notif|bell/i.test(oc)||/bell|🔔/.test(hx)){const t=document.createElement('template');t.innerHTML=V3bell();el.replaceWith(t.content.firstElementChild)}
+  })}
+
+/* ---------- اسم البرنامج: في الرئيسية بس ---------- */
+function noName(){if(!on()||T(()=>view,'home')==='home')return;const h=document.querySelector('body>header');if(!h)return;
+  const nm=T(()=>appName(),'Centric');
+  ['appn','hlg','dch'].forEach(id=>sty($i(id),{display:'none'}));sty(h.querySelector('.hdl'),{display:'none'});
+  h.querySelectorAll('*').forEach(e=>{if(!e.children.length&&(e.textContent||'').trim()===nm){const p=e.closest('button,div,span,h1')||e;if(p!==h&&!p.contains($i('bell')))sty(p,{display:'none'})}})}
+
+/* ---------- الثيم: مكان واحد في الإعدادات ---------- */
+let OLD='';
+window.z470Theme=function(){T(()=>z465Panel(),0)};
+function themeRow(){const r=$i('z468set');if(r)r.remove();
+  if(T(()=>view,'')!=='settings'||T(()=>stab,''))return;
+  document.querySelectorAll('#view [onclick]').forEach(el=>{if(el.dataset.z470t)return;const tx=(el.textContent||'').trim();
+    if(!/^الثيم/.test(tx)||tx.length>40)return;el.dataset.z470t='1';OLD=el.getAttribute('onclick')||'';el.setAttribute('onclick','z470Theme()')})}
+const _p=window.z465Panel;
+window.z465Panel=function(){if(_p)_p.apply(this,arguments);try{const bd=document.querySelector('#z465p .bd');if(!bd)return;
+  const t=bd.querySelector('.hd b');if(t)t.textContent='الثيم';
+  if(OLD&&!$i('z470old')){const d=document.createElement('div');d.id='z470old';d.textContent='ألوان الشاشات القديمة';
+    d.style.cssText='text-align:center;font-size:13px;padding:12px 0 2px;cursor:pointer;color:var(--c-acc2,#5ED3C1)';
+    d.onclick=e=>{e.stopPropagation();const p=$i('z465p');if(p)p.classList.remove('on');try{new Function(OLD)()}catch(er){console.error('470 old theme',er)}};
+    const rep=$i('z466rep');if(rep)rep.remove();bd.appendChild(d)}
+}catch(e){console.error('470 panel',e)}};
+
+/* اللوحة بألوان الثيم */
+const css=document.createElement('style');css.id='z470css';css.textContent=`
+html body.v3t #z465p .bd{background:var(--c-sheet)!important;color:var(--c-txt)!important;font-family:inherit}
+html body.v3t #z465p .z465r,html body.v3t #z465p .z467seg span{background:var(--c-card)!important}
+html body.v3t #z465p .z465sw.on{background:var(--c-acc)!important}
+html body.v3t #z465p .z465sw.on::after{background:#fff!important}
+html body.v3t #z465p .lb,html body.v3t #z465p .nt{color:var(--c-mut)!important}
+html body.v3t #z465p .x{background:var(--c-in)!important}
+html body.v3t .z470b svg{width:1em;height:1em;display:block}
+html body.v3t #view .znh-tr svg{width:1em;height:1em;display:block}
+`;document.head.appendChild(css);
+
+function all(){unsty();homeTop();noName();themeRow()}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{all()}catch(e){console.error('470',e)}return x};
+try{all()}catch(e){}
+})()}catch(e){console.error('fix 2.21.470',e)}
+/* ========== نهاية 2.21.470 ========== */
+
 /* نهاية fix.js */
 
 
