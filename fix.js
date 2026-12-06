@@ -24371,6 +24371,255 @@ ${P} #z445n input#z445in{text-align:right!important}
 })()}catch(e){console.error('fix 2.21.446',e)}
 /* ========== نهاية 2.21.446 ========== */
 
+/* ========== 2.21.447 · شاشة المعاملة بالتصميم الجديد + شاشة الإكرامية + شاشة اختيار الحساب ========== */
+try{XVER2='2.21.447';XVBUILD2='06/12/2026 - 11:30 ص'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const FF=()=>{try{return F}catch(e){return null}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NQ=s=>T(()=>qn(s),String(s||'').toLowerCase());
+const SV=p=>'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const PEN=SV('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
+const BOOK=SV('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>');
+const CASH=SV('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>');
+const PAL=[['#16302F','#5ED3C1'],['#1A2744','#7FA6F0'],['#241F3D','#A49BF0'],['#2D2616','#E3B341'],['#2E1A2A','#E89AC7']];
+function av(n){const s=String(n||'').replace(/[^\p{L}\p{N}]/gu,'');const ch=(s[0]||'•').toUpperCase();let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))>>>0;
+  const p=PAL[h%PAL.length];return `<span class="z7av" style="background:${p[0]};color:${p[1]}">${ES(ch)}</span>`}
+function dLbl(d){if(!d)return 'التاريخ';const p=d.split('-'),s=(+p[2])+' '+T(()=>MONTHS[+p[1]-1],''),td=today();
+  if(d===td)return 'اليوم · '+s;const y=new Date(td+'T12:00:00');y.setDate(y.getDate()-1);if(d===T(()=>isoD(y),''))return 'أمس · '+s;
+  return s+(p[0]!==td.slice(0,4)?' '+p[0]:'')}
+
+/* ---------- 1) شاشة المعاملة بالتصميم الجديد ---------- */
+let sb=0;
+function settle(){if(sb)return;const f=FF(),sz=$1('#sheet.open:not(.zoff) .sz'),zf=sz&&$1('#zform',sz);
+  if(!f||!zf||(f.type!=='exp'&&f.type!=='inc')||!$1('#f-amt',sz))return;sb=1;
+  try{const E=f.type==='exp',st=f._z419=f._z419||{};
+    /* الدفع / الاستلام: مفتوح على طول وعنوانه صغير فوقه */
+    const pay=$1(':scope>.zc-pay',zf);
+    if(pay){st.pay=true;if(!pay.classList.contains('z419o'))pay.classList.add('z419o');
+      $$(':scope>.z447lb',zf).forEach(x=>{if(x.nextElementSibling!==pay)x.remove()});
+      let lb=pay.previousElementSibling;if(!lb||!lb.classList.contains('z447lb')){lb=document.createElement('div');lb.className='z447lb';pay.before(lb)}
+      const lt=E?'الدفع':'الاستلام';if(lb.textContent!==lt)lb.textContent=lt}
+    /* الحساب + المعاملة + مقابل مصروف: كارت واحد */
+    const G=[$1(':scope>.zc-acc',zf),document.getElementById('z445n'),document.getElementById('z419s')];
+    const V=G.filter(e=>e&&e.parentElement===zf&&getComputedStyle(e).display!=='none');
+    G.forEach(e=>{if(!e)return;const i=V.indexOf(e),want=i<0?'':('z447g'+(i===0?' gf':'')+(i===V.length-1?' gl':''));
+      const have=['z447g','gf','gl'].filter(c=>e.classList.contains(c)).join(' ');
+      if(want!==have){e.classList.remove('z447g','gf','gl');if(want)want.split(' ').forEach(c=>e.classList.add(c))}});
+    /* الدفع: من غير ملخص لو حساب واحد ومفيش مصاريف ولا إكرامية */
+    const zp=$1('#zpay',zf);if(zp&&f.zp){const L=f.zp.lines||[],tp=E?(+f.zp.tip||0):0;
+      const simple=L.length<=1&&!L.some(l=>+l.fee>0)&&!(tp>0);if(zp.classList.contains('z447s')!==simple)zp.classList.toggle('z447s',simple)}
+    /* زرار الإكرامية عليه المبلغ */
+    if(E&&f.zp){const t=+f.zp.tip||0;if(zf.classList.contains('zn-tipon')!==(t>0))zf.classList.toggle('zn-tipon',t>0);
+      const tc=$1('#zchips .zch-tip',zf);if(tc){const sp=$$('span',tc).pop(),w=t>0?'إكرامية · '+N(t):'إكرامية';
+        if(sp&&sp.textContent!==w)sp.textContent=w;if(tc.classList.contains('on')!==(t>0))tc.classList.toggle('on',t>0)}}
+    /* كارت المبلغ: تحصيل/مصروف + التاريخ + المرفقات */
+    const hero=$1('.zhero',zf);
+    if(hero){const canT=!f.id&&!f._occ&&!f.src;let sg=$1(':scope>.z447sg',hero);
+      if(canT){const h=`<span class="${E?'':'on'}" onclick="z447T('inc')">💰 تحصيل</span><span class="${E?'on':''}" onclick="z447T('exp')">💸 مصروف</span>`;
+        if(!sg){sg=document.createElement('div');sg.className='z447sg';const tp=$1(':scope>.zhtop',hero);if(tp)tp.after(sg);else hero.prepend(sg)}
+        if(sg.dataset.k!==h){sg.dataset.k=h;sg.innerHTML=h}}
+      else if(sg)sg.remove();
+      const d=($1('#sheet #f-d')||{}).value||f.date||'',nf=(f.files||[]).length,am=$1('#sheet #xacm'),ac=am&&am.value&&d&&am.value!==d.slice(0,7)?am.value:'';
+      const h2=`<span class="z447ch" onclick="z447D()">📅 ${ES(dLbl(d))}</span><span class="z447ch${nf?' on':''}" onclick="z447A()">📎 ${nf?nf+' مرفق':'مرفق'}</span>`
+        +(ac?`<span class="z447ch" onclick="z447A()">🗓 على حساب ${ES(T(()=>mName(ac),ac))}</span>`:'');
+      let cc=$1(':scope>#z447c',hero);if(!cc){cc=document.createElement('div');cc.id='z447c';hero.appendChild(cc)}
+      if(cc.dataset.k!==h2){cc.dataset.k=h2;cc.innerHTML=h2}}
+    /* السطر الصغير اللي فوق الشاشة */
+    $$('small,.xhint,p',sz).forEach(e=>{if(!e.classList.contains('z447x')&&!e.closest('#zpay,#z447c')&&/(تحصيل|مصروف) على «/.test(e.textContent||''))e.classList.add('z447x')});
+    /* زرار الحفظ عليه المبلغ */
+    const sv=$1('.zsave',sz);if(sv){const a=PN(($1('#sheet #f-amt')||{}).value),tp=E&&f.zp?(+f.zp.tip||0):0;
+      const w=a>0&&!/ج\.م/.test(sv.textContent||'')?' · '+N(a+tp)+' ج.م':'';if(sv.dataset.z447a!==w)sv.dataset.z447a=w}
+  }catch(e){console.error('447 settle',e)}
+  sb=0}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{settle()}catch(e){}}).observe(sh,{childList:true,subtree:true});settle()})();
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#sheet'))queueMicrotask(settle)}));
+
+window.z447T=function(k){const f=FF();if(!f||f.id||f.type===k)return;
+  const a=($1('#sheet #f-amt')||{}).value||'',n=($1('#sheet #f-n')||{}).value||'';
+  try{newTx(k,1)}catch(e){console.error('447 type',e);return}
+  const g=FF();if(!g||g.type!==k)return;g.amount=a;g.note=n;try{SHKEEP=1}catch(e){}try{txForm()}catch(e){}};
+window.z447D=function(){const d=$1('#sheet #f-d');if(!d)return;const b=d.nextElementSibling;
+  if(b&&b.classList&&b.classList.contains('xsel'))return b.click();try{d.showPicker()}catch(e){d.focus()}};
+window.z447A=function(){const zf=$1('#sheet #zform'),f=FF();if(!zf)return;const on=!zf.classList.contains('z447wo');zf.classList.toggle('z447wo',on);
+  const w=$1(':scope>.zc-when',zf);if(on&&w){if(f){f._z419=f._z419||{};f._z419.when=true}w.classList.add('z419o');
+    setTimeout(()=>{try{w.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},60)}};
+
+/* ---------- 2) شاشة الإكرامية ---------- */
+let TP=null;
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sheet .zch-tip');if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();z447Tip()},true);
+window.z447Tip=function(){const f=FF();if(!f||f.type!=='exp')return;if(!f.zp)return toast('الإكرامية مش متاحة هنا');
+  const z=f.zp;TP={a:+z.tip>0?amtStr(+z.tip):'',n:z.tipNote||'',c:z.tipCat||'',cash:!!z.tipCash};tpDraw()};
+function tpCat(){const c=TP&&TP.c&&C(TP.c);return c?c.name:'إكرامية'}
+function tpGrab(){if(!TP)return;const a=document.getElementById('z447ta'),n=document.getElementById('z447tn');if(a)TP.a=a.value;if(n)TP.n=n.value}
+function tpDraw(){if(!TP)return;let o=document.getElementById('z447tp');if(!o){o=document.createElement('div');o.id='z447tp';document.body.appendChild(o)}
+  const f=FF(),has=!!(f&&f.zp&&+f.zp.tip>0);
+  o.innerHTML=`<div class="z7pg"><div class="z7top"><span class="z7btn" onclick="z447TpX()">→ رجوع</span><b>🎁 الإكرامية</b><span class="z7btn" onclick="z447TpX()">✕</span></div>
+  <div class="z7hero"><small>المبلغ</small><div class="z7amt"><input id="z447ta" inputmode="decimal" dir="ltr" placeholder="0" value="${ES(TP.a)}"><em>ج.م</em></div></div>
+  <div class="z7cd"><div class="z7r"><span class="z7ic g">${PEN}</span><span class="z7l">المعاملة</span><input id="z447tn" class="z7in" placeholder="اختياري" value="${ES(TP.n)}"></div></div>
+  <div class="z7cd"><div class="z7r z7tap" onclick="z447TpCat()"><span class="z7ic b">${BOOK}</span><span class="z7l">الحساب</span><span class="z7v">${ES(tpCat())} ‹</span></div><div class="z7h">سيبه «إكرامية»، أو اختار حساب تاني تربطها بيه</div></div>
+  <div class="z7cd"><div class="z7r"><span class="z7ic y">${CASH}</span><span class="z7l">اتدفعت من</span></div>
+  <div class="z7sg"><span class="${TP.cash?'':'on'}" onclick="z447TpC(0)">نفس حساب المصروف</span><span class="${TP.cash?'on':''}" onclick="z447TpC(1)">كاش</span></div></div>
+  <div class="z7go" onclick="z447TpSv()">حفظ الإكرامية</div>${has?'<div class="z7del" onclick="z447TpDel()">شيل الإكرامية</div>':''}</div>`;
+  o.classList.add('on');if(!TP.a)setTimeout(()=>{const i=document.getElementById('z447ta');if(i)i.focus()},80)}
+function tpClose(){const o=document.getElementById('z447tp');if(o){o.classList.remove('on');o.innerHTML=''}TP=null}
+function tpApply(t,n,c,cash){const f=FF(),zf=$1('#sheet #zform'),amt=$1('#sheet #f-amt');if(!f||!f.zp)return;
+  if(amt)amt.dispatchEvent(new Event('change',{bubbles:true}));
+  const z=f.zp;z.tip=t;z.tipNote=n;z.tipCat=c;z.tipCash=!!cash;
+  if(zf)zf.classList.toggle('zn-tipon',t>0);
+  try{zqDraw()}catch(e){try{zpDraw()}catch(x){}}
+  try{settle()}catch(e){}}
+window.z447TpX=function(){tpClose()};
+window.z447TpC=function(v){tpGrab();if(TP){TP.cash=!!v;tpDraw()}};
+window.z447TpCat=function(){tpGrab();if(!TP)return;z447Pick('exp',TP.c,id=>{if(TP){TP.c=id;tpDraw()}})};
+window.z447TpSv=function(){tpGrab();if(!TP)return;const t=r2(PN(TP.a));if(!(t>0))return toast('اكتب مبلغ الإكرامية');
+  tpApply(t,(TP.n||'').trim(),TP.c||'',TP.cash);tpClose()};
+window.z447TpDel=function(){tpApply(0,'','',false);tpClose()};
+
+/* الإكرامية بتتسجل بالحساب والمعاملة اللي اخترتهم */
+try{if(typeof zpInit==='function'){const _zi=zpInit;zpInit=function(){const f=FF(),had=!!(f&&f.zp);const z=_zi.apply(this,arguments);
+  try{if(!had&&z&&f&&f.id){const tp=S.txs.find(x=>x&&(x.tipOf===f.id||x.ztipOf===f.id));
+    if(tp){let dc='';try{dc=(xTipCat()||{}).id||''}catch(e){}if(tp.cat&&dc&&tp.cat!==dc)z.tipCat=tp.cat;
+      const nt=String(tp.note||'');if(nt&&!/^🎁\s*إكرامية\s*·/.test(nt))z.tipNote=nt.replace(/^🎁\s*/,'')}}}catch(e){console.error('447 init',e)}
+  return z}}}catch(e){}
+try{if(typeof zpApply==='function'){const _za=zpApply;zpApply=function(p,z){const r=_za.apply(this,arguments);
+  try{if(p&&z&&p.tipTx&&(z.tipCat||z.tipNote)){const t=S.txs.find(x=>x&&x.id===p.tipTx);
+    if(t){if(z.tipCat&&C(z.tipCat))t.cat=z.tipCat;if(z.tipNote)t.note='🎁 '+z.tipNote}}}catch(e){console.error('447 apply',e)}
+  return r}}}catch(e){}
+
+/* ---------- 3) شاشة اختيار الحساب ---------- */
+let PK=null;
+window.z447Pick=function(kind,cur,cb){PK={kind,cur,cb,f:'all',q:''};
+  let o=document.getElementById('z447pk');if(!o){o=document.createElement('div');o.id='z447pk';document.body.appendChild(o)}
+  o.innerHTML=`<div class="z7pg"><div class="z7top"><span class="z7btn" onclick="z447PkX()">→ رجوع</span><b>اختار الحساب</b><span class="z7btn" onclick="z447PkX()">✕</span></div>
+  <div class="z7sr"><span>🔍</span><input id="z447pq" placeholder="دوّر بالاسم" oninput="z447PkQ(this.value)"></div><div class="z7fc" id="z447pf"></div><div id="z447pl"></div></div>`;
+  o.classList.add('on');o.scrollTop=0;pkList()};
+function pkData(){const k=PK.kind,cats=S.cats.filter(c=>c&&c.kind===k&&!c.mrg&&!c.par&&c.active!==false&&!/^مصاريف إنستاباي/.test(c.name||''));
+  const st={},d=new Date();d.setDate(d.getDate()-90);const from=T(()=>isoD(d),''),top=id=>{const c=C(id);return c&&c.par?c.par:id};
+  S.txs.forEach(t=>{if(!t||t.del||!t.cat||t.type!==k)return;const id=top(t.cat),o=st[id]=st[id]||{n:0,r:0,last:'',m:0};o.n++;
+    if(from&&t.date>=from)o.r++;if((t.date||'')>o.last)o.last=t.date;if(typeof NKM==='string'&&(t.date||'').startsWith(NKM))o.m+=+t.amount||0});
+  return{cats,st}}
+function pkList(){if(!PK)return;const {cats,st}=pkData(),q=NQ(PK.q||'').trim(),fl=PK.f,hasPP=cats.some(c=>c.ppo);
+  const fc=document.getElementById('z447pf');
+  if(fc)fc.innerHTML=[['all','الكل'],['fix','📌 ثابت'],['var','متغير']].concat(hasPP?[['pp','👤 أشخاص']]:[]).map(([k,l])=>`<span class="${fl===k?'on':''}" onclick="z447PkF('${k}')">${l}</span>`).join('');
+  const ok=c=>(fl==='all'||(fl==='fix'&&c.fixed)||(fl==='var'&&!c.fixed&&!c.ppo)||(fl==='pp'&&!!c.ppo))&&(!q||NQ(c.name).includes(q));
+  const L=cats.filter(ok);
+  const row=c=>{const s=st[c.id]||{n:0,last:'',m:0},on=c.id===PK.cur;
+    const sub=c.fixed?[T(()=>everyTxt(c.every),''),+c.amount?N(c.amount):''].filter(Boolean).join(' · '):(s.n?s.n+' عمليات':'مفيش عمليات لسه');
+    const rt=on?'<b class="ok">✓</b>':c.fixed?(s.m?N(s.m):''):(s.last?T(()=>dmy(s.last),s.last):'');
+    return `<div class="z7row${on?' on':''}" onclick="z447PkSel('${c.id}')">${av(c.name)}<div class="z7nm"><b>${ES(c.name)}</b><small>${ES(sub)}</small></div><span class="z7am">${rt}</span></div>`};
+  let h='';
+  if(!q&&fl==='all'){const M4=cats.filter(c=>(st[c.id]||{}).r>0).sort((a,b)=>st[b.id].r-st[a.id].r).slice(0,4);
+    if(M4.length)h+=`<div class="z7sec"><span>الأكثر استخدامًا</span></div><div class="z7qt">${M4.map(c=>`<div class="${c.id===PK.cur?'on':''}" onclick="z447PkSel('${c.id}')">${av(c.name)}<span>${ES(c.name)}</span></div>`).join('')}</div>`}
+  const fx=L.filter(c=>c.fixed).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+  const vr=L.filter(c=>!c.fixed).sort((a,b)=>String((st[b.id]||{}).last||'').localeCompare(String((st[a.id]||{}).last||''))||String(a.name).localeCompare(String(b.name),'ar'));
+  if(fx.length)h+=`<div class="z7sec"><span>📌 ثابت · ${fx.length}</span><span>الشهر ده</span></div><div class="z7cd">${fx.map(row).join('')}</div>`;
+  if(vr.length)h+=`<div class="z7sec"><span>متغير · ${vr.length}</span><span>آخر مرة</span></div><div class="z7cd">${vr.map(row).join('')}</div>`;
+  const raw=(PK.q||'').trim(),ex=raw&&cats.some(c=>NQ(c.name)===NQ(raw));
+  if(raw&&!ex)h+=`<div class="z7new" onclick="z447PkNew()">➕ حساب جديد: «${ES(raw)}»</div>`;
+  if(!L.length&&!raw)h+='<div class="z7mt">مفيش حسابات هنا</div>';
+  if(!raw)h+='<div class="z7new" onclick="z447PkFocus()">➕ حساب جديد</div>';
+  const pl=document.getElementById('z447pl');if(pl)pl.innerHTML=h}
+function pkClose(){const o=document.getElementById('z447pk');if(o){o.classList.remove('on');o.innerHTML=''}PK=null}
+window.z447PkX=function(){pkClose()};
+window.z447PkQ=function(v){if(PK){PK.q=v;pkList()}};
+window.z447PkF=function(k){if(PK){PK.f=k;pkList()}};
+window.z447PkSel=function(id){const cb=PK&&PK.cb;pkClose();if(cb)try{cb(id)}catch(e){console.error('447 pick',e)}};
+window.z447PkFocus=function(){const i=document.getElementById('z447pq');if(i)i.focus();toast('اكتب اسم الحساب الجديد في البحث')};
+window.z447PkNew=function(){if(!PK)return;const n=(PK.q||'').trim();if(!n)return;let c=null;try{c=ensureCat(n,PK.kind);c.active=true}catch(e){return toast('مقدرتش أعمل الحساب')}z447PkSel(c.id)};
+
+/* ---------- 4) الشكل ---------- */
+const P='html body #sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz',O='html body :is(#z447tp,#z447pk)';
+const css=document.createElement('style');css.id='z447css';css.textContent=`
+${P} #zform{display:flex!important;flex-direction:column!important}
+${P} #zform>*{order:5}
+${P} #zform>.zhero{order:0!important}
+${P} #zform>.zc-acc{order:1!important}
+${P} #zform>#z445n{order:2!important}
+${P} #zform>#z419s{order:3!important}
+${P} #zform>.z447lb,${P} #zform>.zc-pay{order:4!important}
+${P} #zform>.zc-when{order:6!important}
+${P} #zform>details.zc-more{order:7!important}
+${P} #zform>.z447g{margin:0!important;border-radius:0!important;border-top-color:#1C2438!important}
+${P} #zform>.z447g.gf{border-radius:16px 16px 0 0!important;border-top-color:#222B3D!important}
+${P} #zform>.z447g.gl{border-radius:0 0 16px 16px!important;margin-bottom:12px!important}
+${P} #zform>.z447g.gf.gl{border-radius:16px!important}
+${P} #zform>.z447lb{font-size:11.5px!important;font-weight:600!important;color:#8B95A9!important;margin:0 6px 6px!important}
+${P} #zform>.zc-pay>.z419h{display:none!important}
+${P} #zform>.zc-pay{margin-bottom:12px!important}
+${P} #zpay .zq-m::before{content:none!important;display:none!important}
+${P} #zpay .zq-m{border-top:0!important;padding-top:4px!important}
+${P} #zpay .zq-tip{display:none!important}
+${P} #zpay.z447s :is(.zq-s,[data-zqs]){display:none!important}
+${P} #zpay .zq-add{border-top:1px solid #1C2438!important;color:#2BB5A0!important}
+${P} #zform:not(.z447wo)>.zc-when{display:none!important}
+${P} #zform .zhero .z447sg{display:flex!important;background:#0F1729!important;border-radius:12px!important;padding:3px!important;gap:3px!important;width:fit-content!important;margin:8px auto 6px!important}
+${P} #zform .zhero .z447sg span{padding:6px 16px;border-radius:9px;font-size:12.5px;font-weight:600;color:#8B95A9;cursor:pointer}
+${P} #zform .zhero .z447sg span.on{background:#16302F;color:#5ED3C1}
+${P} #zform .zhero #z447c{display:flex!important;gap:6px!important;justify-content:center!important;flex-wrap:wrap!important;margin:10px 0 0!important}
+${P} #zform .zhero .z447ch{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;background:#222C48;color:#C7CEDD;cursor:pointer;white-space:nowrap}
+${P} #zform .zhero .z447ch.on{background:#16302F;color:#5ED3C1}
+${P} .zchip.zch-tip.on::after{content:none!important;display:none!important}
+${P} .z447x{display:none!important}
+${P} .zsave::after{content:attr(data-z447a)}
+${O}{display:none}
+${O}.on{display:block;position:fixed;inset:0;z-index:2147483000;background:#0D1220;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:#E6EAF2;font-family:inherit}
+html body #z447pk.on{z-index:2147483001}
+${O} .z7pg{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+${O} .z7top{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+${O} .z7top>b{flex:1;text-align:center;font-size:16px;font-weight:800}
+${O} .z7btn{background:#151C2C;border:1px solid #222B3D;color:#E6EAF2;border-radius:14px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+${O} .z7hero{background:#18213A;border:1px solid #2A3557;border-radius:20px;padding:14px;text-align:center;margin:0 0 12px}
+${O} .z7hero small{font-size:12px;color:#9AA6C4}
+${O} .z7amt{display:flex;justify-content:center;align-items:baseline;gap:6px;direction:ltr;margin-top:4px}
+${O} .z7amt input{width:60%!important;max-width:240px!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#fff!important;font-size:36px!important;font-weight:800!important;text-align:center!important;padding:0!important;margin:0!important;height:52px!important;min-height:52px!important}
+${O} .z7amt em{font-style:normal;color:#8B95A9;font-size:14px}
+${O} .z7cd{background:#151C2C;border:1px solid #222B3D;border-radius:16px;padding:0 12px;margin:0 0 10px}
+${O} .z7r{display:flex;align-items:center;gap:10px;min-height:50px}
+${O} .z7tap{cursor:pointer}
+${O} .z7ic{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+${O} .z7ic.g{background:#16302F;color:#5ED3C1}${O} .z7ic.b{background:#1A2744;color:#7FA6F0}${O} .z7ic.y{background:#2D2616;color:#E3B341}
+${O} .z7l{font-size:14.5px;font-weight:600;white-space:nowrap}
+${O} .z7v{margin-inline-start:auto;color:#C7CEDD;font-size:14px}
+${O} .z7in{flex:1!important;min-width:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#E6EAF2!important;font-size:14px!important;text-align:right!important;direction:rtl!important;padding:6px 0!important;min-height:38px!important}
+${O} .z7in::placeholder{color:#5B6780!important}
+${O} .z7h{font-size:11.5px;color:#8B95A9;padding:0 0 10px}
+${O} .z7sg{display:flex;background:#0F1729;border-radius:12px;padding:3px;gap:3px;margin:0 0 12px}
+${O} .z7sg span{flex:1;text-align:center;padding:9px 2px;border-radius:9px;font-size:12.5px;font-weight:700;color:#8B95A9;cursor:pointer}
+${O} .z7sg span.on{background:#2BB5A0;color:#052620}
+${O} .z7go{text-align:center;background:#2BB5A0;color:#052620;border-radius:16px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px}
+${O} .z7del{text-align:center;color:#E8806F;font-size:13px;font-weight:700;padding:14px 0 4px;cursor:pointer}
+${O} .z7sr{display:flex;align-items:center;gap:8px;background:#151C2C;border:1px solid #2A3557;border-radius:14px;padding:0 12px;margin:0 0 10px}
+${O} .z7sr input{flex:1!important;min-width:0!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:#E6EAF2!important;height:46px!important;min-height:46px!important;font-size:14px!important;margin:0!important;padding:0!important;text-align:right!important}
+${O} .z7fc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+${O} .z7fc span{border-radius:999px;padding:6px 13px;font-size:12.5px;background:#151C2C;border:1px solid #222B3D;color:#8B95A9;cursor:pointer}
+${O} .z7fc span.on{background:#2BB5A0;border-color:#2BB5A0;color:#052620;font-weight:700}
+${O} .z7sec{display:flex;justify-content:space-between;font-size:12px;color:#8B95A9;margin:6px 4px 6px}
+${O} .z7qt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+${O} .z7qt>div{background:#151C2C;border:1px solid #222B3D;border-radius:14px;padding:10px 2px;text-align:center;font-size:11.5px;color:#C7CEDD;cursor:pointer;min-width:0}
+${O} .z7qt>div.on{border-color:#2BB5A0}
+${O} .z7qt>div>span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+${O} .z7qt .z7av{margin:0 auto 6px}
+${O} .z7av{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+${O} .z7row{display:flex;align-items:center;gap:10px;min-height:58px;border-top:1px solid #1C2438;cursor:pointer}
+${O} .z7cd>.z7row:first-child{border-top:0}
+${O} .z7row.on .z7nm b{color:#5ED3C1}
+${O} .z7nm{flex:1;min-width:0}
+${O} .z7nm b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .z7nm small{display:block;font-size:11.5px;color:#8B95A9;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .z7am{font-size:13px;color:#C7CEDD;white-space:nowrap;direction:ltr}
+${O} .z7am .ok{color:#2BB5A0;font-size:16px}
+${O} .z7new{text-align:center;color:#2BB5A0;font-size:13.5px;font-weight:700;padding:14px 0;cursor:pointer}
+${O} .z7mt{text-align:center;color:#8B95A9;padding:24px 0}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.447',e)}
+/* ========== نهاية 2.21.447 ========== */
+
 /* نهاية fix.js */
 
 
