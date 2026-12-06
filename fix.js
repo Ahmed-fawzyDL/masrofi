@@ -25514,6 +25514,107 @@ try{const o=EP=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView
 })()}catch(e){console.error('fix 2.21.459',e)}
 /* ========== نهاية 2.21.459 ========== */
 
+/* ========== 2.21.460 · شاشة التقسيم من جديد (مستقلة عن أي شكل مشترك) + شيل زرار تقرير الرعشة ========== */
+try{XVER2='2.21.460';XVBUILD2='06/12/2026 - 04:10 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s);
+const FF=()=>{try{return F}catch(e){return null}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIA=(m,p)=>T(()=>zqVia(m,p),T(()=>zpVia(m,p),''));
+const BANK=m=>T(()=>zqBank(m),false);
+const K={bg:'#0B1020',cd:'#141B2D',in:'#0F1626',ln:'#1E2740',tx:'#E8ECF5',mu:'#8A93A8',ac:'#5ED3C1',pr:'#2BB5A0',dk:'#04241E',rd:'#E8806F',sel:'#16302F'};
+const B='border:0!important;font:inherit!important;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none!important;margin:0!important;';
+
+/* ---------- الحالة ---------- */
+let SP=null;
+function freeAcc(L){const used=new Set(L.map(l=>l.m));let ca='';try{ca=xCashAcct()}catch(e){}
+  return (ca&&!used.has(ca)?ca:(S.methods.find(x=>x.active!==false&&!used.has(x.id))||{}).id)||''}
+const accs=L=>S.methods.filter(m=>m.active!==false||L.some(l=>l.m===m.id));
+function calc(){const o=r2(SP.L.slice(1).reduce((s,l)=>s+(+l.a||0),0)),a0=r2(SP.tot-o);SP.L[0].a=a0;return{o,a0}}
+
+/* ---------- الشاشة ---------- */
+function root(){let r=document.getElementById('z460sp');
+  if(!r){r=document.createElement('div');r.id='z460sp';document.body.appendChild(r);
+    r.addEventListener('click',onClick);r.addEventListener('input',onInput)}
+  r.style.cssText=`display:block!important;position:fixed!important;inset:0!important;z-index:2147483500!important;background:${K.bg}!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;direction:rtl!important;color:${K.tx}!important;visibility:visible!important;opacity:1!important;isolation:isolate;font-family:inherit`;
+  return r}
+function draw(){if(!SP)return;const r=root(),L=SP.L,{o,a0}=calc(),A=accs(L),E=SP.E;
+  const line=(l,i)=>{const m=M(l.m),open=SP.op===i;
+    let h=`<div style="background:${K.cd};border-radius:18px;padding:12px;margin:0 0 8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" data-k="acc" data-i="${i}" style="${B}flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:${K.in}!important;border:1px solid ${open?K.pr:K.ln}!important;border-radius:12px!important;min-height:46px;padding:0 12px!important;color:${K.tx}!important;font-size:14.5px!important;font-weight:700!important;text-align:right">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ES(m?m.name:'اختار الحساب')}</span><span style="color:${K.mu};font-size:12px;flex:none">${open?'▴':'▾'}</span></button>`;
+    h+=i?`<input data-a="${i}" inputmode="decimal" dir="ltr" placeholder="0" value="${+l.a?amtStr(+l.a):''}" style="width:100px!important;flex:0 0 100px!important;background:${K.in}!important;border:1px solid ${K.ln}!important;color:${K.tx}!important;border-radius:12px!important;min-height:46px!important;height:46px!important;text-align:center!important;font:inherit!important;font-weight:800!important;font-size:16px!important;margin:0!important;padding:0 6px!important;box-shadow:none!important;outline:0">
+        <button type="button" data-k="del" data-i="${i}" style="${B}width:34px;height:34px;flex:0 0 34px;border-radius:50%!important;background:rgba(232,128,111,.14)!important;color:${K.rd}!important;font-size:14px!important;padding:0!important;min-height:0!important">✕</button>`
+      :`<span id="z460a0" style="width:100px;flex:0 0 100px;text-align:center;font-weight:800;font-size:16px;color:${K.ac};direction:ltr">${N(a0)}</span>`;
+    h+='</div>';
+    if(i===0)h+=`<div style="font-size:11.5px;color:${K.mu};margin:8px 2px 0">الحساب الأساسي · بياخد الباقي لوحده</div>`;
+    if(open)h+=`<div style="margin-top:8px;background:${K.in};border-radius:12px;padding:4px;max-height:260px;overflow-y:auto">`+A.map(a=>{const on=a.id===l.m,used=!on&&L.some((x,j)=>j!==i&&x.m===a.id);
+        return `<button type="button" data-k="pick" data-i="${i}" data-m="${a.id}" style="${B}display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;background:${on?K.sel:'transparent'}!important;color:${used?K.mu:(on?K.ac:K.tx)}!important;border-radius:10px!important;min-height:44px;padding:0 12px!important;font-size:14px!important;font-weight:700!important;text-align:right;opacity:${used?.5:1}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ES(a.name)}</span><span style="flex:none;font-size:12px">${on?'✓':used?'مختار':''}</span></button>`}).join('')+'</div>';
+    if(BANK(l.m))h+=`<div style="display:flex;gap:6px;margin-top:8px">`+[['instapay','⚡ إنستاباي'],['transfer','🏦 تحويل'],['card','💳 كارت']].map(([v,t])=>
+        `<button type="button" data-k="via" data-i="${i}" data-v="${v}" style="${B}flex:1;text-align:center;padding:8px 2px!important;border-radius:10px!important;background:${l.via===v?K.sel:K.in}!important;color:${l.via===v?K.ac:K.mu}!important;font-size:12px!important;font-weight:700!important;min-height:0!important">${t}</button>`).join('')+'</div>';
+    return h+'</div>'};
+  r.innerHTML=`<div style="max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))">
+    <div style="display:flex;align-items:center;gap:8px;margin:0 0 14px">
+      <button type="button" data-k="x" style="${B}background:#1A2236!important;color:${K.tx}!important;border-radius:999px!important;padding:8px 14px!important;font-size:13px!important;font-weight:700!important;min-height:0!important">→ رجوع</button>
+      <b style="flex:1;text-align:center;font-size:16px;font-weight:800;color:${K.tx}">${E?'الدفع من أكتر من حساب':'الاستلام في أكتر من حساب'}</b>
+      <button type="button" data-k="x" style="${B}background:#1A2236!important;color:${K.tx}!important;border-radius:50%!important;width:38px;height:38px;padding:0!important;font-size:15px!important;min-height:0!important">✕</button></div>
+    <div style="background:${K.cd};border-radius:20px;padding:12px 14px;margin:0 0 14px;font-size:13.5px">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;color:#A9B1C4"><span>${E?'المصروف':'التحصيل'}</span><b style="color:${K.tx};direction:ltr">${N(SP.tot)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;color:#A9B1C4"><span>من الحسابات التانية</span><b id="z460o" style="color:${K.tx};direction:ltr">${N(o)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0 2px;margin-top:6px;border-top:1px solid ${K.ln};color:#A9B1C4"><span>على الحساب الأساسي</span><b id="z460r" style="color:${a0>0?K.ac:K.rd};direction:ltr">${N(a0)}</b></div></div>
+    ${L.map(line).join('')}
+    <button type="button" data-k="add" style="${B}display:block;width:100%;background:transparent!important;color:${K.ac}!important;font-size:13.5px!important;font-weight:700!important;padding:12px 0!important;min-height:0!important">+ حساب تاني</button>
+    <button type="button" data-k="sv" style="${B}display:block;width:100%;background:${K.pr}!important;color:${K.dk}!important;border-radius:18px!important;padding:15px!important;font-size:15px!important;font-weight:800!important;margin-top:6px!important;min-height:0!important">حفظ التقسيم</button>
+    ${L.length>1?`<button type="button" data-k="clr" style="${B}display:block;width:100%;background:transparent!important;color:${K.rd}!important;font-size:13px!important;font-weight:700!important;padding:14px 0 4px!important;min-height:0!important">رجّعه حساب واحد</button>`:''}</div>`}
+function nums(){if(!SP)return;const {o,a0}=calc(),x=document.getElementById('z460o'),r=document.getElementById('z460r'),z=document.getElementById('z460a0');
+  if(x)x.textContent=N(o);if(r){r.textContent=N(a0);r.style.color=a0>0?K.ac:K.rd}if(z)z.textContent=N(a0)}
+function close(){const r=document.getElementById('z460sp');if(r){r.style.display='none';r.innerHTML=''}SP=null}
+function apply(L){const f=FF(),amt=$1('#sheet #f-amt');if(!f||!f.zp)return;
+  if(amt)amt.dispatchEvent(new Event('change',{bubbles:true}));
+  f.zp.lines=L.map(l=>({m:l.m,via:l.via,a:+l.a||0,fee:0,feeMan:0}));
+  try{zqDraw()}catch(e){try{zpDraw()}catch(x){}}}
+function saveSp(){const {a0}=calc(),L=SP.L.filter((l,i)=>!i||+l.a>0);
+  if(!(a0>0))return toast('مبلغ الحسابات التانية لازم يكون أقل من الإجمالي');
+  if(L.some(l=>!l.m||!M(l.m)))return toast('اختار الحساب');
+  if(new Set(L.map(l=>l.m)).size!==L.length)return toast('نفس الحساب متكرر');
+  apply(L);close()}
+
+/* ---------- الضغطات ---------- */
+function onClick(e){const b=e.target&&e.target.closest&&e.target.closest('[data-k]');if(!b||!SP)return;const k=b.dataset.k,i=+b.dataset.i;
+  if(k==='x')return close();
+  if(k==='acc'){SP.op=SP.op===i?-1:i;return draw()}
+  if(k==='pick'){const m=b.dataset.m;if(SP.L.some((l,j)=>j!==i&&l.m===m))return toast('الحساب ده مختار قبل كده');
+    SP.L[i].m=m;SP.L[i].via=VIA(m,SP.L[i].via);SP.op=-1;return draw()}
+  if(k==='via'){SP.L[i].via=b.dataset.v;return draw()}
+  if(k==='del'){if(i){SP.L.splice(i,1);SP.op=-1;draw()}return}
+  if(k==='add'){const m=freeAcc(SP.L);if(!m)return toast('مفيش حسابات تانية');SP.L.push({m,via:VIA(m,''),a:0,fee:0});SP.op=-1;return draw()}
+  if(k==='sv')return saveSp();
+  if(k==='clr'){apply([SP.L[0]]);return close()}}
+function onInput(e){const t=e.target;if(!t||t.dataset.a==null||!SP)return;SP.L[+t.dataset.a].a=PN(t.value);nums()}
+
+/* ---------- الفتح (بدل شاشة 450 و452) ---------- */
+window.z450Split=function(){const f=FF();if(!f)return;try{grab()}catch(e){}
+  if(!f.zp){try{zpInit()}catch(e){console.error('460 init',e)}}
+  if(!f.zp)return toast('مقدرتش أفتح التقسيم');
+  try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(e){}
+  const L=JSON.parse(JSON.stringify(f.zp.lines||[]));if(!L.length)return;
+  if(L.length<2){const m=freeAcc(L);if(!m)return toast('مفيش حسابات تانية');L.push({m,via:VIA(m,''),a:0,fee:0})}
+  SP={L,tot:PN(($1('#sheet #f-amt')||{}).value),E:f.type==='exp',op:-1};draw();const r=document.getElementById('z460sp');if(r)r.scrollTop=0};
+try{const _hb=handleBack;handleBack=function(){if(SP){close();return true}return _hb.apply(this,arguments)}}catch(e){}
+
+/* ---------- الشاشة القديمة وزرار تقرير الرعشة ما يظهروش ---------- */
+const css=document.createElement('style');css.id='z460css';css.textContent=`
+html body #z450sp{display:none!important}
+html body #z457b{display:none!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.460',e)}
+/* ========== نهاية 2.21.460 ========== */
+
 /* نهاية fix.js */
 
 
