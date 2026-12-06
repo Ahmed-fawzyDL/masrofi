@@ -26300,6 +26300,96 @@ try{all()}catch(e){}
 })()}catch(e){console.error('fix 2.21.470',e)}
 /* ========== نهاية 2.21.470 ========== */
 
+/* ========== 2.21.471 · جرس الرئيسية يرجع زي ما كان + نفس شكله بالظبط في كل الشاشات ========== */
+try{XVER2='2.21.471';XVBUILD2='06/12/2026 - 04:15 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const $i=id=>document.getElementById(id);
+const on=()=>T(()=>V3all(),false);
+const LS='z471bell';
+
+/* ---------- 1) الجزء اللي فوق في الرئيسية زي ما اترسم بالظبط (قبل تعديل 470) ---------- */
+let ORIG='';
+try{const _vh=vHome;vHome=function(){const h=_vh.apply(this,arguments);try{
+  if(typeof h==='string'&&h.indexOf('znh-tr')>=0){const tp=document.createElement('template');tp.innerHTML=h;const tr=tp.content.querySelector('.znh-tr');if(tr)ORIG=tr.innerHTML}}catch(e){}return h}}catch(e){console.error('471 vHome',e)}
+function homeBack(){if(T(()=>view,'')!=='home'||!ORIG)return null;const tr=document.querySelector('#view .znh-tr');if(!tr)return null;
+  if(tr.innerHTML!==ORIG)tr.innerHTML=ORIG;return tr}
+
+/* ---------- 2) نقرا شكل جرس الرئيسية الحقيقي ---------- */
+const PB=['width','height','border-radius','background-color','background-image','border-top-width','border-top-style','border-top-color','box-shadow'];
+const PD=['position','top','right','left','bottom','min-width','width','height','padding','border-radius','background-color','color','font-size','font-weight','line-height','box-shadow','border-top-width','border-top-style','border-top-color','display','align-items','justify-content'];
+const PT=['position','top','right','left','bottom','width','height','border-radius','background-color','box-shadow','border-top-width','border-top-style','border-top-color'];
+const grab=(el,ks)=>{const c=getComputedStyle(el),o={};ks.forEach(k=>o[k]=c.getPropertyValue(k));return o};
+let CAP=null;try{CAP=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+function capture(tr){try{
+  const b=[...tr.querySelectorAll('button,[onclick]')].find(e=>/Notif|bell/i.test(e.getAttribute('onclick')||'')||/bell|🔔/i.test(e.innerHTML));if(!b)return;
+  const kids=[...b.querySelectorAll('*')].filter(e=>!e.closest('svg'));const sv=b.querySelector('svg');
+  const bd=kids.find(e=>!e.children.length&&/^\d+$/.test((e.textContent||'').trim()));
+  const dt=kids.find(e=>e!==bd&&!e.children.length&&!(e.textContent||'').trim()&&e.offsetWidth>0&&e.offsetWidth<=14);
+  const r=sv?sv.getBoundingClientRect():null;
+  CAP={box:grab(b,PB),svg:sv?sv.outerHTML:'',icol:sv?getComputedStyle(sv).color:getComputedStyle(b).color,isz:r?[r.width,r.height]:[20,20],bd:bd?grab(bd,PD):null,dot:dt?grab(dt,PT):null};
+  localStorage.setItem(LS,JSON.stringify(CAP))}catch(e){console.error('471 capture',e)}}
+
+/* ---------- 3) نفس الشكل على جرس باقي الشاشات ---------- */
+const SET=new Map();
+const sty=(el,o)=>{if(!el)return;const ks=SET.get(el)||new Set();for(const k in o){if(o[k]==null||o[k]==='')continue;el.style.setProperty(k,o[k],'important');ks.add(k)}SET.set(el,ks)};
+const unsty=()=>{SET.forEach((ks,el)=>ks.forEach(k=>el.style.removeProperty(k)));SET.clear()};
+const brd=o=>`${o['border-top-width']} ${o['border-top-style']} ${o['border-top-color']}`;
+function headBell(){const bell=$i('bell'),o=CAP;if(!bell||!o||!on()||T(()=>view,'home')==='home'){const d=$i('z471dot');if(d)d.remove();return}
+  const x=o.box;
+  sty(bell,{width:x.width,height:x.height,'min-width':x.width,'border-radius':x['border-radius'],'background-color':x['background-color'],'background-image':x['background-image'],border:brd(x),'box-shadow':x['box-shadow'],color:o.icol,position:'relative',padding:'0',display:'flex','align-items':'center','justify-content':'center'});
+  const ic=bell.querySelector('i.z468ic');
+  if(ic&&o.svg){if(ic.dataset.z471!=='1'){ic.innerHTML=o.svg;ic.dataset.z471='1'}const s=ic.querySelector('svg');if(s){s.style.width=o.isz[0]+'px';s.style.height=o.isz[1]+'px'}}
+  const n=T(()=>unread().length,0),b=bell.querySelector(':scope>b');
+  if(b&&o.bd){const p=Object.assign({},o.bd,{border:brd(o.bd)});['border-top-width','border-top-style','border-top-color'].forEach(k=>delete p[k]);if(!n)p.display='none';sty(b,p)}
+  let d=$i('z471dot');
+  if(o.dot){if(!d){d=document.createElement('span');d.id='z471dot';bell.appendChild(d)}
+    const p=Object.assign({},o.dot,{border:brd(o.dot),display:n?'block':'none'});['border-top-width','border-top-style','border-top-color'].forEach(k=>delete p[k]);sty(d,p)}
+  else if(d)d.remove()}
+
+/* الرقم بيتغير من غير رسم (updateBell) */
+let q=0;try{const b=$i('bell');if(b)new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{headBell()}catch(e){}})}).observe(b,{subtree:true,characterData:true,childList:true})}catch(e){}
+
+function all(){unsty();const tr=homeBack();if(tr)capture(tr);headBell()}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{all()}catch(e){console.error('471',e)}return x};
+try{all()}catch(e){}
+})()}catch(e){console.error('fix 2.21.471',e)}
+/* ========== نهاية 2.21.471 ========== */
+
+/* ========== 2.21.472 · شيل الأسهم الصغيرة (‹ ›) من البرنامج كله: الشاشات + الشاشات اللي من تحت + الهيدر ========== */
+try{XVER2='2.21.472';XVBUILD2='06/12/2026 - 04:25 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false);
+const CH=/[‹›❮❯〈〉]/g,ONLY=/^[\s‹›❮❯〈〉]+$/;
+
+/* الأسهم اللي معمولة كعناصر لوحدها */
+const css=document.createElement('style');css.id='z472css';css.textContent=`
+html body.v3t :is(.nchev,.chev,.z64ch,.znh-chev,.zch,i.ti-chevron-left,i.ti-chevron-right,i[data-ic="chevron-left"],i[data-ic="chevron-right"],.z472x){display:none!important}
+`;document.head.appendChild(css);
+
+/* الأسهم اللي مكتوبة جوه الكلام */
+function clean(root){if(!root||!on())return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;
+    if(!p||p.closest('input,textarea,script,style,[contenteditable]'))return NodeFilter.FILTER_REJECT;
+    return CH.test(n.nodeValue||'')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+  const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(n=>{CH.lastIndex=0;const p=n.parentElement;
+    if(ONLY.test(n.nodeValue)&&p&&p.childNodes.length===1&&!p.matches('button,a,[onclick]'))p.classList.add('z472x');
+    else n.nodeValue=n.nodeValue.replace(CH,'').replace(/\s+$/,'')})}
+
+/* بعد كل رسم + أي حاجة بتتفتح من تحت أو بتتغير من غير رسم */
+let q=0;const run=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{['view','sheet','z465p','banner'].forEach(id=>clean(document.getElementById(id)));clean(document.querySelector('body>header'))}catch(e){console.error('472',e)}})};
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);run();return x};
+(function w(){const v=document.getElementById('view'),s=document.getElementById('sheet');if(!v||!s)return setTimeout(w,400);
+  const mo=new MutationObserver(run);[v,s].forEach(el=>mo.observe(el,{childList:true,subtree:true}));
+  const b=document.getElementById('banner');if(b)mo.observe(b,{childList:true,subtree:true});run()})();
+document.addEventListener('click',()=>setTimeout(run,60),true);
+})()}catch(e){console.error('fix 2.21.472',e)}
+/* ========== نهاية 2.21.472 ========== */
+
 /* نهاية fix.js */
 
 
