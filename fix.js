@@ -26556,6 +26556,47 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.473',e)}
 /* ========== نهاية 2.21.473 ========== */
 
+/* ========== 2.21.474 · الشاشة ما تصغرش لوحدها + زراير الرئيسية السريعة بمقاس ثابت + تقرير مؤقت لو حاجة طالعة برّه الشاشة ========== */
+try{XVER2='2.21.474';XVBUILD2='06/12/2026 - 04:55 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false);
+const LS='z474wide';
+
+/* ---------- 1) الموبايل ما يصغّرش الصفحة · وأي حاجة أعرض من الشاشة تتقص بدل ما تصغّر الكل ---------- */
+/* overflow-x:clip مش بيبوّظ الهيدر اللي بيلزق فوق ولا السكرول (عكس hidden) */
+const meta=document.querySelector('meta[name=viewport]'),M0=meta?meta.content:'';
+function fit(){const y=on(),de=document.documentElement,b=document.body;
+  if(meta){const want=y&&!/minimum-scale/.test(M0)?M0+',minimum-scale=1':M0;if(meta.content!==want)meta.content=want}
+  [de,b].forEach(el=>{if(!el)return;if(y)el.style.setProperty('overflow-x','clip');else el.style.removeProperty('overflow-x')})}
+
+/* ---------- 2) الزراير السريعة: مقاس ثابت زي التصميم ---------- */
+const css=document.createElement('style');css.id='z474css';css.textContent=`
+html body.v3t main#view .z473 .z473-qa i{width:min(100%,66px)!important;height:58px!important;margin:0 auto}
+`;document.head.appendChild(css);
+
+/* ---------- 3) تقرير مؤقت: مين طالع برّه الشاشة ---------- */
+function scan(){if(!on())return;const W=document.documentElement.clientWidth,out=[];
+  [document.getElementById('view'),document.querySelector('body>header')].filter(Boolean).forEach(r=>r.querySelectorAll('*').forEach(el=>{if(out.length>=15)return;
+    const b=el.getBoundingClientRect();if(!b.width||!b.height)return;
+    if(b.right>W+1||b.left<-1){const cn=typeof el.className==='string'?el.className.trim().split(/\s+/).slice(0,3).join('.'):'';
+      out.push(`${el.tagName.toLowerCase()}${el.id?'#'+el.id:''}${cn?'.'+cn:''} L=${Math.round(b.left)} R=${Math.round(b.right)} W=${Math.round(b.width)}`)}}));
+  if(out.length){try{localStorage.setItem(LS,JSON.stringify({t:new Date().toLocaleString('ar-EG'),view:T(()=>view,''),w:W,sw:document.documentElement.scrollWidth,ver:T(()=>XVER2,''),L:out}))}catch(e){}}}
+const fb=s=>{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');T(()=>toast('اتنسخ ✓'),0)}catch(e){}a.remove()};
+const cp=s=>{try{navigator.clipboard.writeText(s).then(()=>T(()=>toast('اتنسخ ✓'),0),()=>fb(s))}catch(e){fb(s)}};
+const _p=window.z465Panel;
+window.z465Panel=function(){if(_p)_p.apply(this,arguments);try{const r=localStorage.getItem(LS),bd=document.querySelector('#z465p .bd');
+  if(!r||!bd||document.getElementById('z474rep'))return;const d=document.createElement('div');d.id='z474rep';d.textContent='نسخ تقرير العرض (مؤقت)';
+  d.style.cssText='text-align:center;font-size:13px;padding:12px 0 2px;cursor:pointer;color:var(--c-warn,#E3B341)';
+  d.onclick=e=>{e.stopPropagation();cp(r);localStorage.removeItem(LS);d.remove()};bd.appendChild(d)}catch(e){console.error('474 panel',e)}};
+
+let tm=0;
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{fit()}catch(e){}clearTimeout(tm);tm=setTimeout(()=>{try{scan()}catch(e){}},500);return x};
+try{fit()}catch(e){}setTimeout(()=>{try{scan()}catch(e){}},800);
+})()}catch(e){console.error('fix 2.21.474',e)}
+/* ========== نهاية 2.21.474 ========== */
+
 /* نهاية fix.js */
 
 
