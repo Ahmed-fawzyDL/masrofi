@@ -26177,6 +26177,58 @@ try{all()}catch(e){}
 })()}catch(e){console.error('fix 2.21.468',e)}
 /* ========== نهاية 2.21.468 ========== */
 
+/* ========== 2.21.469 · الأيقونات SVG جوه الكود (الجرس و🏠 كانوا مربعات فاضية) + شيل خط الأيقونات الخارجي ========== */
+try{XVER2='2.21.469';XVBUILD2='06/12/2026 - 03:45 م'}catch(e){}
+try{(function(){
+/* خط الأيقونات اللي من بره مش بيتحمّل · ولازم يتشال عشان كلاس .ti القديم بتاع الكروت */
+try{const l=document.getElementById('z467i');if(l)l.remove()}catch(e){}
+
+/* ---------- الأيقونات (Tabler · خطوط) ---------- */
+const P={
+ bell:['M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6','M9 17v1a3 3 0 0 0 6 0v-1'],
+ home:['M5 12l-2 0l9 -9l9 9l-2 0','M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7','M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6'],
+ eye:['M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0','M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6'],
+ 'eye-off':['M10.585 10.587a2 2 0 0 0 2.829 2.828','M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87','M3 3l18 18'],
+ 'arrow-down':['M12 5l0 14','M18 13l-6 6','M6 13l6 6'],
+ 'arrow-up':['M12 5l0 14','M18 11l-6 -6','M6 11l6 -6'],
+ 'arrow-right':['M5 12l14 0','M13 18l6 -6','M13 6l6 6'],
+ users:['M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0','M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2','M16 3.13a4 4 0 0 1 0 7.75','M21 21v-2a4 4 0 0 0 -3 -3.85'],
+ camera:['M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2','M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0'],
+ plus:['M12 5l0 14','M5 12l14 0'],
+ wallet:['M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12','M20 12v4h-4a2 2 0 0 1 0 -4h4'],
+ 'chart-pie':['M10 3.2a9 9 0 1 0 10.8 10.8a1 1 0 0 0 -1 -1h-6.8a2 2 0 0 1 -2 -2v-7a.9 .9 0 0 0 -1 -.8','M15 3.5a9 9 0 0 1 5.5 5.5h-4.5a1 1 0 0 1 -1 -1v-4.5'],
+ 'menu-2':['M4 6l16 0','M4 12l16 0','M4 18l16 0'],
+ 'credit-card':['M3 8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3l0 -8','M3 10l18 0','M7 15l.01 0','M11 15l2 0'],
+ flame:['M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z'],
+ 'chevron-down':['M6 9l6 6l6 -6'],
+ 'chevron-left':['M15 6l-6 6l6 6'],
+ palette:['M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25','M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0','M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0','M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'],
+ check:['M5 12l5 5l10 -10'],
+ x:['M18 6l-12 12','M6 6l12 12']
+};
+const svg=k=>P[k]?`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k].map(d=>`<path d="${d}"/>`).join('')}</svg>`:'';
+/* الشاشات الجديدة بتستخدم V3ic('bell') */
+window.V3ic=svg;
+
+/* ---------- أي <i class="ti ti-xxx"> يتحول SVG (الكروت القديمة span.ti مش بتتلمس) ---------- */
+function icons(){document.querySelectorAll('i.ti').forEach(i=>{
+  const c=[...i.classList].find(x=>x.indexOf('ti-')===0);if(!c)return;const k=c.slice(3);if(!P[k])return;
+  i.classList.remove('ti');i.classList.add('z469');i.dataset.ic=k;i.innerHTML=svg(k)})}
+
+const css=document.createElement('style');css.id='z469css';css.textContent=`
+i.z469{display:inline-flex;align-items:center;justify-content:center;font-style:normal;line-height:1;vertical-align:-.15em}
+i.z469 svg{display:block;width:1em;height:1em}
+html body.v3t>header i.z468ic.z469{font-size:20px}
+`;document.head.appendChild(css);
+
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{icons()}catch(e){console.error('469 icons',e)}return x};
+/* الجرس بيتغير من غير رسم */
+try{const b=document.getElementById('bell');if(b)new MutationObserver(()=>{try{icons()}catch(e){}}).observe(b,{childList:true,subtree:true})}catch(e){}
+try{icons()}catch(e){}
+})()}catch(e){console.error('fix 2.21.469',e)}
+/* ========== نهاية 2.21.469 ========== */
+
 /* نهاية fix.js */
 
 
