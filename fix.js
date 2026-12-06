@@ -27037,6 +27037,58 @@ ${X} .z484b small{font-size:11px!important;color:var(--c-mut)!important;margin:0
 })()}catch(e){console.error('fix 2.21.484',e)}
 /* ========== نهاية 2.21.484 ========== */
 
+/* ========== 2.21.485 · اختيار نوع المصروف زي الرسمة بالظبط (بيتعرف على الزراير بأساميها مش بشكلها) ========== */
+try{XVER2='2.21.485';XVBUILD2='06/12/2026 - 07:20 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const on=()=>T(()=>V3all(),false);
+const EMG=/[\p{Extended_Pictographic}\u200d\ufe0f]/gu;
+
+const P={
+ 'file-invoice':['M14 3v4a1 1 0 0 0 1 1h4','M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z','M9 7l1 0','M9 13l6 0','M13 17l2 0'],
+ 'shopping-cart':['M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0','M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0','M17 17h-11v-14h-2','M6 5l14 1l-1 7h-13'],
+ gift:['M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z','M12 8l0 13','M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7','M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5'],
+ 'calendar-dollar':['M13 21h-7a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v3','M16 3v4','M8 3v4','M4 11h12.5','M21 15h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5','M19 21v1m0 -8v1']
+};
+const mk=p=>`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+const svg=k=>P[k]?mk(P[k]):T(()=>V3ic(k),'');
+/* الاسم ← الأيقونة واللون (1 أخضر · 2 أحمر · 3 أصفر · 4 أزرق) */
+const TT=[['ثابت','pin',3],['فاتورة','file-invoice',4],['أخرى','shopping-cart',1],['سلفة','users',2],['إكرامية','gift',3],['أقساط','calendar-dollar',1]];
+
+function dress(){if(!on())return;const sh=document.getElementById('sheet');if(!sh)return;
+  if(!/مصروف/.test((sh.textContent||'').slice(0,300)))return;
+  const leaves=[...sh.querySelectorAll('*')].filter(e=>!e.children.length&&!e.closest('#zform'));
+  const F=[];
+  TT.forEach(([ti,ic,q])=>{const lf=leaves.find(e=>(e.textContent||'').replace(EMG,'').trim()===ti);if(!lf)return;
+    const btn=lf.closest('button,[onclick],#z482btn');if(!btn||btn===sh||!sh.contains(btn))return;F.push({btn,ti,ic,q})});
+  if(F.length<4)return;
+  const par=F[0].btn.parentElement;if(!F.every(x=>x.btn.parentElement===par))return;
+  par.classList.add('z485ch');
+  F.forEach(({btn,ti,ic,q})=>{if(btn.dataset.z485)return;
+    const sub=(btn.textContent||'').replace(EMG,'').replace(ti,'').replace(/\s+/g,' ').trim();
+    btn.dataset.z485='1';btn.classList.add('z485b');
+    btn.innerHTML=`<span class="z485i v3-q${q}">${svg(ic)}</span><b>${ES(ti)}</b><small>${ES(sub)}</small>`});
+  /* العنوان من غير إيموجي */
+  leaves.forEach(e=>{const t=e.textContent||'';if(/مصروف جديد/.test(t)&&EMG.test(t))e.textContent=t.replace(EMG,'').trim();EMG.lastIndex=0});
+}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{dress()}catch(e){console.error('485',e)}})}).observe(sh,{childList:true,subtree:true})})();
+
+const X='html body.v3t #sheet#sheet#sheet';
+const css=document.createElement('style');css.id='z485css';css.textContent=`
+${X} .z485ch{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:0!important}
+${X} .z485ch>.z485b{background:var(--c-card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important;height:122px!important;min-height:0!important;width:auto!important;padding:10px!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;color:var(--c-txt)!important;font-family:inherit!important;cursor:pointer;text-align:center!important}
+${X} .z485ch>.z485b:last-child:nth-child(odd){grid-column:span 2}
+${X} .z485b .z485i{width:44px!important;height:44px!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:22px!important;line-height:1!important;margin:0!important}
+${X} .z485b .z485i svg{width:1em;height:1em;display:block}
+${X} .z485b b{display:block!important;font-size:14px!important;font-weight:700!important;color:var(--c-txt)!important;margin:0!important;line-height:1.3!important}
+${X} .z485b small{display:block!important;font-size:11px!important;color:var(--c-mut)!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+`;document.head.appendChild(css);
+try{dress()}catch(e){}
+})()}catch(e){console.error('fix 2.21.485',e)}
+/* ========== نهاية 2.21.485 ========== */
+
 /* نهاية fix.js */
 
 
