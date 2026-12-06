@@ -25105,6 +25105,31 @@ ${P} #zpay.z452m .zq-add .zplus{display:none!important}
 })()}catch(e){console.error('fix 2.21.452',e)}
 /* ========== نهاية 2.21.452 ========== */
 
+/* ========== 2.21.453 · من غير خيارات إضافية + المشاركة مستخبية في المصروف ========== */
+try{XVER2='2.21.453';XVBUILD2='06/12/2026 - 01:15 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s);
+const FF=()=>{try{return F}catch(e){return null}};
+let busy=0;
+function run(){if(busy)return;const f=FF(),sz=$1('#sheet.open:not(.zoff) .sz'),zf=sz&&$1('#zform',sz);
+  if(!f||!zf||(f.type!=='exp'&&f.type!=='inc'))return;busy=1;
+  try{if(zf.dataset.z453!==f.type)zf.dataset.z453=f.type;
+    if(f.type==='exp'&&!f.id){if(f.shf)f.shf=false;
+      const cb=$1('#zsh input[type=checkbox]',sz);if(cb&&cb.checked){cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}))}}
+  }catch(e){console.error('453',e)}
+  busy=0}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{run()}catch(e){}}).observe(sh,{childList:true,subtree:true});run()})();
+
+const P='html body #sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz';
+const css=document.createElement('style');css.id='z453css';css.textContent=`
+${P} #zform details.zc-more{display:none!important}
+${P} #zform[data-z453="exp"]>#z419s{display:none!important}
+${P} :is(#zsh,#zshf,.zchip.zch-sh){display:none!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.453',e)}
+/* ========== نهاية 2.21.453 ========== */
+
 /* نهاية fix.js */
 
 
