@@ -26822,6 +26822,26 @@ try{sync()}catch(e){}
 })()}catch(e){console.error('fix 2.21.478',e)}
 /* ========== نهاية 2.21.478 ========== */
 
+/* ========== 2.21.479 · الكارت الكبير نيلي أوضح + دواير زرار + فوق الشريط (الكلام كان مقصوص تحته) ========== */
+try{XVER2='2.21.479';XVBUILD2='06/12/2026 - 06:00 م'}catch(e){}
+try{(function(){
+const css=document.createElement('style');css.id='z479css';css.textContent=`
+/* نيلي أوضح */
+html body.v3t[data-v3th="mint"].z478ind.z478ind{--c-hero:#4338CA;--c-hero-in:#3730A3;--c-hero-s:#E0DDFF;--c-hero-neg:#FFB4A8}
+html body.v3t[data-v3th="mint"].z478ind.z478ind main#view .z473 .z473-eye{color:#E0DDFF}
+
+/* الدواير: مقفولة جوه الزرار · مفتوحة فوق الشريط بمسافة */
+html body .z478b.z478b{transform:translate(0,0) scale(.3)!important}
+html body.z478op #z478r1.z478b{transform:translate(92px,-124px) scale(1)!important}
+html body.z478op #z478r2.z478b{transform:translate(0,-206px) scale(1)!important}
+html body.z478op #z478r3.z478b{transform:translate(-92px,-124px) scale(1)!important}
+/* الكلام تحت كل دايرة يبان فوق الخلفية الغامقة */
+html body .z478b .z478l{font-size:12.5px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.479',e)}
+/* ========== نهاية 2.21.479 ========== */
+
 /* نهاية fix.js */
 
 
