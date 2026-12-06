@@ -25486,6 +25486,34 @@ try{const o=window.z457Rep;if(o)window.z457Rep=function(){const cb=navigator.cli
 })()}catch(e){console.error('fix 2.21.458',e)}
 /* ========== نهاية 2.21.458 ========== */
 
+/* ========== 2.21.459 · الرعشة مع الكيبورد: الصفحة اللي ورا تستخبى + من غير نطّة ========== */
+try{XVER2='2.21.459';XVBUILD2='06/12/2026 - 03:45 م'}catch(e){}
+try{(function(){
+const css=document.createElement('style');css.id='z459css';css.textContent=`
+html,html body{background:#0B1020!important}
+html body:has(#sheet.open #f-amt) main#view,
+html body:has(#sheet.open #f-amt)>header,
+html body:has(#sheet.open #f-amt)>nav,
+html body:has(#sheet.open #f-amt) .bnav{visibility:hidden!important}
+html body #sheet.open:has(#f-amt){background:#0B1020!important}
+html body.z457kb #sheet .sz{padding-bottom:0!important}
+`;document.head.appendChild(css);
+
+/* الخانة تطلع لفوق بس لو الكيبورد مغطيها */
+const isTyping=el=>!!(el&&el.closest&&el.closest('#sheet')&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!/^(checkbox|radio|button|file)$/i.test(el.type||''));
+let tm=0;
+function keep(){const el=document.activeElement;if(!isTyping(el))return;
+  const vh=window.visualViewport?visualViewport.height:innerHeight,r=el.getBoundingClientRect();
+  if(r.bottom>vh-16||r.top<60){try{el.scrollIntoView({block:'center'})}catch(e){}}}
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(keep,120)})}catch(e){}
+document.addEventListener('focusin',e=>{if(isTyping(e.target)){clearTimeout(tm);tm=setTimeout(keep,400)}},true);
+
+/* نوقف الـ scrollIntoView الناعم بتاع 457 */
+try{const o=EP=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(a){
+  if(a&&typeof a==='object'&&a.behavior==='smooth'&&isTyping(this))return;return o.apply(this,arguments)}}catch(e){console.error('459 siv',e)}
+})()}catch(e){console.error('fix 2.21.459',e)}
+/* ========== نهاية 2.21.459 ========== */
+
 /* نهاية fix.js */
 
 
