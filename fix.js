@@ -27136,6 +27136,41 @@ try{dress()}catch(e){}
 })()}catch(e){console.error('fix 2.21.487',e)}
 /* ========== نهاية 2.21.487 ========== */
 
+/* ========== 2.21.488 · اختيار نوع التحصيل بنفس شكل المصروف (487) · الاسم والوصف بيتقروا من جوه الزرار بالترتيب ========== */
+try{XVER2='2.21.488';XVBUILD2='06/12/2026 - 07:50 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const on=()=>T(()=>V3all(),false);
+const EMG=/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,EM1=/\p{Extended_Pictographic}/u;
+const svg=k=>T(()=>V3ic(k),'');
+
+/* الاسم ← الأيقونة واللون (1 أخضر · 2 أحمر · 3 أصفر · 4 أزرق) */
+const MAP=[[/^ثابت/,'pin',3],[/^(راتب|مرتب)/,'cash',1],[/^(إيجار|ايجار)/,'home',4],[/سنوي/,'calendar',4],[/^(عميل|عملاء|شغل)/,'briefcase',1],
+  [/^(سلف|رجوع|استرداد|مرتجع)/,'arrow-back-up',2],[/^تحويل/,'arrows-exchange',4],[/^(هدية|إكرامية|اكرامية)/,'gift',3],[/^(أخرى|اخرى)/,'wallet',1]];
+
+/* قطع الكلام جوه الزرار بالترتيب (نص لوحده أو عنصر) من غير الإيموجي */
+function parts(b){const out=[];const walk=n=>{n.childNodes.forEach(c=>{
+  if(c.nodeType===3){const t=c.nodeValue.replace(EMG,'').trim();if(t)out.push(t)}
+  else if(c.nodeType===1){if(c.children.length)walk(c);else{const t=(c.textContent||'').replace(EMG,'').trim();if(t)out.push(t)}}})};
+  walk(b);return out}
+
+function dress(){if(!on())return;const sh=document.getElementById('sheet');if(!sh)return;
+  const head=(sh.textContent||'').slice(0,300);if(!/تحصيل/.test(head)||/مصروف جديد/.test(head))return;
+  const C=[...sh.querySelectorAll('button,[onclick]')].filter(b=>!b.closest('#zform')&&!b.querySelector('button,[onclick]')&&EM1.test(b.textContent||'')&&parts(b).length>=1);
+  if(C.length<3)return;const par=C[0].parentElement,B=C.filter(b=>b.parentElement===par);if(B.length<3)return;
+  par.classList.add('z487ch');
+  B.forEach((b,i)=>{if(b.dataset.z488||b.dataset.z487)return;const p=parts(b),ti=p[0]||'',sub=p.slice(1).join(' ');
+    const m=MAP.find(x=>x[0].test(ti)),ic=m?m[1]:'arrow-down',q=m?m[2]:[1,4,3,2][i%4];
+    b.dataset.z488='1';b.dataset.z487='1';b.classList.add('z487b');
+    b.innerHTML=`<span class="z487i v3-q${q}">${svg(ic)}</span><b>${ES(ti)}</b><small>${ES(sub)}</small>`});
+  sh.querySelectorAll('*').forEach(e=>{if(e.children.length)return;const t=e.textContent||'';if(/تحصيل جديد/.test(t)&&EM1.test(t))e.textContent=t.replace(EMG,'').trim()})}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{dress()}catch(e){console.error('488',e)}})}).observe(sh,{childList:true,subtree:true})})();
+try{dress()}catch(e){}
+})()}catch(e){console.error('fix 2.21.488',e)}
+/* ========== نهاية 2.21.488 ========== */
+
 /* نهاية fix.js */
 
 
