@@ -26644,6 +26644,74 @@ try{render()}catch(e){try{theme();mark()}catch(_){}}
 })()}catch(e){console.error('fix 2.21.475',e)}
 /* ========== نهاية 2.21.475 ========== */
 
+/* ========== 2.21.476 · الرئيسية على قد الشاشة من غير سكرول ولا تصغير (4 كروت + "كل الكروت") زي التصميم ========== */
+try{XVER2='2.21.476';XVBUILD2='06/12/2026 - 05:15 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const GRID='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/></svg>';
+const EDIT="window.z474Edit?z474Edit():toast('التخصيص في الباتش الجاي')";
+
+/* ---------- الكارت الرابع: "كل الكروت" ---------- */
+function moreTile(root,n){let m=root.querySelector('#z476m');
+  if(!m){m=document.createElement('div');m.id='z476m';m.className='v3-card z473-t z476m';m.setAttribute('onclick','z476All()');
+    const g=root.querySelector('.z473-g');if(!g)return null;g.appendChild(m)}
+  const h=`<div class="z473-tl"><span class="z473-ti" style="color:var(--c-acc)">${GRID}</span><span>كل الكروت</span></div><b class="v3-num">+${n}</b><small>${n} ${n>2&&n<11?'كروت':'كارت'} كمان</small>`;
+  if(m.innerHTML!==h)m.innerHTML=h;return m}
+
+/* ---------- على قد الشاشة: بنقلل الكروت، مش بنصغّر ---------- */
+const over=()=>{const se=document.scrollingElement||document.documentElement;return se.scrollHeight-innerHeight};
+function fitHome(){if(!document.documentElement.classList.contains('z475h'))return;const root=document.querySelector('#view .z473');if(!root)return;
+  root.querySelectorAll('.z473-edit,.z473-ver').forEach(e=>{e.style.display='none'});
+  const tiles=[...root.querySelectorAll('.z473-t:not(.z476m)')],ring=root.querySelector('.z473-ring');if(ring)ring.style.display='';
+  const place=n=>{const extra=tiles.length>n,vis=extra?n-1:tiles.length;
+    tiles.forEach((t,i)=>{t.style.display=i<vis?'':'none';t.style.gridColumn='auto'});
+    const m=extra?moreTile(root,tiles.length-vis):root.querySelector('#z476m');
+    if(m){m.style.display=extra?'':'none';m.style.gridColumn='auto'}
+    const cnt=vis+(extra?1:0);if(cnt%2===1){const last=extra?m:tiles[vis-1];if(last)last.style.gridColumn='span 2'}};
+  let n=4;place(n);
+  if(over()>1){n=2;place(n)}
+  if(over()>1&&ring)ring.style.display='none';
+}
+
+/* ---------- "كل الكروت" من تحت ---------- */
+window.z476All=function(){const root=document.querySelector('#view .z473');if(!root)return;
+  const L=[...root.querySelectorAll('.z473-t:not(.z476m)')].map(t=>{const c=t.cloneNode(true);c.style.display='';c.style.gridColumn='';return c.outerHTML}).join('');
+  T(()=>sheet(`<div class="z476all"><div class="z476hd"><b>كل الكروت</b><button type="button" onclick="closeSheet();${EDIT}">${T(()=>V3ic('adjustments'),'')} تعديل الرئيسية</button></div><div class="z473-g">${L}</div><div class="z476ver">الإصدار ${T(()=>XVER2,'')}</div></div>`),0)};
+/* الدوس على كارت جوه "كل الكروت" يقفلها الأول */
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#sheet .z476all .z473-t');if(t)T(()=>closeSheet(),0)},true);
+
+/* ---------- الشكل ---------- */
+const S1='html body.v3t #sheet .z476all';
+const css=document.createElement('style');css.id='z476css';css.textContent=`
+/* المسافة اللي تحت مرة واحدة بس (على قد زرار +) */
+html.z475h body main#view#view#view#view{padding-bottom:84px!important}
+html.z475h body main#view .z473{padding-bottom:0!important}
+html body.v3t main#view .z473 .z476m b{color:var(--c-acc)}
+${S1}{direction:rtl;color:var(--c-txt);font-family:inherit}
+${S1} .z476hd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+${S1} .z476hd b{font-size:17px;font-weight:700}
+${S1} .z476hd button{height:36px;padding:0 12px;border-radius:12px;border:0;background:var(--c-in);color:var(--c-acc2);font-family:inherit;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer}
+${S1} .z473-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+${S1} .z473-g>.z473-t:last-child:nth-child(odd){grid-column:span 2}
+${S1} .z473-t{background:var(--c-card);border-radius:24px;padding:13px;cursor:pointer;min-width:0;min-height:104px;display:flex;flex-direction:column;color:var(--c-txt)}
+${S1} .z473-tl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--c-mut);min-width:0}
+${S1} .z473-tl>span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${S1} .z473-ti{font-size:16px;display:flex}
+${S1} .z473-tl em{font-style:normal;font-size:10.5px;font-weight:700;background:var(--c-in);color:var(--c-acc2);border-radius:999px;padding:2px 7px}
+${S1} .z473-t b{font-size:19px;margin-top:auto;padding-top:8px;text-align:right;direction:ltr;font-weight:700;font-variant-numeric:tabular-nums}
+${S1} .z473-t small{font-size:11.5px;color:var(--c-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+${S1} .z476ver{text-align:center;font-size:11px;color:var(--c-mut);margin:14px 0 4px}
+`;document.head.appendChild(css);
+
+let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{fitHome()}catch(e){}},120)};
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{fitHome()}catch(e){console.error('476',e)}return x};
+window.addEventListener('resize',later);
+try{document.fonts&&document.fonts.ready.then(later)}catch(e){}
+try{fitHome()}catch(e){}
+})()}catch(e){console.error('fix 2.21.476',e)}
+/* ========== نهاية 2.21.476 ========== */
+
 /* نهاية fix.js */
 
 
