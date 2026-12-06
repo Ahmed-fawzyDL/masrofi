@@ -25631,6 +25631,67 @@ try{const _ask=ask;ask=function(title,msg){try{
 })()}catch(e){console.error('fix 2.21.461',e)}
 /* ========== نهاية 2.21.461 ========== */
 
+/* ========== 2.21.462 · الكريديت: الأقساط المحجوزة من الحد + المستخدم والمتاح بحسبة واحدة في كل مكان ========== */
+try{XVER2='2.21.462';XVBUILD2='06/12/2026 - 04:50 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const crIds=()=>(S.methods||[]).filter(m=>m&&isCr(m.id)).map(m=>m.id);
+const baseOf=id=>T(()=>xCcBaseOf(id),'0000')||'0000';
+const paidT=t=>T(()=>xCcPaidT(t),!!(t&&t.ccpd));
+const txOf=it=>T(()=>itTx(it),null);
+
+/* ---------- 1) القسط اللي على الكريديت يتعرف إنه على الكارت ---------- */
+function cardOf(p){const CR=crIds();if(!CR.length||!p)return '';
+  if(p.acct&&CR.includes(p.acct))return p.acct;
+  const cnt={};let paid=0;(p.items||[]).forEach(it=>{const t=txOf(it);if(!t)return;paid++;if(CR.includes(t.method))cnt[t.method]=(cnt[t.method]||0)+1});
+  const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(best&&cnt[best]*2>=paid)return best;
+  if((p.cc||p.ptype==='cc')&&CR.length===1)return CR[0];
+  return ''}
+function heal(){let n=0;(S.plans||[]).forEach(p=>{const id=cardOf(p);if(!id)return;
+  if(p.acct!==id){p.acct=id;n++}if(!p.cc){p.cc=true;n++}});
+  if(n)T(()=>save(),0);return n}
+
+/* ---------- 2) حسبة الكارت: المستخدم من الحد ---------- */
+const onCc=(p,id)=>!!(p&&p.acct===id&&(p.cc||p.ptype==='cc'));
+function debt(id){const base=baseOf(id),td=today();let tx=0,due=0,res=0;
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.xpre||t.method!==id||t.ccfee||(t.date||'')<base)return;
+    if(t.type==='exp'){if(!paidT(t))tx+=+t.amount||0}
+    else if(t.type==='inc'&&t.rf&&!paidT(t))tx-=+t.amount||0});
+  (S.plans||[]).forEach(p=>{if(!onCc(p,id))return;(p.items||[]).forEach(it=>{
+    if(it.k==='mnt'||!(+it.amount>0)||!it.due||it.due<base||txOf(it))return;
+    if(it.due<=td)due+=+it.amount;else res+=+it.amount})});
+  return{tx:r2(tx),due:r2(due),res:r2(res),all:r2(tx+due+res)}}
+window.zccDebt=debt;
+
+/* رصيد الكارت في كل الشاشات = سالب المستخدم */
+try{const _b=xBal;xBal=function(id){if(isCr(id)){try{return -debt(id).all}catch(e){console.error('462 bal',e)}}return _b.apply(this,arguments)}}catch(e){console.error('462 wrap',e)}
+
+/* ---------- 3) تقرير الكريديت للمطوّر (مؤقت) ---------- */
+function copy(t){const ok=()=>T(()=>toast('✅ التقرير اتنسخ · الزقه في الشات'),0);
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){alert(t)}a.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+window.z462Diag=function(){const L=['تقرير الكريديت · '+T(()=>XVER2,'')];
+  crIds().forEach(id=>{const m=M(id)||{},g=T(()=>xCcCfg(id),{})||{},d=debt(id);
+    L.push('💳 '+m.name+' · الحد '+N(g.lim||0)+' · بداية الحساب '+baseOf(id));
+    L.push('  عمليات مش متسددة '+N(d.tx)+' · أقساط ميعادها جه '+N(d.due)+' · أقساط محجوزة '+N(d.res)+' · المستخدم '+N(d.all)+' · المتاح '+N((+g.lim||0)-d.all))});
+  L.push('الأقساط:');
+  (S.plans||[]).forEach(p=>{if(!p)return;const its=p.items||[],un=its.filter(it=>it.k!=='mnt'&&+it.amount>0&&!txOf(it)),ds=its.map(i=>i.due).filter(Boolean).sort();
+    L.push('• '+p.name+' · حساب: '+((M(p.acct)||{}).name||'—')+' · cc '+(p.cc?1:0)+' · ptype '+(p.ptype||'—')+' · '+its.length+' قسط · فاضل '+un.length+' = '+N(un.reduce((s,i)=>s+(+i.amount||0),0))+' · '+(ds[0]||'')+' → '+(ds[ds.length-1]||'')+(p.deals?' · deals '+p.deals.length:''))});
+  copy(L.join('\n'))};
+function addLink(){if(T(()=>view,'')!=='zcc')return;const z=document.querySelector('#view .zcc');if(!z||z.querySelector('.z462d'))return;
+  const d=document.createElement('div');d.className='zcc-hint z462d';d.textContent='📋 نسخ تقرير الكريديت';d.style.cursor='pointer';d.onclick=()=>z462Diag();z.appendChild(d)}
+
+/* ---------- التشغيل ---------- */
+try{const _ps=planSave;planSave=function(){const r=_ps.apply(this,arguments);T(()=>heal(),0);return r}}catch(e){}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{addLink()}catch(e){}return r}}catch(e){}
+try{heal()}catch(e){console.error('462 heal',e)}
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.462',e)}
+/* ========== نهاية 2.21.462 ========== */
+
 /* نهاية fix.js */
 
 
