@@ -24620,6 +24620,88 @@ ${O} .z7mt{text-align:center;color:#8B95A9;padding:24px 0}
 })()}catch(e){console.error('fix 2.21.447',e)}
 /* ========== نهاية 2.21.447 ========== */
 
+/* ========== 2.21.448 · شاشة اختيار الحساب الجديدة في كل البرنامج (المصروف والتحصيل والريسيت والسلفة) + زرار الرجوع بيقفل الشاشات الجديدة ========== */
+try{XVER2='2.21.448';XVBUILD2='06/12/2026 - 11:45 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NQ=s=>T(()=>qn(s),String(s||'').toLowerCase());
+const PAL=[['#16302F','#5ED3C1'],['#1A2744','#7FA6F0'],['#241F3D','#A49BF0'],['#2D2616','#E3B341'],['#2E1A2A','#E89AC7']];
+function av(n){const s=String(n||'').replace(/[^\p{L}\p{N}]/gu,'');const ch=(s[0]||'•').toUpperCase();let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))>>>0;
+  const p=PAL[h%PAL.length];return `<span class="z7av" style="background:${p[0]};color:${p[1]}">${ES(ch)}</span>`}
+
+/* ---------- 1) شاشة اختيار الحساب (بدل xAP القديمة) ---------- */
+let AP=null;
+function apEl(){let o=document.getElementById('z447pk');if(!o){o=document.createElement('div');o.id='z447pk';document.body.appendChild(o)}return o}
+function apClose(){const o=document.getElementById('z447pk');if(o){o.classList.remove('on');o.innerHTML='';o.onclick=null}AP=null}
+xAP=function(o){AP={o:o||{},f:'all',q:''};const el=apEl();
+  el.innerHTML=`<div class="z7pg"><div class="z7top"><span class="z7btn" data-cl="1">→ رجوع</span><b>اختار الحساب</b><span class="z7btn" data-cl="1">✕</span></div>
+  <div class="z7sr"><span>🔍</span><input id="z448q" placeholder="دوّر بالاسم أو رقم الحساب"></div><div class="z7fc" id="z448f"></div><div id="z448l"></div>${AP.o.extra?`<div class="z448x">${AP.o.extra}</div>`:''}</div>`;
+  el.classList.add('on');el.scrollTop=0;
+  const q=el.querySelector('#z448q');q.oninput=()=>{if(AP){AP.q=q.value;apList()}};
+  el.onclick=e=>{const t=e.target;if(!t||!t.closest||!AP)return;
+    if(t.closest('[data-cl]'))return apClose();
+    const f=t.closest('[data-f]');if(f){AP.f=f.dataset.f;return apList()}
+    const b=t.closest('[data-a],[data-p],[data-na],[data-np],[data-x]');if(!b)return;
+    const O=AP.o,v=(AP.q||'').trim();apClose();
+    try{if(b.dataset.a)return O.onAcc&&O.onAcc(b.dataset.a);
+      if(b.dataset.p)return O.onPer&&O.onPer(b.dataset.p);
+      if(b.dataset.na)return v&&O.onNewAcc&&O.onNewAcc(v);
+      if(b.dataset.np){if(!v)return;const p=xPpNewPerson(v);save();return O.onPer&&O.onPer(p.id)}
+      if(b.dataset.x&&O.onX)return O.onX(b.dataset.x)}catch(err){console.error('448 pick',err)}};
+  apList()};
+function apList(){if(!AP)return;const o=AP.o,kind=o.kind||'exp',u=T(()=>xOaUse(kind),{}),q=NQ(AP.q||'').trim(),raw=(AP.q||'').trim(),fl=AP.f;
+  const acc=T(()=>xOaAccs().map(x=>x.c),[]),PP=o.onPer?T(()=>XPP(),[]):[];
+  const pu={};S.txs.forEach(t=>{if(t&&t.pp&&t.type===kind){const x=pu[t.pp]=pu[t.pp]||{n:0,d:''};x.n++;if((t.date||'')>x.d)x.d=t.date}});
+  const okA=c=>!q||NQ([c.code||'',c.name,...(c.alias||[]),...(c.al||[])].join(' ')).includes(q);
+  const okP=p=>!q||NQ(p.name).includes(q);
+  const fc=document.getElementById('z448f');
+  if(fc)fc.innerHTML=[['all','الكل'],['core','📌 ثابت'],['var','🛒 متغير']].concat(PP.length?[['pp','👤 أشخاص']]:[]).map(([k,l])=>`<span class="${fl===k?'on':''}" data-f="${k}">${l}</span>`).join('');
+  const sub=c=>{const x=u[c.id];return [c.code?'#'+c.code:'',x?x.n+' عملية':'جديد'].filter(Boolean).join(' · ')};
+  const rt=(on,d)=>on?'<b class="ok">✓</b>':(d?T(()=>dmy(d).slice(0,5),d):'');
+  const rowA=c=>{const on=o.cur===c.id,x=u[c.id];return `<div class="z7row${on?' on':''}" data-a="${c.id}">${av(c.name)}<div class="z7nm"><b>${ES(c.name)}</b><small>${ES(sub(c))}</small></div><span class="z7am">${rt(on,x&&x.d)}</span></div>`};
+  const rowP=p=>{const on=o.curP===p.id,x=pu[p.id],n=T(()=>xPpItems(p.id).length,0);
+    return `<div class="z7row${on?' on':''}" data-p="${p.id}">${av(p.name)}<div class="z7nm"><b>${ES(p.name)}</b><small>👤 ${n} حساب${x?' · '+x.n+' عملية':''}</small></div><span class="z7am">${rt(on,x&&x.d)}</span></div>`};
+  const byD=(a,b)=>String((u[b.id]||{}).d||'').localeCompare(String((u[a.id]||{}).d||''))||String(a.name).localeCompare(String(b.name),'ar');
+  let h='';
+  if(!q&&fl==='all'){const M4=acc.filter(c=>u[c.id]).sort((a,b)=>u[b.id].n-u[a.id].n).slice(0,4);
+    if(M4.length)h+=`<div class="z7sec"><span>الأكثر استخدامًا</span></div><div class="z7qt">${M4.map(c=>`<div class="${o.cur===c.id?'on':''}" data-a="${c.id}">${av(c.name)}<span>${ES(c.name)}</span></div>`).join('')}</div>`}
+  const CO=(fl==='all'||fl==='core')?acc.filter(c=>c.core&&okA(c)).sort(byD):[];
+  const VA=(fl==='all'||fl==='var')?acc.filter(c=>!c.core&&okA(c)).sort(byD):[];
+  const PL=(fl==='all'||fl==='pp')?PP.filter(okP).sort((a,b)=>String((pu[b.id]||{}).d||'').localeCompare(String((pu[a.id]||{}).d||''))||String(a.name).localeCompare(String(b.name),'ar')):[];
+  if(CO.length)h+=`<div class="z7sec"><span>📌 حسابات ثابتة · ${CO.length}</span><span>آخر مرة</span></div><div class="z7cd">${CO.map(rowA).join('')}</div>`;
+  if(VA.length)h+=`<div class="z7sec"><span>🛒 حسابات متغيرة · ${VA.length}</span><span>آخر مرة</span></div><div class="z7cd">${VA.map(rowA).join('')}</div>`;
+  if(PL.length)h+=`<div class="z7sec"><span>👤 الأشخاص · ${PL.length}</span><span>آخر مرة</span></div><div class="z7cd">${PL.map(rowP).join('')}</div>`;
+  if(raw){if(fl!=='pp'&&o.onNewAcc&&!acc.some(c=>NQ(c.name)===q))h+=`<div class="z7new" data-na="1">➕ حساب جديد: «${ES(raw)}»</div>`;
+    if((fl==='all'||fl==='pp')&&o.onPer&&!PP.some(p=>NQ(p.name)===q))h+=`<div class="z7new" data-np="1">👤 شخص جديد: «${ES(raw)}»</div>`}
+  if(!CO.length&&!VA.length&&!PL.length&&!raw)h+='<div class="z7mt">مفيش نتايج</div>';
+  if(!raw)h+='<div class="z7mt z448h">اكتب اسم في البحث عشان تضيف حساب أو شخص جديد</div>';
+  const l=document.getElementById('z448l');if(l)l.innerHTML=h}
+
+/* ---------- 2) حساب الإكرامية بنفس الشاشة ---------- */
+window.z447Pick=function(kind,cur,cb){xAP({kind,cur,
+  onAcc:id=>{try{cb&&cb(id)}catch(e){}},
+  onNewAcc:n=>{try{const c=ensureCat(n,kind);c.active=true;if(!c.code)try{c.code=String(xAcCodeNext())}catch(e){}cb&&cb(c.id)}catch(e){toast('مقدرتش أعمل الحساب')}}})};
+
+/* ---------- 3) زرار الرجوع في الموبايل بيقفل الشاشات الجديدة الأول ---------- */
+try{const _hb=handleBack;handleBack=function(){
+  const pk=document.getElementById('z447pk'),tp=document.getElementById('z447tp');
+  if(pk&&pk.classList.contains('on')){if(AP)apClose();else{pk.classList.remove('on');pk.innerHTML=''}return true}
+  if(tp&&tp.classList.contains('on')){tp.classList.remove('on');tp.innerHTML='';return true}
+  return _hb.apply(this,arguments)}}catch(e){console.error('448 back',e)}
+
+/* ---------- 4) الشكل ---------- */
+const O='html body #z447pk#z447pk';
+const css=document.createElement('style');css.id='z448css';css.textContent=`
+${O} .z448x{display:flex;gap:8px;margin:12px 0 0}
+${O} .z448x .btn{flex:1!important;margin:0!important;background:#151C2C!important;border:1px solid #222B3D!important;color:#E6EAF2!important;border-radius:14px!important;min-height:44px!important;font-size:13px!important;box-shadow:none!important}
+${O} .z448h{padding:10px 0!important;font-size:12px!important}
+${O} .z7fc span,${O} .z7row,${O} .z7qt>div,${O} .z7new,${O} .z7btn{-webkit-tap-highlight-color:transparent}
+${O} .z7row:active,${O} .z7qt>div:active{background:#1A2235}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.448',e)}
+/* ========== نهاية 2.21.448 ========== */
+
 /* نهاية fix.js */
 
 
