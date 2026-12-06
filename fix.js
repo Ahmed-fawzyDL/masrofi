@@ -24702,6 +24702,119 @@ ${O} .z7row:active,${O} .z7qt>div:active{background:#1A2235}
 })()}catch(e){console.error('fix 2.21.448',e)}
 /* ========== نهاية 2.21.448 ========== */
 
+/* ========== 2.21.449 · شاشة الحساب أنضف + أزرار المبلغ متنسقة (ريسيت · إكرامية · التاريخ) + من غير تحويل تحصيل/مصروف ========== */
+try{XVER2='2.21.449';XVBUILD2='06/12/2026 - 12:00 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s);
+const FF=()=>{try{return F}catch(e){return null}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NQ=s=>T(()=>qn(s),String(s||'').toLowerCase());
+const cnt=n=>n===1?'عملية واحدة':n===2?'عمليتين':(n>=3&&n<=10)?n+' عمليات':n+' عملية';
+const ICAL='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+
+/* ---------- 1) من غير تحصيل/مصروف فوق المبلغ ---------- */
+window.z447T=function(){};
+
+/* ---------- 2) زرار التاريخ جنب ريسيت وإكرامية ---------- */
+function dLbl(d){if(!d)return 'التاريخ';const p=d.split('-'),s=(+p[2])+' '+T(()=>MONTHS[+p[1]-1],''),td=today();
+  if(d===td)return 'اليوم';const y=new Date(td+'T12:00:00');y.setDate(y.getDate()-1);if(d===T(()=>isoD(y),''))return 'أمس';
+  return s+(p[0]!==td.slice(0,4)?' '+p[0]:'')}
+let busy=0;
+function chips(){if(busy)return;const f=FF(),sz=$1('#sheet.open:not(.zoff) .sz'),zf=sz&&$1('#zform',sz);
+  if(!f||!zf||(f.type!=='exp'&&f.type!=='inc'))return;const ch=$1('#zchips',sz);if(!ch)return;busy=1;
+  try{let b=$1('.z449d',ch);
+    if(!b){b=document.createElement('button');b.type='button';b.className='zchip z449d';b.dataset.zs='1';
+      b.onclick=e=>{e.preventDefault();try{z447D()}catch(x){}};ch.appendChild(b)}
+    const d=($1('#sheet #f-d')||{}).value||f.date||'',h=ICAL+'<span>'+ES(dLbl(d))+'</span>';
+    if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}
+    if(ch.style.display==='none')ch.style.display=''}catch(e){console.error('449 chips',e)}
+  busy=0}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{chips()}catch(e){}}).observe(sh,{childList:true,subtree:true});chips()})();
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#sheet'))queueMicrotask(chips)}));
+
+/* ---------- 3) شاشة اختيار الحساب أنضف ---------- */
+let AP=null;
+const SC={core:['#1A2744','#7FA6F0'],var:['#16302F','#5ED3C1'],pp:['#241F3D','#A49BF0']};
+function av(n,k){const s=String(n||'').replace(/[^\p{L}\p{N}]/gu,'');const ch=(s[0]||'•').toUpperCase(),p=SC[k]||SC.var;
+  return `<span class="z9av" style="background:${p[0]};color:${p[1]}">${ES(ch)}</span>`}
+function apEl(){let o=document.getElementById('z447pk');if(!o){o=document.createElement('div');o.id='z447pk';document.body.appendChild(o)}return o}
+function apClose(){const o=document.getElementById('z447pk');if(o){o.classList.remove('on');o.innerHTML='';o.onclick=null}AP=null}
+xAP=function(o){AP={o:o||{},f:'all',q:''};const el=apEl();
+  el.innerHTML=`<div class="z7pg"><div class="z7top"><span class="z7btn" data-cl="1">→ رجوع</span><b>اختار الحساب</b><span class="z7btn" data-cl="1">✕</span></div>
+  <div class="z7sr"><span>🔍</span><input id="z449q" placeholder="دوّر بالاسم"></div><div class="z7fc" id="z449f"></div><div id="z449l"></div>${AP.o.extra?`<div class="z448x">${AP.o.extra}</div>`:''}</div>`;
+  el.classList.add('on');el.scrollTop=0;
+  const q=el.querySelector('#z449q');q.oninput=()=>{if(AP){AP.q=q.value;apList()}};
+  el.onclick=e=>{const t=e.target;if(!t||!t.closest||!AP)return;
+    if(t.closest('[data-cl]'))return apClose();
+    const f=t.closest('[data-f]');if(f){AP.f=f.dataset.f;return apList()}
+    const b=t.closest('[data-a],[data-p],[data-na],[data-np],[data-x]');if(!b)return;
+    const O=AP.o,v=(AP.q||'').trim();apClose();
+    try{if(b.dataset.a)return O.onAcc&&O.onAcc(b.dataset.a);
+      if(b.dataset.p)return O.onPer&&O.onPer(b.dataset.p);
+      if(b.dataset.na)return v&&O.onNewAcc&&O.onNewAcc(v);
+      if(b.dataset.np){if(!v)return;const p=xPpNewPerson(v);save();return O.onPer&&O.onPer(p.id)}
+      if(b.dataset.x&&O.onX)return O.onX(b.dataset.x)}catch(err){console.error('449 pick',err)}};
+  apList()};
+function apList(){if(!AP)return;const o=AP.o,kind=o.kind||'exp',u=T(()=>xOaUse(kind),{}),q=NQ(AP.q||'').trim(),raw=(AP.q||'').trim(),fl=AP.f;
+  const acc=T(()=>xOaAccs().map(x=>x.c),[]),PP=o.onPer?T(()=>XPP(),[]):[];
+  const pu={};S.txs.forEach(t=>{if(t&&t.pp&&t.type===kind){const x=pu[t.pp]=pu[t.pp]||{n:0,d:''};x.n++;if((t.date||'')>x.d)x.d=t.date}});
+  const okA=c=>!q||NQ([c.code||'',c.name,...(c.alias||[]),...(c.al||[])].join(' ')).includes(q);
+  const okP=p=>!q||NQ(p.name).includes(q);
+  const fc=document.getElementById('z449f');
+  if(fc)fc.innerHTML=[['all','الكل'],['core','📌 ثابت'],['var','🛒 متغير']].concat(PP.length?[['pp','👤 أشخاص']]:[]).map(([k,l])=>`<span class="${fl===k?'on':''}" data-f="${k}">${l}</span>`).join('');
+  const sub=x=>x?((x.d?'آخر مرة '+T(()=>dmy(x.d).slice(0,5),x.d)+' · ':'')+cnt(x.n)):'لسه مفيش عمليات';
+  const row=(attr,id,name,kk,s,on)=>`<div class="z9row${on?' on':''}" ${attr}="${id}">${av(name,kk)}<div class="z9nm"><b>${ES(name)}</b><small>${ES(s)}</small></div><span class="z9end">${on?'✓':'‹'}</span></div>`;
+  const rowA=c=>row('data-a',c.id,c.name,c.core?'core':'var',sub(u[c.id]),o.cur===c.id);
+  const rowP=p=>row('data-p',p.id,p.name,'pp',sub(pu[p.id]),o.curP===p.id);
+  const byD=(a,b)=>String((u[b.id]||{}).d||'').localeCompare(String((u[a.id]||{}).d||''))||String(a.name).localeCompare(String(b.name),'ar');
+  let h='';
+  if(!q&&fl==='all'){const M5=acc.filter(c=>u[c.id]).sort((a,b)=>u[b.id].n-u[a.id].n).slice(0,6);
+    if(M5.length)h+=`<div class="z9sec">⭐ الأكثر استخدامًا</div><div class="z9qk">${M5.map(c=>`<span class="${o.cur===c.id?'on':''}" data-a="${c.id}">${ES(c.name)}</span>`).join('')}</div>`}
+  const CO=(fl==='all'||fl==='core')?acc.filter(c=>c.core&&okA(c)).sort(byD):[];
+  const VA=(fl==='all'||fl==='var')?acc.filter(c=>!c.core&&okA(c)).sort(byD):[];
+  const PL=(fl==='all'||fl==='pp')?PP.filter(okP).sort((a,b)=>String((pu[b.id]||{}).d||'').localeCompare(String((pu[a.id]||{}).d||''))||String(a.name).localeCompare(String(b.name),'ar')):[];
+  const sec=(t,L,f)=>L.length?`<div class="z9sec">${t} <em>${L.length}</em></div><div class="z9cd">${L.map(f).join('')}</div>`:'';
+  h+=sec('📌 حسابات ثابتة',CO,rowA)+sec('🛒 حسابات متغيرة',VA,rowA)+sec('👤 الأشخاص',PL,rowP);
+  if(raw){if(fl!=='pp'&&o.onNewAcc&&!acc.some(c=>NQ(c.name)===q))h+=`<div class="z7new" data-na="1">➕ حساب جديد: «${ES(raw)}»</div>`;
+    if((fl==='all'||fl==='pp')&&o.onPer&&!PP.some(p=>NQ(p.name)===q))h+=`<div class="z7new" data-np="1">👤 شخص جديد: «${ES(raw)}»</div>`}
+  if(!CO.length&&!VA.length&&!PL.length&&!raw)h+='<div class="z7mt">مفيش نتايج</div>';
+  if(!raw)h+='<div class="z7mt z448h">اكتب اسم في البحث عشان تضيف حساب أو شخص جديد</div>';
+  const l=document.getElementById('z449l');if(l)l.innerHTML=h}
+
+/* ---------- 4) الشكل ---------- */
+const P='html body #sheet#sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz',O='html body #z447pk#z447pk#z447pk';
+const css=document.createElement('style');css.id='z449css';css.textContent=`
+${P} #zform .zhero .z447sg,${P} #zform .zhero #z447c{display:none!important}
+${P} #zform:not(.z447wo)>.zc-when{display:block!important}
+${P} #zchips{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin:10px 0 2px!important}
+${P} #zchips .zchip{order:1;display:inline-flex!important;align-items:center!important;gap:6px!important;height:34px!important;min-height:34px!important;padding:0 14px!important;border-radius:999px!important;border:0!important;background:#222C48!important;color:#C7CEDD!important;font-size:12.5px!important;font-weight:700!important;white-space:nowrap!important;box-shadow:none!important;margin:0!important;width:auto!important}
+${P} #zchips .zchip.zch-tip{order:2}
+${P} #zchips .zchip.z449d{order:3}
+${P} #zchips .zchip.on{background:#2BB5A0!important;color:#052620!important}
+${P} #zchips .zchip svg{width:15px!important;height:15px!important;flex:none}
+${O} .z9qk{display:flex;gap:6px;overflow-x:auto;padding:0 0 4px;margin:0 0 14px;scrollbar-width:none}
+${O} .z9qk::-webkit-scrollbar{display:none}
+${O} .z9qk span{flex:0 0 auto;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#151C2C;border:1px solid #222B3D;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;color:#C7CEDD;cursor:pointer}
+${O} .z9qk span.on{border-color:#2BB5A0;color:#5ED3C1}
+${O} .z9sec{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8B95A9;margin:4px 4px 8px}
+${O} .z9sec em{font-style:normal;background:#1C2438;color:#C7CEDD;border-radius:999px;padding:1px 8px;font-size:11px}
+${O} .z9cd{background:#151C2C;border:1px solid #222B3D;border-radius:16px;padding:0 12px;margin:0 0 14px}
+${O} .z9row{display:flex;align-items:center;gap:12px;min-height:60px;border-top:1px solid #1C2438;cursor:pointer;direction:rtl;-webkit-tap-highlight-color:transparent}
+${O} .z9cd>.z9row:first-child{border-top:0}
+${O} .z9row:active{background:#1A2235}
+${O} .z9av{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+${O} .z9nm{flex:1;min-width:0;direction:rtl;text-align:right!important}
+${O} .z9nm b{display:block;font-size:14.5px;font-weight:700;color:#E6EAF2;text-align:right!important;unicode-bidi:isolate!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${O} .z9nm small{display:block;font-size:11.5px;color:#8B95A9;margin-top:3px;text-align:right!important}
+${O} .z9end{flex:none;width:16px;text-align:center;color:#5B6780;font-size:18px}
+${O} .z9row.on .z9end{color:#2BB5A0;font-weight:800}
+${O} .z9row.on .z9nm b{color:#5ED3C1}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.449',e)}
+/* ========== نهاية 2.21.449 ========== */
+
 /* نهاية fix.js */
 
 
