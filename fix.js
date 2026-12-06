@@ -26862,6 +26862,117 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.480',e)}
 /* ========== نهاية 2.21.480 ========== */
 
+/* ========== 2.21.481 · الكارت الكبير نعناعي (زي الاختيار 4 في الرسمة) + التحصيلات والمصروفات اللي جواه مش بيدخلوا عليهم (بقوا في +) ========== */
+try{XVER2='2.21.481';XVBUILD2='06/12/2026 - 06:15 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+/* إعداد لوحده عشان مايتخانقش مع 478 و480 */
+try{if(S&&S.settings&&!S.settings.v3heroC){S.settings.v3heroC='mint';save()}}catch(e){}
+function sync(){document.body.classList.toggle('z481m',T(()=>V3all(),false)&&T(()=>S.settings.v3heroC,'mint')==='mint')}
+
+const H='html body.v3t[data-v3th="mint"].z481m';
+const css=document.createElement('style');css.id='z481css';css.textContent=`
+/* الكارت نعناعي والكلام غامق */
+${H}{--c-hero:#3DDC97;--c-hero-in:#0A0E1A;--c-hero-t:#0A0E1A;--c-hero-s:#0F4A33;--c-hero-neg:#8B1E1E}
+${H} .v3-hero{box-shadow:none!important}
+/* البوكسين الغامقين جوه: العنوان رمادي فاتح · التحصيلات أخضر · المصروفات أصفر */
+${H} main#view .z473 .z473-io small{color:#8C96AB}
+${H} main#view .z473 .z473-io .z473-i{color:#3DDC97}
+${H} main#view .z473 .z473-io .z473-e{color:#F2C14E}
+${H} main#view .z473 .z473-eye{background:#0A0E1A;color:#3DDC97}
+
+/* التحصيلات والمصروفات جوه الكارت: الدوس بيروح للكارت نفسه (تقرير الناتج) */
+html body.v3t main#view .z473 .z473-io button{pointer-events:none!important}
+`;document.head.appendChild(css);
+
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{sync()}catch(e){}return x};
+try{render()}catch(e){try{sync()}catch(_){}}
+})()}catch(e){console.error('fix 2.21.481',e)}
+/* ========== نهاية 2.21.481 ========== */
+
+/* ========== 2.21.482 · زرار "أقساط" في اختيار نوع المصروف + شاشة الأقساط (متأخر · الشهر ده · الجاي) بزرار ادفع ========== */
+try{XVER2='2.21.482';XVBUILD2='06/12/2026 - 06:30 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=k=>T(()=>V3ic(k),'');
+
+/* ---------- الأقساط اللي لسه ---------- */
+function list(){const td=today(),out=[];
+  (S.plans||[]).forEach(p=>{if(!p||p.del)return;const its=(p.items||[]).filter(Boolean),srt=[...its].sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+    let nextDone=false;
+    srt.forEach(it=>{if(!it.due||T(()=>itTx(it),null))return;const left=T(()=>daysBetween(it.due,td),0);
+      const g=left<0?0:it.due.slice(0,7)<=NKM?1:2;
+      if(g===2){if(nextDone)return;nextDone=true}   /* الجاي: أول قسط بس من كل خطة */
+      out.push({p,it,g,left,idx:srt.indexOf(it)+1,n:srt.length})})});
+  return out.sort((a,b)=>a.it.due.localeCompare(b.it.due))}
+
+/* ---------- الشاشة ---------- */
+window.z482Inst=function(){
+  const hid=T(()=>amtHidden(),false),M=v=>hid?'<span class="z482msk" onclick="event.stopPropagation();revealAmts()">••••••</span>':ES(T(()=>num(r2(v)),String(v)));
+  const L=list(),due=L.filter(x=>x.g<2),late=L.filter(x=>x.g===0).length,sum=due.reduce((q,x)=>q+(+x.it.amount||0),0);
+  const dt=d=>T(()=>fdate(d).replace(' '+NY,''),d);
+  const row=x=>{const cc=!!(x.p.cc||(x.p.acct&&T(()=>xIsCr(x.p.acct),false))),card=cc?T(()=>M_(x.p.acct),''):'';
+    return `<div class="z482r" onclick="closeSheet();instPlan='${x.p.id}';go('plan')">
+      <span class="z482i${cc?' cc':''}">${ic(cc?'credit-card':'building-bank')}</span>
+      <span class="z482n"><b>${ES(x.p.name)}${cc&&card?` <em>· ${ES(card)}</em>`:''}</b><small>القسط ${x.idx} من ${x.n} · ${ES(dt(x.it.due))}${x.g===0?` · متأخر ${-x.left} يوم`:''}</small></span>
+      <b class="z482a" dir="ltr">${M(+x.it.amount||0)}</b>
+      <button type="button" class="z482pay" onclick="event.stopPropagation();payStart('${x.p.id}','${x.it.id}')">ادفع</button></div>`};
+  const G=[['متأخر','neg',0],['الشهر ده','pos',1],['الجاي','mut',2]];
+  let h=`<div class="z482"><div class="z482hd"><b>الأقساط</b><small>${L.length?L.length+' أقساط لسه':'مفيش أقساط عليك'}</small></div>`;
+  if(!L.length)h+=`<div class="z482e">${ic('check')}<b>مفيش أقساط عليك</b></div>`;
+  else{h+=`<div class="z482s"><small>مطلوب لحد آخر الشهر</small><div class="z482big" dir="ltr">${M(sum)} <em>ج.م</em></div><small>${due.length} أقساط${late?` · منهم ${late} متأخر`:''}</small></div>`;
+    G.forEach(([t,c,g])=>{const R=L.filter(x=>x.g===g);if(!R.length)return;
+      h+=`<div class="z482lb ${c}"><i></i>${t}</div><div class="z482g">${R.map(row).join('')}</div>`})}
+  T(()=>sheet(h+'</div>'),0)};
+const M_=id=>{const m=T(()=>M(id),null);return m?m.name:''};
+
+/* ---------- زرار "أقساط" في اختيار نوع المصروف ---------- */
+function inject(){const sh=document.getElementById('sheet');if(!sh||document.getElementById('z482btn'))return;
+  if(!/مصروف/.test((sh.textContent||'').slice(0,200)))return;
+  const B=[...sh.querySelectorAll('button,[onclick]')].filter(b=>!b.closest('#zform')&&/^(ثابت|فاتورة|أخرى|سلفة|إكرامية)/.test((b.textContent||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f\s]/gu,' ').trim().split(/\s+/)[0]||''));
+  if(B.length<4)return;const par=B[0].parentElement;if(!B.every(b=>b.parentElement===par))return;
+  const c=B[B.length-1].cloneNode(true);c.removeAttribute('onclick');c.id='z482btn';
+  const leaves=[...c.querySelectorAll('*')].filter(e=>!e.children.length);
+  const em=leaves.find(e=>/\p{Extended_Pictographic}/u.test(e.textContent||'')),bb=c.querySelector('b,strong'),sm=c.querySelector('small');
+  if(em&&bb&&sm){em.textContent='🏦';bb.textContent='أقساط';sm.textContent='ادفع قسط على طول'}
+  else c.innerHTML='<span style="font-size:30px">🏦</span><b>أقساط</b><small>ادفع قسط على طول</small>';
+  c.onclick=e=>{e.preventDefault();e.stopPropagation();z482Inst()};par.appendChild(c)}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{inject()}catch(e){console.error('482 inject',e)}})}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- الشكل ---------- */
+const P='html body #sheet .z482';
+const css=document.createElement('style');css.id='z482css';css.textContent=`
+${P}{direction:rtl;color:var(--c-txt,#EEF1F7);font-family:inherit}
+${P} .z482hd{margin:0 2px 12px}${P} .z482hd b{display:block;font-size:18px;font-weight:700}${P} .z482hd small{font-size:12px;color:var(--c-mut,#8C96AB)}
+${P} .z482s{background:var(--c-card,#131A2B);border-radius:22px;padding:14px;margin-bottom:6px;box-shadow:inset 0 2px 0 var(--c-acc,#3DDC97)}
+${P} .z482s small{display:block;font-size:12px;color:var(--c-mut,#8C96AB)}
+${P} .z482big{text-align:right;font-size:28px;font-weight:700;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+${P} .z482big em{font-style:normal;font-size:13px;color:var(--c-mut,#8C96AB);font-weight:500}
+${P} .z482lb{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin:14px 6px 7px}
+${P} .z482lb i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+${P} .z482lb.neg{color:var(--c-neg,#FF8A7A)}${P} .z482lb.pos{color:var(--c-acc,#3DDC97)}${P} .z482lb.mut{color:var(--c-mut,#8C96AB)}
+${P} .z482g{background:var(--c-card,#131A2B);border-radius:20px;overflow:hidden}
+${P} .z482r{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;cursor:pointer}
+${P} .z482r+.z482r{border-top:1px solid var(--c-line,#1E2740)}
+${P} .z482i{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:var(--c-in,#1A2235);color:var(--c-acc,#3DDC97);display:flex;align-items:center;justify-content:center;font-size:18px}
+${P} .z482i.cc{background:var(--q4,#1A2744);color:var(--q4f,#7FA6F0)}
+${P} .z482i svg{width:1em;height:1em;display:block}
+${P} .z482n{flex:1;min-width:0}
+${P} .z482n b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} .z482n b em{font-style:normal;font-size:11px;color:var(--q4f,#7FA6F0);font-weight:500}
+${P} .z482n small{display:block;font-size:11px;color:var(--c-mut,#8C96AB);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} .z482a{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+${P} .z482pay{height:34px;padding:0 13px;border-radius:11px;border:0;background:var(--c-acc,#3DDC97);color:var(--c-acc-t,#0A0E1A);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;flex:0 0 auto}
+${P} .z482msk{letter-spacing:1px;cursor:pointer}
+${P} .z482e{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 0;color:var(--c-acc,#3DDC97);font-size:28px}
+${P} .z482e b{font-size:15px;color:var(--c-txt,#EEF1F7)}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.482',e)}
+/* ========== نهاية 2.21.482 ========== */
+
 /* نهاية fix.js */
 
 
