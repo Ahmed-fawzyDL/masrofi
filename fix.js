@@ -26757,6 +26757,71 @@ try{render()}catch(e){try{bar()}catch(_){}}
 })()}catch(e){console.error('fix 2.21.477',e)}
 /* ========== نهاية 2.21.477 ========== */
 
+/* ========== 2.21.478 · زرار + بيفتح دايرة (التحصيلات · الناتج · المصروفات) + الكارت الكبير نيلي + التحصيلات والمصروفات بتفتح على الفعلي ========== */
+try{XVER2='2.21.478';XVBUILD2='06/12/2026 - 05:50 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false);
+const ic=k=>T(()=>V3ic(k),'');
+
+/* ---------- 1) الفعلي الأول: أول ما تدخل التحصيلات أو المصروفات ---------- */
+const setAct=()=>setTimeout(()=>{try{if(window.zActT)zActT(true)}catch(e){console.error('478 act',e)}},0);
+try{const _go=go;go=function(v){const prev=T(()=>view,'');const r=_go.apply(this,arguments);
+  try{if(on()&&(v==='col'||v==='exps')&&prev!==v)setAct()}catch(e){}return r}}catch(e){console.error('478 go',e)}
+
+/* ---------- 2) الدايرة ---------- */
+const P={z478r1:[84,-78],z478r2:[0,-128],z478r3:[-84,-78]};
+let OP=false;
+function build(){if(document.getElementById('z478dim'))return;
+  const d=document.createElement('div');d.id='z478dim';d.onclick=()=>close();document.body.appendChild(d);
+  const mk=(id,html,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='z478b';b.innerHTML=html;b.onclick=e=>{e.stopPropagation();close();fn()};document.body.appendChild(b)};
+  mk('z478r1',`${ic('arrow-down')}<span class="z478l">التحصيلات</span>`,()=>T(()=>go('col'),0));
+  mk('z478r2',`<span class="z478n" dir="ltr"></span><span class="z478l">الناتج</span>`,()=>{try{zNhRep()}catch(e){T(()=>go('reports'),0)}});
+  mk('z478r3',`${ic('arrow-up')}<span class="z478l">المصروفات</span>`,()=>T(()=>go('exps'),0))}
+function netTxt(){const inc=r2(T(()=>zInc455(),0)),ex=r2(T(()=>zAct352().act,0)),n=r2(inc-ex);
+  const b=document.getElementById('z478r2');if(b)b.style.borderColor=n<0?'var(--c-neg)':'var(--c-pos)';if(b)b.style.color=n<0?'var(--c-neg)':'var(--c-pos)';
+  return T(()=>amtHidden(),false)?'••':(n<0?'−':'')+T(()=>short(Math.abs(n)),String(Math.round(Math.abs(n))))}
+function place(){Object.keys(P).forEach((id,i)=>{const el=document.getElementById(id);if(!el)return;const[x,y]=P[id];
+  el.style.transitionDelay=OP?(i*45)+'ms':'0ms';el.style.transform=OP?`translate(${x}px,${y}px) scale(1)`:'translate(0,0) scale(.3)'})}
+function open(){if(!on())return;build();const n=document.querySelector('#z478r2 .z478n');if(n)n.textContent=netTxt();
+  OP=true;document.body.classList.add('z478op');place()}
+function close(){if(!OP)return;OP=false;document.body.classList.remove('z478op');place()}
+/* زرار + في الشريط (477) */
+window.z477Add=function(){OP?close():open()};
+
+/* ---------- 3) لون الكارت الكبير ---------- */
+const HERO={indigo:{bg:'#2B2675',in:'#1E1A57',s:'#C9C3FF',net:'#FF9A8C'}};
+try{if(S&&S.settings&&!S.settings.v3hero){S.settings.v3hero='indigo';save()}}catch(e){}
+
+const css=document.createElement('style');css.id='z478css';css.textContent=`
+#z478dim{position:fixed;inset:0;background:#05070D;opacity:0;pointer-events:none;transition:opacity .25s;z-index:61}
+body.z478op #z478dim{opacity:.72;pointer-events:auto}
+body.z478op #z477nav{z-index:63}
+#z477nav .z477add svg{transition:transform .3s}
+body.z478op #z477nav .z477add svg{transform:rotate(135deg)}
+.z478b{position:fixed;left:50%;bottom:calc(11px + env(safe-area-inset-bottom));width:64px;height:64px;margin-left:-32px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:translate(0,0) scale(.3);transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s;z-index:62;font-size:22px;border:2px solid;cursor:pointer;font-family:inherit;padding:0}
+body.z478op .z478b{opacity:1;pointer-events:auto}
+#z478r1{background:var(--q1);color:var(--q1f);border-color:var(--q1f)}
+#z478r3{background:var(--q3);color:var(--q3f);border-color:var(--q3f)}
+#z478r2{width:78px;height:78px;margin-left:-39px;bottom:calc(4px + env(safe-area-inset-bottom));background:var(--c-card);font-size:13px;font-weight:700}
+.z478b .z478l{position:absolute;top:100%;margin-top:6px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--c-txt)}
+.z478b svg{width:1em;height:1em;display:block}
+/* الكارت الكبير نيلي */
+html body.v3t[data-v3th="mint"].z478ind{--c-hero:${HERO.indigo.bg};--c-hero-in:${HERO.indigo.in};--c-hero-s:${HERO.indigo.s};--c-hero-neg:${HERO.indigo.net}}
+html body.v3t[data-v3th="mint"].z478ind .v3-hero{box-shadow:none}
+html body.v3t[data-v3th="mint"].z478ind main#view .z473 .z473-eye{color:${HERO.indigo.s}}
+`;document.head.appendChild(css);
+
+function sync(){const y=on();
+  document.body.classList.toggle('z478ind',y&&T(()=>S.settings.v3hero,'indigo')==='indigo');
+  if(!y){close();['z478dim','z478r1','z478r2','z478r3'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
+  else close()}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{sync()}catch(e){console.error('478',e)}return x};
+try{sync()}catch(e){}
+})()}catch(e){console.error('fix 2.21.478',e)}
+/* ========== نهاية 2.21.478 ========== */
+
 /* نهاية fix.js */
 
 
