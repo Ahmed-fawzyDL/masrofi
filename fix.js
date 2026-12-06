@@ -24815,6 +24815,144 @@ ${O} .z9row.on .z9nm b{color:#5ED3C1}
 })()}catch(e){console.error('fix 2.21.449',e)}
 /* ========== نهاية 2.21.449 ========== */
 
+/* ========== 2.21.450 · الشكل الجديد في كل البرنامج + الفورم من غير أسهم ولا مشاركين + الدفع من أكتر من حساب في شاشة لوحدها ========== */
+try{XVER2='2.21.450';XVBUILD2='06/12/2026 - 12:30 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const FF=()=>{try{return F}catch(e){return null}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIA=(m,p)=>T(()=>zqVia(m,p),T(()=>zpVia(m,p),''));
+const BANK=m=>T(()=>zqBank(m),false);
+
+/* ---------- 1) الدفع من أكتر من حساب: شاشة لوحدها ---------- */
+let SP=null;
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#sheet #zpay .zq-add');if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();z450Split()},true);
+function freeAcc(L){const used=new Set(L.map(l=>l.m));let ca='';try{ca=xCashAcct()}catch(e){}
+  return (ca&&!used.has(ca)?ca:(S.methods.find(x=>x.active!==false&&!used.has(x.id))||{}).id)||''}
+window.z450Split=function(){const f=FF();if(!f||!f.zp)return toast('التقسيم مش متاح هنا');try{grab()}catch(e){}
+  const L=JSON.parse(JSON.stringify(f.zp.lines||[]));if(!L.length)return;
+  if(L.length<2){const m=freeAcc(L);L.push({m,via:VIA(m,''),a:0,fee:0})}
+  SP={L,tot:PN(($1('#sheet #f-amt')||{}).value),E:f.type==='exp'};spDraw()};
+function spCalc(){const o=r2(SP.L.slice(1).reduce((s,l)=>s+(+l.a||0),0)),a0=r2(SP.tot-o);SP.L[0].a=a0;return{o,a0}}
+function spNums(){const {o,a0}=spCalc(),x=document.getElementById('z450o'),r=document.getElementById('z450r'),z=document.getElementById('z450a0');
+  if(x)x.textContent=N(o);if(r){r.textContent=N(a0);r.className=a0>0?'ok':'bad'}if(z)z.textContent=N(a0)}
+function spDraw(){let o=document.getElementById('z450sp');if(!o){o=document.createElement('div');o.id='z450sp';document.body.appendChild(o)}
+  const L=SP.L,{o:ot,a0}=spCalc(),acc=S.methods.filter(m=>m.active!==false||L.some(l=>l.m===m.id));
+  const opts=sel=>acc.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${ES(m.name)}</option>`).join('');
+  const line=(l,i)=>`<div class="z5ln"><div class="z5r"><select class="z5sel" onchange="z450SpM(${i},this.value)">${opts(l.m)}</select>
+    ${i?`<input class="z5in" inputmode="decimal" dir="ltr" placeholder="0" value="${+l.a?amtStr(+l.a):''}" oninput="z450SpA(${i},this.value)"><span class="z5x" onclick="z450SpDel(${i})">✕</span>`:`<span class="z5auto" id="z450a0">${N(a0)}</span>`}</div>
+    ${i===0?'<div class="z5h">الحساب الأساسي · بياخد الباقي لوحده</div>':''}
+    ${BANK(l.m)?`<div class="z5vs">${[['instapay','⚡ إنستاباي'],['transfer','🏦 تحويل'],['card','💳 كارت']].map(([v,t])=>`<span class="${l.via===v?'on':''}" onclick="z450SpV(${i},'${v}')">${t}</span>`).join('')}</div>`:''}</div>`;
+  o.innerHTML=`<div class="z7pg"><div class="z7top"><span class="z7btn" onclick="z450SpX()">→ رجوع</span><b>الدفع من أكتر من حساب</b><span class="z7btn" onclick="z450SpX()">✕</span></div>
+  <div class="z5sum"><div><span>${SP.E?'المصروف':'التحصيل'}</span><b>${N(SP.tot)}</b></div><div><span>من الحسابات التانية</span><b id="z450o">${N(ot)}</b></div>
+  <div class="t"><span>على الحساب الأساسي</span><b id="z450r" class="${a0>0?'ok':'bad'}">${N(a0)}</b></div></div>
+  ${L.map(line).join('')}<div class="z7new" onclick="z450SpAdd()">+ حساب تاني</div>
+  <div class="z7go" onclick="z450SpSv()">حفظ التقسيم</div>${L.length>1?'<div class="z7del" onclick="z450SpClr()">رجّعه حساب واحد</div>':''}</div>`;
+  o.classList.add('on')}
+function spClose(){const o=document.getElementById('z450sp');if(o){o.classList.remove('on');o.innerHTML=''}SP=null}
+function spApply(L){const f=FF(),amt=$1('#sheet #f-amt');if(!f||!f.zp)return;
+  if(amt)amt.dispatchEvent(new Event('change',{bubbles:true}));
+  f.zp.lines=L.map(l=>({m:l.m,via:l.via,a:+l.a||0,fee:0,feeMan:0}));
+  try{zqDraw()}catch(e){try{zpDraw()}catch(x){}}}
+window.z450SpX=function(){spClose()};
+window.z450SpA=function(i,v){if(!SP)return;SP.L[i].a=PN(v);spNums()};
+window.z450SpM=function(i,v){if(!SP)return;if(SP.L.some((l,j)=>j!==i&&l.m===v)){toast('الحساب ده مختار قبل كده');return spDraw()}
+  SP.L[i].m=v;SP.L[i].via=VIA(v,SP.L[i].via);spDraw()};
+window.z450SpV=function(i,v){if(!SP)return;SP.L[i].via=v;spDraw()};
+window.z450SpAdd=function(){if(!SP)return;const m=freeAcc(SP.L);if(!m)return toast('مفيش حسابات تانية');SP.L.push({m,via:VIA(m,''),a:0,fee:0});spDraw()};
+window.z450SpDel=function(i){if(!SP||!i)return;SP.L.splice(i,1);spDraw()};
+window.z450SpClr=function(){if(!SP)return;spApply([SP.L[0]]);spClose()};
+window.z450SpSv=function(){if(!SP)return;const {a0}=spCalc(),L=SP.L.filter((l,i)=>!i||+l.a>0);
+  if(!(a0>0))return toast('مبلغ الحسابات التانية لازم يكون أقل من الإجمالي');
+  if(L.some(l=>!l.m||!M(l.m)))return toast('اختار الحساب');
+  if(new Set(L.map(l=>l.m)).size!==L.length)return toast('نفس الحساب متكرر');
+  spApply(L);spClose()};
+/* كارت الدفع: ملخص بس + زرار التقسيم */
+function payCard(){const zp=$1('#sheet.open .sz #zpay'),f=FF();if(!zp||!f||!f.zp)return;
+  const n=(f.zp.lines||[]).length,b=$1('.zq-add',zp);if(!b)return;
+  const sp=$$('span',b).pop()||b,w=n>1?'✏️ تعديل التقسيم · '+n+' حسابات':'الدفع من أكتر من حساب';
+  if(sp.textContent!==w)sp.textContent=w;zp.classList.toggle('z450m',n>1)}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{payCard()}catch(e){}}).observe(sh,{childList:true,subtree:true});try{payCard()}catch(e){}})();
+try{const _hb=handleBack;handleBack=function(){const o=document.getElementById('z450sp');if(o&&o.classList.contains('on')){spClose();return true}return _hb.apply(this,arguments)}}catch(e){}
+
+/* ---------- 2) الشكل الجديد في كل البرنامج ---------- */
+const V='html body #view#view#view#view#view',S='html body #sheet#sheet#sheet#sheet#sheet',F='html body #sheet#sheet#sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz';
+const VS=r=>`${V} ${r},${S} ${r}`;
+const css=document.createElement('style');css.id='z450css';css.textContent=`
+html body{background:#0B1020!important}
+html body header{background:rgba(11,16,32,.78)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)!important;box-shadow:none!important}
+html body nav{background:rgba(14,20,36,.84)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
+${V} .phead h3{font-size:17px!important;font-weight:800!important}
+${VS(':is(.xlnc,.pcard,.box,.ic2,.xac,.xlnb,.xcsb,.kpi,.tile,.rbtn,.zx-s,.xpig,.z36s,.z36kv)')}{background:#141B2D!important;border:0!important;box-shadow:none!important;border-radius:20px!important}
+${VS(':is(.list>.row,.list>.ckx,.list>details,details.grp>.ckx)')}{background:#141B2D!important;border:0!important;box-shadow:none!important;border-radius:6px!important;margin:0 0 2px!important}
+${VS(':is(.list>:first-child,details.grp>.ckx:first-of-type)')}{border-top-left-radius:18px!important;border-top-right-radius:18px!important}
+${VS(':is(.list>:last-child,details.grp>.ckx:last-of-type)')}{border-bottom-left-radius:18px!important;border-bottom-right-radius:18px!important;margin-bottom:12px!important}
+${V} details.grp>summary{background:#141B2D!important;border:0!important;box-shadow:none!important;border-radius:18px!important;margin:0 0 8px!important}
+${V} details.grp[open]>summary{color:#5ED3C1!important}
+${VS('.seg')}{background:#141B2D!important;border:0!important;border-radius:14px!important;padding:4px!important;gap:4px!important;box-shadow:none!important}
+${VS('.seg>button')}{background:transparent!important;border:0!important;border-radius:10px!important;color:#8A93A8!important;box-shadow:none!important;font-weight:700!important}
+${VS('.seg>button.on')}{background:#2BB5A0!important;color:#04241E!important}
+${VS('.btn:not(.ghost):not(.danger)')}{background:#2BB5A0!important;color:#04241E!important;border:0!important;border-radius:16px!important;box-shadow:none!important;font-weight:800!important;min-height:48px}
+${VS('.btn.ghost:not(.danger)')}{background:#1A2236!important;color:#DDE3F0!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+${VS(':is(.btn.danger,.btn.ghost.danger)')}{background:rgba(232,128,111,.1)!important;color:#E8806F!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+${VS('.mini')}{background:#1A2236!important;border:0!important;color:#DDE3F0!important;border-radius:12px!important;box-shadow:none!important}
+${VS('.mini.pri')}{background:#2BB5A0!important;color:#04241E!important}
+${VS('.mini.danger')}{background:rgba(232,128,111,.12)!important;color:#E8806F!important}
+${VS('.badge')}{border-radius:999px!important}
+${VS(':is(.gsr,.xflc)')}{background:#141B2D!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+${V} .mbar{background:#141B2D!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+${S} .body{background:#0B1020!important}
+${S} .shbar :is(button,.mini){background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;color:#DDE3F0!important;box-shadow:none!important}
+${S} :is(.znr .xsel,#zpay .zq-r .xsel)::after,${S} #xoa::after,${S} .xtype>button.znx::after,${S} .zr2.zch2::after,${S} details:is(.xpayd,.xstd)>summary::after{content:none!important;display:none!important}
+${S} :is(.z419ch,.z36c,.xoa2c){display:none!important}
+html body #z447pk#z447pk#z447pk .z9row:not(.on) .z9end{visibility:hidden!important}
+${F} #zchips .zchip.zch-sh{display:none!important}
+${F} #zform .zhero{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0 0!important;margin:0 0 8px!important}
+${F} #zform .zhero input#f-amt{font-size:46px!important;font-weight:800!important;letter-spacing:-1px!important;height:62px!important;min-height:62px!important}
+${F} #zform :is(.zc:not(.zc-amt):not(.zc-more),.zng,#z419s,#z445n,.zlk){background:#141B2D!important;border:0!important;box-shadow:none!important;border-radius:20px!important}
+${F} #zform>.z447g{border-radius:6px!important;margin:0 0 2px!important}
+${F} #zform>.z447g.gf{border-radius:20px 20px 6px 6px!important}
+${F} #zform>.z447g.gl{border-radius:6px 6px 20px 20px!important;margin-bottom:14px!important}
+${F} #zform>.z447g.gf.gl{border-radius:20px!important}
+${F} #zform :is(.z419v,#xoa .xoa2v:not(.e)){color:#5ED3C1!important}
+${F} #zpay.z450m>.zq-l:not(.zq-hd+.zq-l){display:none!important}
+${F} #zpay .zq-r :is(input,.zq-x){display:none!important}
+${F} #zpay.z450m :is(.zq-s,[data-zqs]){display:block!important}
+${F} #zpay .zq-add{border-top:1px solid #1E2740!important;color:#5ED3C1!important}
+${F} .zsave{background:#2BB5A0!important;color:#04241E!important;border:0!important;border-radius:18px!important;min-height:54px!important;font-weight:800!important;box-shadow:0 -14px 28px 8px rgba(11,16,32,.92)!important}
+html body #z450sp{display:none}
+html body #z450sp.on{display:block;position:fixed;inset:0;z-index:2147483000;background:#0B1020;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:#E8ECF5;font-family:inherit}
+html body #z450sp .z7pg{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+html body #z450sp .z7top{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+html body #z450sp .z7top>b{flex:1;text-align:center;font-size:16px;font-weight:800}
+html body #z450sp .z7btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#E8ECF5;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+html body #z450sp .z5sum{background:#141B2D;border-radius:20px;padding:12px 14px;margin:0 0 14px}
+html body #z450sp .z5sum>div{display:flex;justify-content:space-between;padding:4px 0;color:#A9B1C4;font-size:13.5px}
+html body #z450sp .z5sum b{color:#E8ECF5;direction:ltr}
+html body #z450sp .z5sum .t{border-top:1px solid #1E2740;margin-top:6px;padding-top:8px}
+html body #z450sp .z5sum b.ok{color:#5ED3C1}html body #z450sp .z5sum b.bad{color:#E8806F}
+html body #z450sp .z5ln{background:#141B2D;border-radius:18px;padding:10px 12px;margin:0 0 8px}
+html body #z450sp .z5r{display:flex;align-items:center;gap:8px}
+html body #z450sp .z5sel{flex:1;min-width:0;background:#0F1626!important;border:1px solid #1E2740!important;color:#E8ECF5!important;border-radius:12px!important;min-height:44px!important;padding:0 10px!important;margin:0!important;font:inherit;font-size:14px!important}
+html body #z450sp .z5in{width:96px!important;flex:0 0 96px;background:#0F1626!important;border:1px solid #1E2740!important;color:#E8ECF5!important;border-radius:12px!important;min-height:44px!important;text-align:center!important;font-weight:800!important;font-size:15px!important;margin:0!important;padding:0 6px!important}
+html body #z450sp .z5auto{width:96px;flex:0 0 96px;text-align:center;font-weight:800;font-size:15px;color:#5ED3C1;direction:ltr}
+html body #z450sp .z5x{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:rgba(232,128,111,.14);color:#E8806F;display:flex;align-items:center;justify-content:center;cursor:pointer}
+html body #z450sp .z5h{font-size:11.5px;color:#7E879C;margin:6px 2px 0}
+html body #z450sp .z5vs{display:flex;gap:6px;margin-top:8px}
+html body #z450sp .z5vs span{flex:1;text-align:center;padding:7px 2px;border-radius:10px;background:#0F1626;color:#8A93A8;font-size:12px;font-weight:700;cursor:pointer}
+html body #z450sp .z5vs span.on{background:#16302F;color:#5ED3C1}
+html body #z450sp .z7new{text-align:center;color:#5ED3C1;font-size:13.5px;font-weight:700;padding:12px 0;cursor:pointer}
+html body #z450sp .z7go{text-align:center;background:#2BB5A0;color:#04241E;border-radius:18px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px}
+html body #z450sp .z7del{text-align:center;color:#E8806F;font-size:13px;font-weight:700;padding:14px 0 4px;cursor:pointer}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.450',e)}
+/* ========== نهاية 2.21.450 ========== */
+
 /* نهاية fix.js */
 
 
