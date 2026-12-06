@@ -26993,6 +26993,50 @@ try{calm()}catch(e){}
 })()}catch(e){console.error('fix 2.21.483',e)}
 /* ========== نهاية 2.21.483 ========== */
 
+/* ========== 2.21.484 · اختيار نوع العملية بالشكل الجديد (زي الرسمة): كروت بنفس المقاس + أيقونات ملونة بدل الإيموجي ========== */
+try{XVER2='2.21.484';XVBUILD2='06/12/2026 - 07:00 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false);
+const EM=/\p{Extended_Pictographic}/u;
+
+/* أيقونات زيادة */
+const P={
+ 'file-invoice':['M14 3v4a1 1 0 0 0 1 1h4','M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z','M9 7l1 0','M9 13l6 0','M13 17l2 0'],
+ 'shopping-cart':['M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0','M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0','M17 17h-11v-14h-2','M6 5l14 1l-1 7h-13'],
+ gift:['M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z','M12 8l0 13','M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7','M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5']
+};
+const mk=p=>`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+const svg=k=>P[k]?mk(P[k]):T(()=>V3ic(k),'');
+/* العنوان ← الأيقونة واللون (1 أخضر · 2 أحمر · 3 أصفر · 4 أزرق) */
+const MAP=[[/^ثابت/,'pin',3],[/^فاتور/,'file-invoice',4],[/^(أخرى|اخرى)/,'shopping-cart',1],[/^سلف/,'users',2],[/^(إكرامية|اكرامية)/,'gift',3],[/^أقساط/,'building-bank',1],[/^(راتب|مرتب)/,'cash',1],[/^تحويل/,'arrows-exchange',4]];
+
+function dress(){if(!on())return;const sh=document.getElementById('sheet');if(!sh)return;
+  const C=[...sh.querySelectorAll('button,[onclick]')].filter(b=>!b.closest('#zform')&&b.querySelector('b')&&b.querySelector('small')&&(b.querySelector('.z484i')||[...b.querySelectorAll('*')].some(e=>!e.children.length&&EM.test(e.textContent||''))));
+  if(C.length<3)return;const par=C[0].parentElement,B=C.filter(b=>b.parentElement===par);if(B.length<3)return;
+  par.classList.add('z484ch');
+  B.forEach((b,i)=>{b.classList.add('z484b');
+    const tt=(b.querySelector('b').textContent||'').trim(),m=MAP.find(x=>x[0].test(tt)),q=m?m[2]:(i%4)+1;
+    let el=b.querySelector('.z484i');if(!el)el=[...b.querySelectorAll('*')].find(e=>!e.children.length&&EM.test(e.textContent||''));if(!el)return;
+    el.classList.remove('v3-q1','v3-q2','v3-q3','v3-q4');el.classList.add('z484i','v3-q'+q);
+    if(m&&el.dataset.ic!==m[1]){el.innerHTML=svg(m[1]);el.dataset.ic=m[1]}})}
+
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{dress()}catch(e){console.error('484',e)}})}).observe(sh,{childList:true,subtree:true})})();
+
+const X='html body.v3t #sheet#sheet';
+const css=document.createElement('style');css.id='z484css';css.textContent=`
+${X} .z484ch{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+${X} .z484ch>.z484b{background:var(--c-card)!important;border:0!important;box-shadow:none!important;border-radius:20px!important;height:122px!important;min-height:0!important;padding:10px!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;color:var(--c-txt)!important;font-family:inherit!important;cursor:pointer}
+${X} .z484ch>.z484b:last-child:nth-child(odd){grid-column:span 2}
+${X} .z484b .z484i{width:44px!important;height:44px!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:22px!important;line-height:1!important;margin:0!important}
+${X} .z484b .z484i svg{width:1em;height:1em;display:block}
+${X} .z484b b{font-size:14px!important;font-weight:700!important;color:var(--c-txt)!important;margin:0!important}
+${X} .z484b small{font-size:11px!important;color:var(--c-mut)!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.484',e)}
+/* ========== نهاية 2.21.484 ========== */
+
 /* نهاية fix.js */
 
 
