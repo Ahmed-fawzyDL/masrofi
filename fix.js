@@ -25447,6 +25447,45 @@ html body.z457kb #sheet .sz{padding-bottom:40vh!important}
 })()}catch(e){console.error('fix 2.21.457',e)}
 /* ========== نهاية 2.21.457 ========== */
 
+/* ========== 2.21.458 · وقف الرعشة: منع إعادة الرسم والنقل اللي مالهمش لازمة جوه الشاشات ========== */
+try{XVER2='2.21.458';XVBUILD2='06/12/2026 - 03:25 م'}catch(e){}
+try{(function(){
+const S8={mv:0,ih:0,tc:0};
+const inSh=n=>{try{return !!(n&&n.closest&&n.closest('#sheet'))}catch(e){return false}};
+const NP=Node.prototype,EP=Element.prototype;
+
+/* 1) نقل عنصر لنفس مكانه = ولا حاجة */
+try{const o=NP.appendChild;NP.appendChild=function(n){if(n&&n.parentNode===this&&this.lastChild===n&&inSh(this)){S8.mv++;return n}return o.call(this,n)}}catch(e){console.error('458 ac',e)}
+try{const o=NP.insertBefore;NP.insertBefore=function(n,r){if(n&&n.parentNode===this&&inSh(this)&&(r==null?this.lastChild===n:(n===r||n.nextSibling===r))){S8.mv++;return n}return o.call(this,n,r)}}catch(e){console.error('458 ib',e)}
+function wr(name,test){const o=EP[name];if(typeof o!=='function')return;
+  EP[name]=function(...a){if(a.length===1&&a[0]&&a[0].nodeType&&inSh(this)&&test(this,a[0])){S8.mv++;return}return o.apply(this,a)}}
+wr('after',(t,n)=>t.nextSibling===n);
+wr('before',(t,n)=>t.previousSibling===n);
+wr('append',(t,n)=>n.parentNode===t&&t.lastChild===n);
+wr('prepend',(t,n)=>n.parentNode===t&&t.firstChild===n);
+
+/* 2) نفس الـ HTML بالظبط = ما يتعادش */
+try{const d=Object.getOwnPropertyDescriptor(EP,'innerHTML');
+  Object.defineProperty(EP,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){
+    const s=String(v);
+    if(this.__z8v===s&&inSh(this)){let cur='';try{cur=d.get.call(this)}catch(e){}if(cur===this.__z8s){S8.ih++;return}}
+    d.set.call(this,v);
+    try{if(inSh(this)){this.__z8v=s;this.__z8s=d.get.call(this)}else{this.__z8v=undefined}}catch(e){}}})}catch(e){console.error('458 ih',e)}
+
+/* 3) نفس النص بالظبط = ما يتعادش */
+try{const d=Object.getOwnPropertyDescriptor(NP,'textContent');
+  Object.defineProperty(NP,'textContent',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){
+    try{if(this.nodeType===1&&inSh(this)&&this.childNodes.length===1&&this.firstChild.nodeType===3&&this.firstChild.nodeValue===String(v==null?'':v)){S8.tc++;return}}catch(e){}
+    d.set.call(this,v)}})}catch(e){console.error('458 tc',e)}
+
+/* 4) سطر زيادة في تقرير الرعشة: كام حركة اتمنعت */
+try{const o=window.z457Rep;if(o)window.z457Rep=function(){const cb=navigator.clipboard,w=cb&&cb.writeText;
+  if(w){cb.writeText=function(t){try{delete cb.writeText}catch(e){}if(cb.writeText!==w)cb.writeText=w;
+    return w.call(cb,t+'\nاتمنع (458): نقل '+S8.mv+' · إعادة رسم '+S8.ih+' · نص '+S8.tc)}}
+  try{o.apply(this,arguments)}finally{S8.mv=0;S8.ih=0;S8.tc=0}}}catch(e){}
+})()}catch(e){console.error('fix 2.21.458',e)}
+/* ========== نهاية 2.21.458 ========== */
+
 /* نهاية fix.js */
 
 
