@@ -25692,6 +25692,111 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.462',e)}
 /* ========== نهاية 2.21.462 ========== */
 
+/* ========== 2.21.463 · الحسابات بالتصميم الجديد: فلوسك كلها + سطر لكل حساب + الكريديت بالمتاح ========== */
+try{XVER2='2.21.463';XVBUILD2='06/12/2026 - 05:15 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const HID='••••••';
+const _old=vPmv;
+
+/* ---------- الأرقام ---------- */
+function mv(id){const ca=T(()=>xCashAcct(),'');let i=0,o=0,last='';
+  const add=(d,e)=>{if(!e)return;if((d||'')>last)last=d;if((d||'').startsWith(NKM)){if(e>0)i+=e;else o-=e}};
+  S.txs.forEach(t=>{if(!t||t.pend||t.xpre||t.del)return;let e=0;
+    if(t.type==='tr'){if(t.to===id)e+=+t.amount||0;if(t.method===id)e-=+t.amount||0}
+    else if(t.method===id)e=t.type==='inc'?+t.amount||0:-(+t.amount||0);add(t.date,e)});
+  (S.cash||[]).forEach(c=>{if(!c)return;let e=0;if(c.method===id&&id!==ca)e=-(+c.amount||0);else if(id===ca&&c.method!==ca)e=+c.amount||0;add(c.date,e)});
+  return{i:r2(i),o:r2(o),last}}
+function dTxt(d){if(!d)return '';const td=today(),y=new Date(td+'T12:00:00');y.setDate(y.getDate()-1);
+  if(d===td)return 'اليوم';if(d===T(()=>isoD(y),''))return 'أمس';return T(()=>dmy(d).slice(0,5),d)}
+const allOn=()=>!!T(()=>XBALOK,false);
+const on=id=>allOn()||T(()=>XPMU===id,false)||T(()=>XBSHOW.has(id),false);
+
+/* ---------- الزراير اللي كانت في الشاشة القديمة ---------- */
+function extras(args){const out={acts:[],forgot:''};try{
+  const tp=document.createElement('template');tp.innerHTML=String(_old.apply(this,args)||'');const R=tp.content;
+  const cards=[...R.querySelectorAll('[onclick*="xPmOpen"]')],seen=new Set();
+  R.querySelectorAll('[onclick]').forEach(el=>{const oc=el.getAttribute('onclick')||'',tx=(el.textContent||'').trim().replace(/\s+/g,' ');
+    if(/xPmOpen|xPmAuth|editMethod\(\s*\)|go\('more'\)|zpaShow/.test(oc))return;
+    if(cards.some(c=>c.contains(el)||el.contains(c)))return;
+    if(/نسيت/.test(tx)){out.forgot=`<div class="zpa-fg" onclick="${ES(oc)}">${ES(tx)}</div>`;return}
+    if(!tx||tx.length>26||/^[→←‹›✕+＋⋯]+$/.test(tx)||seen.has(oc))return;seen.add(oc);out.acts.push([tx,oc])});
+  out.acts=out.acts.slice(0,6)}catch(e){console.error('463 extras',e)}return out}
+
+/* ---------- الشاشة ---------- */
+window.zpaShow=function(id){const first=((S.methods||[]).find(m=>m&&m.active!==false)||{}).id;
+  Promise.resolve(T(()=>xPmAuth(id||first),false)).then(ok=>{if(ok){try{XBALOK=true}catch(e){}render()}}).catch(()=>{})};
+vPmv=function(){try{
+  const ms=(S.methods||[]).filter(m=>m&&m.active!==false),B=[],K=[],CR=[];
+  ms.forEach(m=>{if(isCr(m.id))CR.push(m);else if(m.type==='cash')K.push(m);else B.push(m)});
+  const bal=id=>T(()=>xBal(id),0),A=allOn(),W=(id,v)=>on(id)?N(v):HID,WA=v=>A?N(v):HID;
+  const sb=r2(B.reduce((s,m)=>s+bal(m.id),0)),sk=r2(K.reduce((s,m)=>s+bal(m.id),0));
+  const ci=id=>{const g=T(()=>xCcCfg(id),{})||{},lim=+g.lim||0,used=Math.max(0,-bal(id));let dd='';try{const k=xCcCur(id).k;if(k&&k.due>.009)dd=k.dd}catch(e){}return{lim,used,av:lim>0?r2(lim-used):0,dd}};
+  const sav=r2(CR.reduce((s,m)=>s+ci(m.id).av,0)),X=extras(arguments);
+  const ic=m=>T(()=>xMIc(m),'🏦'),kc=m=>isCr(m.id)?'cr':m.type==='cash'?'cash':'bank';
+  const row=m=>{const b=bal(m.id),x=mv(m.id),sub=(x.i||x.o)?`<span class="g">⬇ ${W(m.id,x.i)}</span> · <span class="r">⬆ ${W(m.id,x.o)}</span>`:(x.last?'آخر حركة '+ES(dTxt(x.last)):'لا يوجد حركة');
+    return `<div class="zpa-it" onclick="xPmOpen('${m.id}')"><span class="zpa-lg ${kc(m)}">${ic(m)}</span><div class="zpa-nm"><b>${ES(m.name)}</b><small>${sub}</small></div><div class="zpa-v${on(m.id)&&b<0?' r':''}" dir="ltr">${W(m.id,b)}<small>${ES(dTxt(x.last))}</small></div></div>`};
+  const crow=m=>{const c=ci(m.id),pc=c.lim>0?Math.min(100,c.used/c.lim*100):0;
+    return `<div class="zpa-it zpa-cr" onclick="xPmOpen('${m.id}')"><span class="zpa-lg cr">${ic(m)}</span><div class="zpa-nm"><b>${ES(m.name)}</b><small>مستخدم <span class="y">${W(m.id,c.used)}</span>${c.lim?' من '+N(c.lim):''}${c.dd?' · السداد '+ES(T(()=>dmy(c.dd).slice(0,5),'')):''}</small></div>
+      <div class="zpa-v t" dir="ltr">${c.lim?W(m.id,c.av):W(m.id,c.used)}<small>${c.lim?'متاح':'عليك'}</small></div>${c.lim?`<div class="zpa-pb"><i style="width:${on(m.id)?pc:0}%"></i></div>`:''}</div>`};
+  const sec=(t,sum,L,f)=>L.length?`<div class="zpa-lb"><span>${t}</span><span dir="ltr">${sum}</span></div><div class="zpa-g">${L.map(f).join('')}</div>`:'';
+  let h=`<div class="zpa"><div class="zpa-hd"><span class="zpa-ib" onclick="go('more')">→</span><b>الحسابات</b><span class="zpa-ib" onclick="editMethod()">＋</span></div>
+  <div class="zpa-hero" ${A?'':`onclick="zpaShow()"`}><small>فلوسك كلها</small><div class="zpa-big" dir="ltr">${WA(sb+sk)} <em>ج.م</em></div>
+    <div class="zpa-tr"><div><small style="color:#7FA6F0">البنوك</small><b dir="ltr">${WA(sb)}</b></div><div><small style="color:#E3B341">الكاش</small><b dir="ltr">${WA(sk)}</b></div><div><small style="color:#A49BF0">متاح كريديت</small><b dir="ltr">${WA(sav)}</b></div></div>
+    ${A?'':'<em class="zpa-hint">👁️ دوس عشان الأرقام تظهر</em>'}</div>`;
+  if(X.acts.length)h+=`<div class="zpa-ac">${X.acts.map(([t,oc])=>`<span onclick="${ES(oc)}">${ES(t)}</span>`).join('')}</div>`;
+  h+=sec('🏦 البنوك',WA(sb),B,row)+sec('💵 الكاش',WA(sk),K,row)+sec('💳 الكريديت',CR.length?'متاح '+WA(sav):'',CR,crow);
+  if(!ms.length)h+='<div class="zpa-e">مفيش حسابات · دوس ＋ عشان تضيف</div>';
+  return h+X.forgot+'</div>'}catch(e){console.error('463 vPmv',e);return _old.apply(this,arguments)}};
+
+/* ---------- الشكل ---------- */
+const V='html body main#view .zpa';
+const css=document.createElement('style');css.id='z463css';css.textContent=`
+${V}{direction:rtl;color:#E8ECF5;padding-bottom:16px}
+${V} .zpa-hd{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+${V} .zpa-hd>b{font-size:17px;font-weight:700}
+${V} .zpa-ib{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:16px;color:#DDE3F0;cursor:pointer}
+${V} .zpa-hero{background:#141B2D;border-radius:22px;padding:14px;margin:0 0 12px;cursor:pointer}
+${V} .zpa-hero>small{font-size:12px;color:#8A93A8}
+${V} .zpa-big{font-size:30px;font-weight:700;text-align:right;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+${V} .zpa-big em{font-style:normal;font-size:13px;color:#8A93A8;font-weight:500}
+${V} .zpa-tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+${V} .zpa-tr>div{background:#0B1020;border-radius:12px;padding:8px 10px;min-width:0}
+${V} .zpa-tr small{display:block;font-size:11px}
+${V} .zpa-tr b{display:block;font-size:14px;font-weight:600;margin-top:2px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+${V} .zpa-hint{display:block;font-style:normal;font-size:11.5px;color:#8A93A8;margin-top:8px}
+${V} .zpa-ac{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+${V} .zpa-ac span{background:#16302F;color:#5ED3C1;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+${V} .zpa-lb{display:flex;justify-content:space-between;font-size:12px;color:#8A93A8;margin:0 6px 6px}
+${V} .zpa-g{margin:0 0 14px}
+${V} .zpa-it{display:flex;align-items:center;gap:12px;background:#141B2D;padding:10px 14px;min-height:56px;margin-bottom:2px;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${V} .zpa-g>.zpa-it:first-child{border-radius:18px 18px 6px 6px}
+${V} .zpa-g>.zpa-it:last-child{border-radius:6px 6px 18px 18px;margin-bottom:0}
+${V} .zpa-g>.zpa-it:only-child{border-radius:18px}
+${V} .zpa-it:active{background:#1A2235}
+${V} .zpa-cr{flex-wrap:wrap}
+${V} .zpa-lg{width:38px;height:38px;flex:0 0 38px;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:16px}
+${V} .zpa-lg.bank{background:#1A2744}${V} .zpa-lg.cash{background:#2D2616}${V} .zpa-lg.cr{background:#241F3D}
+${V} .zpa-lg>*{width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;background:transparent!important;display:flex!important;align-items:center;justify-content:center;border:0!important;box-shadow:none!important}
+${V} .zpa-lg img{object-fit:cover!important}
+${V} .zpa-nm{flex:1;min-width:0}
+${V} .zpa-nm b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${V} .zpa-nm small{display:block;font-size:11.5px;color:#8A93A8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${V} .zpa-v{text-align:left;font-weight:700;font-size:15.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+${V} .zpa-v small{display:block;font-size:11px;color:#8A93A8;font-weight:500}
+${V} .zpa-pb{flex-basis:100%;height:5px;border-radius:3px;background:#0B1020;overflow:hidden}
+${V} .zpa-pb i{display:block;height:100%;background:#E3B341;border-radius:3px}
+${V} .g{color:#4CC38A}${V} .r{color:#E8806F!important}${V} .t{color:#5ED3C1}${V} .y{color:#E3B341}
+${V} .zpa-fg{text-align:center;font-size:12.5px;color:#5ED3C1;padding:10px 0;cursor:pointer}
+${V} .zpa-e{text-align:center;color:#8A93A8;padding:24px 0}
+`;document.head.appendChild(css);
+try{if(T(()=>view,'')==='pmv')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.463',e)}
+/* ========== نهاية 2.21.463 ========== */
+
 /* نهاية fix.js */
 
 
