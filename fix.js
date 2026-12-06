@@ -26712,6 +26712,51 @@ try{fitHome()}catch(e){}
 })()}catch(e){console.error('fix 2.21.476',e)}
 /* ========== نهاية 2.21.476 ========== */
 
+/* ========== 2.21.477 · الشريط اللي تحت بتصميم أ في كل الشاشات (بدل زرار + اللي على الجنب) ========== */
+try{XVER2='2.21.477';XVBUILD2='06/12/2026 - 05:30 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false);
+const ic=k=>T(()=>V3ic(k),'');
+
+/* الشاشة ← أنهي زرار منوّر */
+const ON={home:'home',col:'home',exps:'home',pmv:'pmv',reports:'reports',more:'more',settings:'more',items:'more',inst:'more',plan:'more',buy:'more',wallet:'more',annual:'more',cash:'more',months:'more',docs:'more',contacts:'more',loans:'more'};
+/* + زي زرار البرنامج الأصلي (app.js سطر 658) */
+window.z477Add=function(){const v=T(()=>view,'');T(()=>newTx(v==='col'||v==='annual'?'inc':v==='pmv'?'tr':'exp'),0)};
+
+/* div مش nav · عشان body>nav مستخبي من 15639 */
+function bar(){let n=document.getElementById('z477nav');
+  if(!on()){if(n)n.remove();document.body.classList.remove('z477');return}
+  document.body.classList.add('z477');
+  if(!n){n=document.createElement('div');n.id='z477nav';n.setAttribute('role','navigation');document.body.appendChild(n)}
+  const a=ON[T(()=>view,'')]||'';
+  const b=(k,i,js,l)=>`<button type="button" class="${a===k?'on':''}" onclick="${js}" aria-label="${l}">${ic(i)}</button>`;
+  const h=b('home','home',"go('home')",'الرئيسية')+b('pmv','wallet',"go('pmv')",'الحسابات')
+    +`<button type="button" class="z477add" onclick="z477Add()" aria-label="إضافة">${ic('plus')}</button>`
+    +b('reports','chart-pie',"rtab='';go('reports')",'التقارير')+b('more','menu-2',"go('more')",'المزيد');
+  if(n.dataset.h!==h){n.innerHTML=h;n.dataset.h=h}}
+
+const css=document.createElement('style');css.id='z477css';css.textContent=`
+#z477nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:62px;border-radius:22px;background:var(--c-card);border:1px solid var(--c-line);display:flex;align-items:center;justify-content:space-around;z-index:60;direction:rtl}
+#z477nav button{width:48px;height:48px;border:0;background:none;color:var(--c-nav-i);font-size:23px;display:flex;align-items:center;justify-content:center;border-radius:14px;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#z477nav button.on{color:var(--c-acc)}
+#z477nav .z477add{width:50px;height:50px;border-radius:17px;background:var(--c-acc);color:var(--c-acc-t);font-size:26px}
+#z477nav svg{width:1em;height:1em;display:block}
+/* زرار + القديم اللي على الجنب */
+html body.z477 #xfw,html body.z477 #xfab{display:none!important}
+/* الشريط يستخبى مع الكيبورد والشاشات اللي بتفتح من تحت والقفل */
+body.z457kb #z477nav,#sheet.open~#z477nav,#rv.on~#z477nav,#lock.on~#z477nav,#viewer.on~#z477nav{display:none!important}
+/* مكان للشريط تحت المحتوى */
+html body.z477 main#view#view{padding-bottom:96px!important}
+html.z475h body.z477 main#view#view#view#view{padding-bottom:92px!important}
+`;document.head.appendChild(css);
+
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{bar()}catch(e){console.error('477',e)}return x};
+try{render()}catch(e){try{bar()}catch(_){}}
+})()}catch(e){console.error('fix 2.21.477',e)}
+/* ========== نهاية 2.21.477 ========== */
+
 /* نهاية fix.js */
 
 
