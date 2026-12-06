@@ -25019,6 +25019,92 @@ ${K} .xcb .pri{background:#2BB5A0!important;color:#04241E!important;border:0!imp
 })()}catch(e){console.error('fix 2.21.451',e)}
 /* ========== نهاية 2.21.451 ========== */
 
+/* ========== 2.21.452 · تصليح التقسيم ومبلغ كارت الدفع (450 و451 كانوا بيقروا متغير غلط) ========== */
+try{XVER2='2.21.452';XVBUILD2='06/12/2026 - 01:05 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const FF=()=>{try{return F}catch(e){return null}};
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VIA=(m,p)=>T(()=>zqVia(m,p),T(()=>zpVia(m,p),''));
+const BANK=m=>T(()=>zqBank(m),false);
+
+/* ---------- 1) شاشة التقسيم ---------- */
+let SP=null;
+function freeAcc(L){const used=new Set(L.map(l=>l.m));let ca='';try{ca=xCashAcct()}catch(e){}
+  return (ca&&!used.has(ca)?ca:(S.methods.find(x=>x.active!==false&&!used.has(x.id))||{}).id)||''}
+window.z450Split=function(){const f=FF();if(!f)return;try{grab()}catch(e){}
+  if(!f.zp){try{zpInit()}catch(e){console.error('452 init',e)}}
+  if(!f.zp)return toast('مقدرتش أفتح التقسيم · ابعت 🧩');
+  const L=JSON.parse(JSON.stringify(f.zp.lines||[]));if(!L.length)return;
+  if(L.length<2){const m=freeAcc(L);if(!m)return toast('مفيش حسابات تانية');L.push({m,via:VIA(m,''),a:0,fee:0})}
+  SP={L,tot:PN(($1('#sheet #f-amt')||{}).value),E:f.type==='exp'};draw()};
+function calc(){const o=r2(SP.L.slice(1).reduce((s,l)=>s+(+l.a||0),0)),a0=r2(SP.tot-o);SP.L[0].a=a0;return{o,a0}}
+function nums(){const {o,a0}=calc(),x=document.getElementById('z452o'),r=document.getElementById('z452r'),z=document.getElementById('z452a0');
+  if(x)x.textContent=N(o);if(r){r.textContent=N(a0);r.className=a0>0?'ok':'bad'}if(z)z.textContent=N(a0)}
+function draw(){let o=document.getElementById('z450sp');if(!o){o=document.createElement('div');o.id='z450sp';document.body.appendChild(o)}
+  const L=SP.L,{o:ot,a0}=calc(),acc=S.methods.filter(m=>m.active!==false||L.some(l=>l.m===m.id));
+  const opts=sel=>acc.map(m=>`<option value="${m.id}" ${m.id===sel?'selected':''}>${ES(m.name)}</option>`).join('');
+  const line=(l,i)=>`<div class="z5ln"><div class="z5r"><select class="z5sel" onchange="z452M(${i},this.value)">${opts(l.m)}</select>
+    ${i?`<input class="z5in" inputmode="decimal" dir="ltr" placeholder="0" value="${+l.a?amtStr(+l.a):''}" oninput="z452A(${i},this.value)"><span class="z5x" onclick="z452Del(${i})">✕</span>`:`<span class="z5auto" id="z452a0">${N(a0)}</span>`}</div>
+    ${i===0?'<div class="z5h">الحساب الأساسي · بياخد الباقي لوحده</div>':''}
+    ${BANK(l.m)?`<div class="z5vs">${[['instapay','⚡ إنستاباي'],['transfer','🏦 تحويل'],['card','💳 كارت']].map(([v,t])=>`<span class="${l.via===v?'on':''}" onclick="z452V(${i},'${v}')">${t}</span>`).join('')}</div>`:''}</div>`;
+  o.innerHTML=`<div class="z7pg"><div class="z7top"><span class="z7btn" onclick="z452X()">→ رجوع</span><b>الدفع من أكتر من حساب</b><span class="z7btn" onclick="z452X()">✕</span></div>
+  <div class="z5sum"><div><span>${SP.E?'المصروف':'التحصيل'}</span><b>${N(SP.tot)}</b></div><div><span>من الحسابات التانية</span><b id="z452o">${N(ot)}</b></div>
+  <div class="t"><span>على الحساب الأساسي</span><b id="z452r" class="${a0>0?'ok':'bad'}">${N(a0)}</b></div></div>
+  ${L.map(line).join('')}<div class="z7new" onclick="z452Add()">+ حساب تاني</div>
+  <div class="z7go" onclick="z452Sv()">حفظ التقسيم</div>${L.length>1?'<div class="z7del" onclick="z452Clr()">رجّعه حساب واحد</div>':''}</div>`;
+  o.classList.add('on')}
+function close(){const o=document.getElementById('z450sp');if(o){o.classList.remove('on');o.innerHTML=''}SP=null}
+function apply(L){const f=FF(),amt=$1('#sheet #f-amt');if(!f||!f.zp)return;
+  if(amt)amt.dispatchEvent(new Event('change',{bubbles:true}));
+  f.zp.lines=L.map(l=>({m:l.m,via:l.via,a:+l.a||0,fee:0,feeMan:0}));
+  try{zqDraw()}catch(e){try{zpDraw()}catch(x){}}
+  queueMicrotask(card)}
+window.z452X=function(){close()};
+window.z452A=function(i,v){if(!SP)return;SP.L[i].a=PN(v);nums()};
+window.z452M=function(i,v){if(!SP)return;if(SP.L.some((l,j)=>j!==i&&l.m===v)){toast('الحساب ده مختار قبل كده');return draw()}
+  SP.L[i].m=v;SP.L[i].via=VIA(v,SP.L[i].via);draw()};
+window.z452V=function(i,v){if(!SP)return;SP.L[i].via=v;draw()};
+window.z452Add=function(){if(!SP)return;const m=freeAcc(SP.L);if(!m)return toast('مفيش حسابات تانية');SP.L.push({m,via:VIA(m,''),a:0,fee:0});draw()};
+window.z452Del=function(i){if(!SP||!i)return;SP.L.splice(i,1);draw()};
+window.z452Clr=function(){if(!SP)return;apply([SP.L[0]]);close()};
+window.z452Sv=function(){if(!SP)return;const {a0}=calc(),L=SP.L.filter((l,i)=>!i||+l.a>0);
+  if(!(a0>0))return toast('مبلغ الحسابات التانية لازم يكون أقل من الإجمالي');
+  if(L.some(l=>!l.m||!M(l.m)))return toast('اختار الحساب');
+  if(new Set(L.map(l=>l.m)).size!==L.length)return toast('نفس الحساب متكرر');
+  apply(L);close()};
+
+/* ---------- 2) كارت الدفع: المبلغ جنب الحساب + ملخص التقسيم ---------- */
+let busy=0;
+function card(){if(busy)return;const zp=$1('#sheet.open:not(.zoff) .sz #zpay'),f=FF();if(!zp||!f||!f.zp)return;busy=1;
+  try{const L=f.zp.lines||[],n=L.length;
+    if(zp.classList.contains('z452m')!==(n>1))zp.classList.toggle('z452m',n>1);
+    const b=$1('.zq-add',zp);if(b){const sp=$$('span',b).pop()||b,w=n>1?'✏️ تعديل التقسيم · '+n+' حسابات':'الدفع من أكتر من حساب';if(sp.textContent!==w)sp.textContent=w}
+    const r=$1('.zq-hd+.zq-l>.zq-r',zp);
+    if(r){let s=$1(':scope>.z452a',r);if(!s){s=document.createElement('span');s.className='z452a';r.appendChild(s)}
+      const L0=L[0]||{},tip=f.type==='exp'&&!f.zp.tipCash?(+f.zp.tip||0):0,a=r2((+L0.a||0)+(+L0.fee||0)+tip),w=a>0?N(a):'';
+      if(s.textContent!==w)s.textContent=w}}catch(e){console.error('452 card',e)}
+  busy=0}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{card()}catch(e){}}).observe(sh,{childList:true,subtree:true});card()})();
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#sheet'))queueMicrotask(card)}));
+
+/* ---------- 3) الشكل ---------- */
+const P='html body #sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz';
+const css=document.createElement('style');css.id='z452css';css.textContent=`
+${P} #zpay .z451a{display:none!important}
+${P} #zpay .zq-r .z452a{margin-inline-start:auto!important;font-size:16px!important;font-weight:800!important;color:#5ED3C1!important;direction:ltr!important;white-space:nowrap}
+${P} #zpay .zq-r .z452a:empty{display:none!important}
+${P} #zpay.z452m>.zq-l:not(.zq-hd+.zq-l){display:none!important}
+${P} #zpay.z452m :is(.zq-s,[data-zqs]){display:block!important}
+${P} #zpay.z452m .zq-add .zplus{display:none!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.452',e)}
+/* ========== نهاية 2.21.452 ========== */
+
 /* نهاية fix.js */
 
 
