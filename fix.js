@@ -26105,6 +26105,78 @@ try{render()}catch(e){try{apply()}catch(_){}}
 })()}catch(e){console.error('fix 2.21.467',e)}
 /* ========== نهاية 2.21.467 ========== */
 
+/* ========== 2.21.468 · الهيدر بالشكل الجديد (الجرس و🏠 من غير اسم البرنامج جوه الشاشات) + الخلفية لون واحد + زرار الشكل الجديد في الإعدادات ========== */
+try{XVER2='2.21.468';XVBUILD2='06/12/2026 - 03:35 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const $i=id=>document.getElementById(id);
+const on=()=>T(()=>V3all(),false);
+
+/* ---------- ستايل على العنصر نفسه (أقوى من أي CSS قديم) · وبيتشال لما الشكل الجديد يتقفل ---------- */
+const KS=['background','border','border-radius','box-shadow','backdrop-filter','-webkit-backdrop-filter','color','display','width','height','font-size','padding','margin','position','top','left','right','min-width','align-items','justify-content'];
+const DONE=new Set();
+const sty=(el,o)=>{if(!el)return;DONE.add(el);for(const k in o)el.style.setProperty(k,o[k],'important')};
+const unsty=()=>{DONE.forEach(el=>KS.forEach(k=>el.style.removeProperty(k)));DONE.clear()};
+
+/* ---------- الإيموجي ← أيقونات (🔔 و🏠) · وبيرجعوا زي ما كانوا لو اتقفل ---------- */
+function swap(root,emo,ic,yes){if(!root)return;
+  if(yes){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];
+    while(w.nextNode())if((w.currentNode.nodeValue||'').includes(emo))L.push(w.currentNode);
+    L.forEach(n=>{const i=document.createElement('i');i.className='ti '+ic+' z468ic';i.dataset.emo=n.nodeValue;n.parentNode.replaceChild(i,n)})}
+  else root.querySelectorAll('i.z468ic').forEach(i=>i.replaceWith(document.createTextNode(i.dataset.emo||'')))}
+
+/* ---------- الهيدر ---------- */
+function head(){const h=document.querySelector('body>header');if(!h)return;
+  const y=on(),v=T(()=>view,'home'),bell=$i('bell'),hdl=h.querySelector('.hdl');
+  unsty();
+  swap(bell,'🔔','ti-bell',y);
+  [...h.children].forEach(c=>{if(c!==bell&&c!==hdl&&!c.closest('#z465L'))swap(c,'🏠','ti-home',y)});
+  if(!y)return;
+  const circ={width:'40px',height:'40px','min-width':'40px',padding:'0',margin:'0','border-radius':'50%',background:'var(--c-in)',color:'var(--c-acc2)',border:'0','box-shadow':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none',display:'flex','align-items':'center','justify-content':'center','font-size':'20px'};
+  sty(h,{background:'var(--c-bg)',border:'0','box-shadow':'none','backdrop-filter':'none','-webkit-backdrop-filter':'none'});
+  sty(bell,{...circ,position:'relative'});
+  const bb=bell&&bell.querySelector(':scope>b');
+  if(bb)sty(bb,{position:'absolute',top:'-3px',left:'-3px','min-width':'18px',height:'18px',padding:'0 4px','border-radius':'9px',background:'var(--c-dot)',color:'#fff','font-size':'11px'});
+  h.querySelectorAll('i.z468ic').forEach(i=>{const b=i.closest('button,[onclick]');if(b&&b!==bell&&h.contains(b))sty(b,circ)});
+  /* اسم البرنامج: في الرئيسية بس */
+  if(hdl&&v!=='home')sty(hdl,{display:'none'});
+}
+
+/* ---------- الخلفية لون واحد ---------- */
+function bg(){const m=$i('view');if(!m||!on())return;
+  sty(m,{background:'transparent','border-radius':'0','box-shadow':'none',border:'0'});
+  sty(document.documentElement,{background:'var(--c-bg)'});
+  /* لو جوه main فيه بلوك واحد كبير بلونه القديم */
+  const f=m.firstElementChild;if(f&&m.children.length===1&&f.offsetHeight>innerHeight*.6)sty(f,{background:'transparent','box-shadow':'none',border:'0'});
+}
+
+/* ---------- زرار الشكل الجديد: من المزيد للإعدادات ---------- */
+function setRow(){const r=$i('z465row');if(r)r.remove();
+  const v=T(()=>view,''),sb=T(()=>stab,'');
+  if(v!=='settings'||sb)return;const m=$i('view');if(!m||$i('z468set'))return;
+  const k=T(()=>V3theme().n,''),u=T(()=>sessionStorage.getItem('z465off')==='1',false);
+  const d=document.createElement('div');d.id='z468set';d.onclick=()=>T(()=>z465Panel(),0);
+  d.style.cssText='display:flex;align-items:center;gap:12px;background:var(--c-card,#141B2D);color:var(--c-txt,#E8ECF5);border-radius:20px;padding:12px 14px;margin:0 0 12px;cursor:pointer;direction:rtl';
+  d.innerHTML=`<span style="width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:var(--q4,#173A4D);color:var(--q4f,#6CD4FF);display:flex;align-items:center;justify-content:center;font-size:19px"><i class="ti ti-palette"></i></span>`
+   +`<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">الشكل الجديد</div><div style="font-size:12px;color:var(--c-mut,#9AA3B8)">${on()?'شغال · '+k:u?'واقف من اللينك':'واقف'}</div></div><i class="ti ti-chevron-left" style="font-size:18px;color:var(--c-mut,#9AA3B8)"></i>`;
+  const f=m.firstElementChild;if(f&&m.children.length>1)m.insertBefore(d,f.nextSibling);else m.insertBefore(d,f);
+}
+
+/* ---------- الجرس بيتغير من غير رسم (updateBell) ---------- */
+function watch(){const b=$i('bell');if(!b||b.__z468)return;b.__z468=1;
+  new MutationObserver(()=>{try{if(on())head()}catch(e){}}).observe(b,{childList:true})}
+
+const css=document.createElement('style');css.id='z468css';css.textContent=`
+html body.v3t>header i.z468ic{font-style:normal;font-size:20px;line-height:1}
+`;document.head.appendChild(css);
+
+function all(){head();bg();setRow();watch()}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{all()}catch(e){console.error('468',e)}return x};
+try{all()}catch(e){}
+})()}catch(e){console.error('fix 2.21.468',e)}
+/* ========== نهاية 2.21.468 ========== */
+
 /* نهاية fix.js */
 
 
