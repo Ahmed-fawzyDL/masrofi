@@ -25394,6 +25394,59 @@ try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);later()
 })()}catch(e){console.error('fix 2.21.456',e)}
 /* ========== نهاية 2.21.456 ========== */
 
+/* ========== 2.21.457 · الكيبورد ما يغطيش الخانة + أداة تقرير الرعشة (مؤقتة) ========== */
+try{XVER2='2.21.457';XVBUILD2='06/12/2026 - 03:05 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+
+/* ---------- 1) سطر «سجّل» يستخبى وانت بتكتب ---------- */
+const isTyping=el=>!!(el&&el.closest&&el.closest('#sheet')&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!/^(checkbox|radio|button|file)$/i.test(el.type||''));
+function markBars(){const sh=document.getElementById('sheet');if(!sh)return;
+  $$('button,.btn,[onclick]',sh).forEach(b=>{const t=(b.textContent||'').trim();if(!/^(سجّل|سجل|احفظ|حفظ)/.test(t))return;
+    let el=b,hit=null;for(let i=0;i<6&&el&&el!==sh;i++){const p=getComputedStyle(el).position;if(p==='fixed'||p==='sticky'){hit=el;break}el=el.parentElement}
+    (hit||b).classList.add('z457bar')})}
+document.addEventListener('focusin',e=>{const t=e.target;if(!isTyping(t))return;markBars();document.body.classList.add('z457kb');
+  setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},350)},true);
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(!isTyping(document.activeElement))document.body.classList.remove('z457kb')},150)},true);
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.height>innerHeight*.85&&!isTyping(document.activeElement))document.body.classList.remove('z457kb')})}catch(e){}
+
+/* ---------- 2) أداة تقرير الرعشة (مؤقتة) ---------- */
+let D;const reset=()=>{D={t0:Date.now(),sb:0,add:0,rem:0,tg:{},at:{},vw:0,rn:0,tf:0,rs:0}};reset();
+const nm=el=>{if(!el||el.nodeType!==1)return '#text';let s=el.tagName.toLowerCase();
+  if(el.id)s+='#'+el.id;else if(typeof el.className==='string'&&el.className.trim())s+='.'+el.className.trim().split(/\s+/).slice(0,2).join('.');
+  const p=el.parentElement;return (p?(p.id?'#'+p.id:(typeof p.className==='string'&&p.className.trim()?'.'+p.className.trim().split(/\s+/)[0]:p.tagName.toLowerCase()))+' > ':'')+s};
+const inc=(o,k)=>{o[k]=(o[k]||0)+1};
+(function w(){const sh=document.getElementById('sheet'),vw=document.getElementById('view');if(!sh||!vw||!document.body)return setTimeout(w,400);
+  new MutationObserver(ms=>{D.sb++;ms.forEach(m=>{inc(D.tg,nm(m.target));D.add+=m.addedNodes.length;D.rem+=m.removedNodes.length})}).observe(sh,{childList:true,subtree:true});
+  new MutationObserver(ms=>ms.forEach(m=>inc(D.at,nm(m.target)+' @'+m.attributeName))).observe(sh,{attributes:true,attributeFilter:['class','style']});
+  new MutationObserver(ms=>ms.forEach(m=>inc(D.at,'body @'+m.attributeName))).observe(document.body,{attributes:true,attributeFilter:['class','style']});
+  new MutationObserver(()=>{D.vw++}).observe(vw,{childList:true})})();
+try{const _rn=render;render=function(){D.rn++;return _rn.apply(this,arguments)}}catch(e){}
+try{const _tf=txForm;txForm=function(){D.tf++;return _tf.apply(this,arguments)}}catch(e){}
+window.addEventListener('resize',()=>{D.rs++});
+function report(){const s=((Date.now()-D.t0)/1000).toFixed(1),top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>'  '+v+' × '+k).join('\n')||'  مفيش';
+  let v='';try{v=XVER2}catch(e){}
+  return ['تقرير الرعشة · '+v+' · '+s+' ثانية','دفعات تغيير في الشاشة: '+D.sb+' · عناصر اتضافت: '+D.add+' · اتشالت: '+D.rem,
+    'الصفحة اللي ورا اتعادت: '+D.vw+' · render: '+D.rn+' · txForm: '+D.tf+' · تغيير مقاس: '+D.rs,
+    'أكتر أماكن بتتغير:',top(D.tg),'تغييرات شكل (class/style):',top(D.at)].join('\n')}
+function copy(t){const ok=()=>{try{toast('✅ التقرير اتنسخ · الزقه في الشات')}catch(e){alert('التقرير اتنسخ')}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>fb(t));else fb(t);
+  function fb(x){const a=document.createElement('textarea');a.value=x;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){alert(x)}a.remove()}}
+window.z457Rep=function(){copy(report());reset()};
+let b=null;function badge(){const open=!!$1('#sheet.open #f-amt');
+  if(open&&!b){b=document.createElement('button');b.type='button';b.id='z457b';b.textContent='🔎 تقرير الرعشة';b.onclick=e=>{e.stopPropagation();z457Rep()};document.body.appendChild(b);reset()}
+  else if(!open&&b){b.remove();b=null}}
+setInterval(badge,600);
+
+/* ---------- الشكل ---------- */
+const css=document.createElement('style');css.id='z457css';css.textContent=`
+html body.z457kb .z457bar{display:none!important}
+html body.z457kb #sheet .sz{padding-bottom:40vh!important}
+#z457b{position:fixed;top:10px;left:10px;z-index:2147483600;background:#2B3550;color:#E8ECF5;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;opacity:.9;cursor:pointer}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.457',e)}
+/* ========== نهاية 2.21.457 ========== */
+
 /* نهاية fix.js */
 
 
