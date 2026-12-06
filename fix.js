@@ -26390,6 +26390,172 @@ document.addEventListener('click',()=>setTimeout(run,60),true);
 })()}catch(e){console.error('fix 2.21.472',e)}
 /* ========== نهاية 2.21.472 ========== */
 
+/* ========== 2.21.473 · الرئيسية الجديدة (تصميم ب) + ألوان تقرير الناتج (التحصيلات أخضر · المصروفات أصفر · الناتج أحمر) ========== */
+try{XVER2='2.21.473';XVBUILD2='06/12/2026 - 04:40 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EA=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+
+/* ---------- أيقونات زيادة ---------- */
+const EX={
+ 'arrows-exchange':['M7 10h14l-4 -4','M17 14h-14l4 4'],
+ cash:['M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3','M7 10a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z','M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0'],
+ 'chart-bar':['M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z','M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z','M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'],
+ briefcase:['M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9','M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2','M12 12l0 .01','M3 13a20 20 0 0 0 18 0'],
+ calendar:['M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z','M16 3v4','M8 3v4','M4 11h16'],
+ 'building-bank':['M3 21l18 0','M3 10l18 0','M5 6l7 -3l7 3','M4 10l0 11','M20 10l0 11','M8 14l0 3','M12 14l0 3','M16 14l0 3'],
+ id:['M3 7a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z','M7 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0','M15 8l2 0','M15 12l2 0','M7 16l10 0'],
+ 'arrow-back-up':['M9 14l-4 -4l4 -4','M5 10h11a4 4 0 1 1 0 8h-1'],
+ adjustments:['M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4','M13.5 6.5l4 4'],
+ pin:['M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4','M9 15l-4.5 4.5','M14.5 4l5.5 5.5']
+};
+const mkS=p=>`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+const _ic=window.V3ic||(()=>'');
+window.V3ic=k=>EX[k]?mkS(EX[k]):_ic(k);
+const ic=k=>window.V3ic(k);
+
+/* ---------- الجرس الموحد = جرس الرئيسية القديمة اللي اتحفظ في 471 ---------- */
+const _bell=window.V3bell;
+window.V3bell=function(){const n=T(()=>unread().length,0);let o=null;try{o=JSON.parse(localStorage.getItem('z471bell')||'null')}catch(e){}
+  if(!o||!o.box)return _bell?_bell():'';
+  const st=p=>Object.keys(p).filter(k=>p[k]!==''&&p[k]!=null&&k.indexOf('border-top')!==0).map(k=>k+':'+p[k]).join(';')+(p['border-top-width']?`;border:${p['border-top-width']} ${p['border-top-style']} ${p['border-top-color']}`:'');
+  return `<button type="button" class="z473bell" onclick="z470bell()" aria-label="التنبيهات" style="${EA(st(o.box))};color:${EA(o.icol)};position:relative;padding:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer">`
+   +`<span style="display:flex;width:${o.isz[0]}px;height:${o.isz[1]}px">${o.svg||ic('bell')}</span>`
+   +(n&&o.bd?`<span style="${EA(st(o.bd))}">${n}</span>`:'')+(n&&o.dot?`<span style="${EA(st(o.dot))}"></span>`:'')+`</button>`};
+
+/* ---------- الإعدادات (التخصيص في 474) ---------- */
+const DEF=['ring','credit','topexp','loans','pending','annual','inst','renew','cash','pins'];
+const CFG=()=>{const s=T(()=>S.settings.v3home,{})||{};return{order:Array.isArray(s.order)?s.order:DEF,hide:s.hide||{},qa:Array.isArray(s.qa)&&s.qa.length?s.qa:['inc','exp','loan','scan']}};
+
+/* ---------- حاجات من الرئيسية القديمة (الاسم + السلف + لينك سداد الكريديت) ---------- */
+const _old=vHome;
+function oldInfo(){const o={};try{const tp=document.createElement('template');tp.innerHTML=String(_old.apply(this,[])||'');const R=tp.content;
+  const nm=R.querySelector('.znh-top b');if(nm)o.name=(nm.textContent||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').trim();
+  const card=lbl=>{const el=[...R.querySelectorAll('*')].find(e=>!e.children.length&&(e.textContent||'').trim()===lbl);if(!el)return null;const c=el.closest('[onclick]');if(!c)return null;
+    const nums=((c.textContent||'').replace(lbl,'').match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(s=>+s.replace(/,/g,''));
+    const subs=[...c.querySelectorAll('*')].filter(e=>!e.children.length).map(e=>(e.textContent||'').trim()).filter(s=>s&&s!==lbl&&!/^[•\d,.\s]+$/.test(s));
+    return{oc:c.getAttribute('onclick')||'',val:nums.length?Math.max(...nums):null,sub:subs[subs.length-1]||''}};
+  o.loan=card('لسه ليك برّه');o.cc=card('سداد الكريديت');
+}catch(e){console.error('473 old',e)}return o}
+
+/* ---------- الرئيسية ---------- */
+function home(){
+  const hid=T(()=>amtHidden(),false),k=ym(cur.y,cur.m),isCur=cur.y===NY&&cur.m===NM,cfg=CFG(),old=oldInfo();
+  const inc=r2(T(()=>zInc455(),0)),ex=r2(T(()=>zAct352().act,0)),net=r2(inc-ex),neg=net<0;
+  const M=v=>hid?`<span class="v3-msk" onclick="event.stopPropagation();revealAmts()">••••••</span>`:ES(num(r2(v)));
+  const mn=MONTHS[cur.m-1]+(cur.y!==NY?' '+cur.y:''),hr=new Date().getHours();
+  let h=`<div class="v3-scr z473">`;
+
+  /* الهيدر */
+  h+=`<div class="v3-hd"><div><small class="v3-mut z473-gr">${hr<12?'صباح الخير':'مساء الخير'}</small><div class="v3-ttl">${ES(old.name||'أهلاً')}</div></div>
+   <div class="v3-hdl"><span class="v3-chip" onclick="go('months')">${ES(mn)}</span>${window.V3bell()}</div></div>`;
+
+  /* الشهر اللي فات لسه مفتوح */
+  try{const pk=prevKey(NKM);if(!S.closed[pk]&&keyTx(pk).length)h+=`<div class="z473-warn" onclick="go('months')">${ES(mName(pk))} لسه مفتوح · دوس عشان تقفله</div>`}catch(e){}
+
+  /* الكارت الكبير */
+  h+=`<div class="v3-hero z473-hero" onclick="try{zNhRep()}catch(e){go('reports')}">
+   <div class="z473-hr"><small>الناتج الفعلي</small>${T(()=>S.settings.mask,true)!==false?`<button type="button" class="z473-eye" onclick="event.stopPropagation();${hid?'revealAmts()':'hideAmts()'}" aria-label="${hid?'إظهار الأرقام':'إخفاء الأرقام'}">${ic(hid?'eye':'eye-off')}</button>`:''}</div>
+   <div class="v3-big${neg?' z473-neg':' z473-pos'}">${M(Math.abs(net))} <em>ج.م</em></div>
+   <div class="z473-io"><button type="button" class="v3-in" onclick="event.stopPropagation();go('col')"><small>التحصيلات</small><b class="z473-i">${M(inc)}</b></button>
+   <button type="button" class="v3-in" onclick="event.stopPropagation();go('exps')"><small>المصروفات</small><b class="z473-e">${M(ex)}</b></button></div></div>`;
+
+  /* الزراير السريعة */
+  const QA={inc:['تحصيل','arrow-down',"newTx('inc')",1],exp:['مصروف','arrow-up',"newTx('exp')",2],loan:['سلفة','users','xLnNew()',3],scan:['ريسيت','camera','scanReceipt()',4],tr:['تحويل','arrows-exchange',"newTx('tr')",4],cash:['سحب كاش','cash','cashForm()',3],rep:['التقارير','chart-bar',"rtab='';go('reports')",1]};
+  const SH=['20px 20px 20px 6px','50%','20px 6px 20px 20px','16px'];
+  h+=`<div class="z473-qa">${cfg.qa.slice(0,4).map((q,i)=>{const a=QA[q];return a?`<button type="button" onclick="${a[2]}"><i class="v3-q${a[3]}" style="border-radius:${SH[i]}">${ic(a[1])}</i><span>${a[0]}</span></button>`:''}).join('')}</div>`;
+
+  /* الأجزاء */
+  const tile=(i,c,l,v,s,oc,bg)=>({h:`<div class="v3-card z473-t" onclick="${EA(oc)}"><div class="z473-tl"><span class="z473-ti" style="color:var(--c-${c})">${ic(i)}</span><span>${ES(l)}</span>${bg?`<em>${ES(bg)}</em>`:''}</div><b class="v3-num">${v}</b><small>${s||''}</small></div>`});
+  const SEC={
+   ring:()=>{if(inc<=0&&ex<=0)return null;const p=inc>0?ex/inc:0,pc=Math.round(p*100),col=p>1?'var(--c-neg)':p>.8?'var(--c-warn)':'var(--c-pos)',C=188.5;
+     const dIn=T(()=>lastDay(k),30),day=isCur?+today().slice(8):dIn,left=dIn-day,avg=day?ex/day:0;
+     return{full:1,h:`<div class="v3-card z473-ring" onclick="go('exps')"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" style="stroke:var(--c-ring-bg)" stroke-width="9"/><circle cx="37" cy="37" r="30" fill="none" style="stroke:${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${hid?C:C*(1-Math.min(1,p))}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle">${hid?'••':inc>0?pc+'%':'—'}</text></svg>
+       <div><b>${inc>0?(hid?'صرفت ••% من دخلك':`صرفت ${pc}% من دخلك`):'مفيش تحصيل الشهر ده'}</b><small>${isCur?`فاضل ${left} يوم · المتوسط اليومي ${hid?'••':ES(num(Math.round(avg)))}`:ES(mn)}</small></div></div>`}},
+   credit:()=>{const L=(S.methods||[]).filter(m=>m&&m.active!==false&&T(()=>xIsCr(m.id),false));if(!L.length)return null;
+     return L.map(m=>{const g=T(()=>xCcCfg(m.id),{})||{},lim=+g.lim||0,used=Math.max(0,-T(()=>xBal(m.id),0)),av=lim>0?r2(lim-used):0;let dd='';try{const kk=xCcCur(m.id).k;if(kk&&kk.due>.009)dd=kk.dd}catch(e){}
+       return tile('credit-card','cr',m.name,lim?M(av):M(used),lim?`متاح من ${hid?'••':ES(num(lim))}`:'عليك',(old.cc&&old.cc.oc)||`xPmOpen('${m.id}')`,dd?'السداد '+T(()=>dmy(dd).slice(0,5),''):'')})},
+   topexp:()=>{const ci=T(()=>catItems(keyTx(k),'exp'),[])||[];if(!T(()=>wOn('topexp',ci.length),ci.length>0)||!ci.length)return null;return tile('flame','warn','أكبر مصروف',M(ci[0].value),ES(ci[0].label),'topSheet()')},
+   loans:()=>old.loan?tile('arrow-back-up','pos','لسه ليك برّه',M(old.loan.val||0),ES(old.loan.sub),old.loan.oc):null,
+   pending:()=>{const p=T(()=>pendAll(),[])||[];if(!T(()=>wOn('pending',p.length),p.length>0)||!p.length)return null;return tile('briefcase','pos','غير محصّل',M(p.reduce((a,x)=>a+x.a,0)),`${p.length} بند`,'pendingSheet()',String(p.length))},
+   annual:()=>{const a=T(()=>annualDue(),[])||[];if(!T(()=>wOn('annual',a.length),a.length>0)||!a.length)return null;return tile('calendar','acc2','تحصيلات سنوية',M(a.reduce((q,o)=>q+o.amt,0)),`${ES(a[0].r.name)} · ${ES(leftTxt(a[0].left))}`,'annualSheet()',String(a.length))},
+   inst:()=>{const d=T(()=>instDue(),[])||[];if(!T(()=>wOn('inst',d.length),d.length>0)||!d.length)return null;return tile('building-bank','cr','أقساط قريبة',M(d.reduce((q,o)=>q+(+o.it.amount||0),0)),`${ES(d[0].p.name)} · ${ES(leftTxt(d[0].left))}`,'instSheet()',String(d.length))},
+   renew:()=>{const r=T(()=>renDue(),[])||[];if(!T(()=>wOn('renew',r.length),r.length>0)||!r.length)return null;return tile('id','warn','كروت شخصية',ES(r[0].r.name),r[0].left<0?`منتهي من ${-r[0].left} يوم`:`باقي ${r[0].left} يوم`,"wtab='ren';go('wallet')")},
+   cash:()=>{const l=T(()=>cashOf(k),[])||[];if(!T(()=>wOn('cash',l.length),l.length>0)||!l.length)return null;return tile('cash','warn','سحب كاش',M(l.reduce((a,c)=>a+c.amount,0)),`${l.length} مرة`,'cashSheet()')},
+   pins:()=>(T(()=>S.settings.pins,[])||[]).map(p=>{if(p.mode==='hide')return null;const t=T(()=>pinTile(p),null);if(!t||!(p.mode==='show'||t.rel))return null;
+     const v=String(t.val||'').replace(/\s*ج\.م\s*$/,'');return tile('pin','acc2',t.label,hid&&/\d/.test(v)?M(0):v,t.sub,t.go)}).filter(Boolean)
+  };
+  let buf=[];const flush=()=>{if(buf.length)h+=`<div class="z473-g">${buf.join('')}</div>`;buf=[]};
+  cfg.order.forEach(key=>{if(cfg.hide[key])return;const f=SEC[key];if(!f)return;let r=null;try{r=f()}catch(e){console.error('473 sec '+key,e)}if(!r)return;
+    (Array.isArray(r)?r:[r]).forEach(x=>{if(!x)return;if(x.full){flush();h+=x.h}else buf.push(x.h)})});
+  flush();
+
+  h+=`<button type="button" class="z473-edit" onclick="window.z474Edit?z474Edit():toast('التخصيص في الباتش الجاي')">${ic('adjustments')} تعديل الرئيسية</button>`;
+  h+=`<div class="z473-ver">الإصدار ${ES(T(()=>XVER2,''))}</div></div>`;
+  return h}
+
+vHome=function(){if(!T(()=>V3on('home'),false))return _old.apply(this,arguments);
+  try{return home()}catch(e){console.error('473 home',e);return _old.apply(this,arguments)}};
+
+/* الهيدر العام مش محتاجينه في الرئيسية الجديدة (ليها هيدر جواها) */
+let HD=0;
+function hdr(){const h=document.querySelector('body>header');if(!h)return;const y=T(()=>view,'')==='home'&&T(()=>V3on('home'),false);
+  if(y){h.style.setProperty('display','none','important');HD=1}else if(HD){h.style.removeProperty('display');HD=0}}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{hdr()}catch(e){}return x};
+
+/* ---------- الشكل ---------- */
+const B='html body.v3t main#view .z473';
+const css=document.createElement('style');css.id='z473css';css.textContent=`
+html body.v3t[data-v3th="violet"]{--c-hero-neg:#FFC9D2;--c-hero-pos:#B8FFDA;--c-hero-warn:#FFE08A}
+html body.v3t[data-v3th="calm"]{--c-hero-neg:#E89A8C;--c-hero-pos:#B6D98A;--c-hero-warn:#E8A25C}
+${B} .z473-gr{display:block;font-size:12px}
+${B} .z473bell span svg{width:100%;height:100%;display:block}
+${B} .z473-warn{background:var(--q3);color:var(--q3f);border-radius:16px;padding:11px 14px;font-size:13px;font-weight:600;margin-bottom:10px;cursor:pointer}
+${B} .z473-hero{cursor:pointer}
+${B} .z473-hr{display:flex;justify-content:space-between;align-items:center}
+${B} .z473-eye{width:36px;height:36px;border-radius:50%;border:0;background:var(--c-hero-in);color:var(--c-hero-t);display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;cursor:pointer}
+${B} .z473-hero .v3-big{margin:4px 0 14px}
+${B} .z473-hero .v3-big.z473-neg{color:var(--c-hero-neg)}
+${B} .z473-io{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+${B} .z473-io button{border:0;text-align:right;color:var(--c-hero-s);font-family:inherit;cursor:pointer;display:block;min-height:58px}
+${B} .z473-io small{display:block;font-size:12px}
+${B} .z473-io b{display:block;direction:ltr;text-align:right;font-size:17px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+${B} .z473-i{color:var(--c-hero-pos)}${B} .z473-e{color:var(--c-hero-warn)}
+${B} .z473-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+${B} .z473-qa button{background:none;border:0;padding:0;color:var(--c-mut);font-family:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+${B} .z473-qa i{width:100%;height:58px;display:flex;align-items:center;justify-content:center;font-size:24px;font-style:normal}
+${B} .z473-ring{display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer}
+${B} .z473-ring svg{width:74px;height:74px;flex:0 0 74px}
+${B} .z473-ring text{fill:var(--c-txt);font-size:15px;font-weight:700;font-family:inherit}
+${B} .z473-ring b{display:block;font-size:14px;font-weight:600}
+${B} .z473-ring small{display:block;font-size:12px;color:var(--c-mut);margin-top:3px}
+${B} .z473-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+${B} .z473-g>.z473-t:last-child:nth-child(odd){grid-column:span 2}
+${B} .z473-t{padding:13px;cursor:pointer;min-width:0;min-height:104px;display:flex;flex-direction:column}
+${B} .z473-tl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--c-mut);min-width:0}
+${B} .z473-tl>span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${B} .z473-ti{font-size:16px;display:flex}
+${B} .z473-tl em{font-style:normal;font-size:10.5px;font-weight:700;background:var(--c-in);color:var(--c-acc2);border-radius:999px;padding:2px 7px}
+${B} .z473-t b{font-size:19px;margin-top:auto;padding-top:8px;text-align:right}
+${B} .z473-t small{font-size:11.5px;color:var(--c-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+${B} .v3-msk{letter-spacing:1px;cursor:pointer}
+${B} .z473-edit{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;border-radius:16px;border:1.5px dashed var(--c-line);background:none;color:var(--c-acc2);font-family:inherit;font-size:13.5px;font-weight:600;margin-top:6px;cursor:pointer}
+${B} .z473-ver{text-align:center;font-size:11px;color:var(--c-mut);margin:14px 0 6px}
+/* تقرير الناتج: التحصيلات أخضر · المصروفات أصفر · الناتج أحمر لو سالب */
+html body.v3t #sheet .z36ch>div:nth-child(1) b{color:var(--c-pos)!important}
+html body.v3t #sheet .z36ch>div:nth-child(2) b{color:var(--c-warn)!important}
+html body.v3t #sheet .z36s[data-k="R:inc"] .z64r{color:var(--c-pos)!important}
+html body.v3t #sheet .z36s[data-k="R:exp"] .z64r{color:var(--c-warn)!important}
+html body.v3t #sheet .z36h .n span[style*="E8806F"],html body.v3t #sheet .z65net b[style*="fca5a5"]{color:var(--c-neg)!important}
+html body.v3t #sheet .z36h .n span[style*="4CC38A"],html body.v3t #sheet .z65net b[style*="6ee7b7"]{color:var(--c-pos)!important}
+`;document.head.appendChild(css);
+
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.473',e)}
+/* ========== نهاية 2.21.473 ========== */
+
 /* نهاية fix.js */
 
 
