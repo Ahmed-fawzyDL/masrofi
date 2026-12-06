@@ -25615,6 +25615,22 @@ html body #z457b{display:none!important}
 })()}catch(e){console.error('fix 2.21.460',e)}
 /* ========== نهاية 2.21.460 ========== */
 
+/* ========== 2.21.461 · رسالة «الحالة» بالإجمالي كله (كل الحسابات + الإكرامية) ========== */
+try{XVER2='2.21.461';XVBUILD2='06/12/2026 - 04:30 م'}catch(e){}
+try{(function(){
+const FF=()=>{try{return F}catch(e){return null}};
+const N=v=>{try{return num(r2(+v||0))}catch(e){return String(v)}};
+function total(){const f=FF();if(!f||!f.zp||(f.type!=='exp'&&f.type!=='inc'))return 0;
+  const L=f.zp.lines||[];if(L.length<2)return 0;
+  const tip=f.type==='exp'?(+f.zp.tip||0):0;
+  return r2(L.reduce((s,l)=>s+(+l.a||0),0)+tip)}
+try{const _ask=ask;ask=function(title,msg){try{
+  if(String(title||'').trim()==='الحالة'&&typeof msg==='string'){const t=total();
+    if(t>0)arguments[1]=msg.replace(/[\d٠-٩][\d٠-٩,٬.]*(?=\s*ج\.?م)/,N(t))}}catch(e){console.error('461 ask',e)}
+  return _ask.apply(this,arguments)}}catch(e){console.error('fix 461 wrap',e)}
+})()}catch(e){console.error('fix 2.21.461',e)}
+/* ========== نهاية 2.21.461 ========== */
+
 /* نهاية fix.js */
 
 
