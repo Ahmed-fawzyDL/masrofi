@@ -25236,6 +25236,164 @@ ${P} #z454 .z4rem input{width:18px!important;height:18px!important;min-height:0!
 })()}catch(e){console.error('fix 2.21.454',e)}
 /* ========== نهاية 2.21.454 ========== */
 
+/* ========== 2.21.455 · الحسبة بالمبلغ الفعلي (الرئيسية + التقارير + شاشات المصروفات والتحصيلات) ========== */
+try{XVER2='2.21.455';XVBUILD2='06/12/2026 - 02:30 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const N=v=>num(r2(+v||0));
+const A=v=>{try{return amtHidden()?xMk(num(r2(v))):esc(num(r2(v)))}catch(e){return esc(num(r2(v)))}};
+const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+/u,'').trim();
+const nmOf=t=>{let n='';try{n=xTxNm(t)}catch(e){n=(C(t.cat)||{}).name||''}return cln(n)||'—'};
+const isCov=t=>{try{return !!(window.zCov&&zCov(t))}catch(e){return false}};
+
+/* ---------- المعاملة الجديدة (فيها المبلغ الفعلي) ---------- */
+const isNew=t=>!!(t&&typeof t.act==='number'&&(t.type==='exp'||t.type==='inc'));
+const PM=()=>{const m={};S.txs.forEach(t=>{if(t)m[t.id]=t});return m};
+const kidOfNew=(t,m)=>!!(t&&t.splOf&&isNew(m[t.splOf]));
+const fullOf=t=>r2((+t.amount||0)+S.txs.filter(x=>x&&!x.del&&!x.pend&&x.splOf===t.id).reduce((s,x)=>s+(+x.amount||0),0));
+const MK=k=>keyTx(k).filter(x=>x&&!x.del&&!x.pend&&!x.xpre);
+const curK=()=>ym(cur.y,cur.m);
+
+/* ---------- الحسبة القديمة (زي ما هي للمعاملات القديمة) ---------- */
+function amap(){const m={};S.txs.forEach(t=>{if(!t||t.del||t.pend||t.type!=='inc'||!t.rmb)return;(t.rmb.L||[]).forEach(x=>{m[x.t]=(m[x.t]||0)+(+x.a||0)})});return m}
+function repaid(t){try{const l=XLN().find(x=>x&&!x.del&&x.tx===t.id);return l?r2((l.pays||[]).filter(q=>!q.ex&&!q.wo).reduce((a,q)=>a+(+q.a||0),0)):0}catch(e){return 0}}
+const txOf=id=>S.txs.find(t=>t&&t.id===id&&!t.del);
+const alOf=t=>(t.rmb.L||[]).reduce((a,y)=>a+(txOf(y.t)?(+y.a||0):0),0);
+
+/* الجزء اللي مش عليك في المصروفات الجديدة */
+function ndList(k){const out=[];MK(k).forEach(t=>{if(t.type!=='exp'||!isNew(t))return;const d=r2(fullOf(t)-t.act);if(d>.009)out.push([nmOf(t),d])});return out}
+
+/* المصروفات الفعلي */
+window.zAct352=function(){const k=curK(),L=MK(k),m=PM();let s={exp:0};try{s=xMS(keyTx(k))}catch(e){}
+  const AM=amap();let sl=0,ss=0,sv=0,gen=0,nd=0;
+  L.forEach(t=>{if(t.type==='exp'){
+      if(isNew(t)){nd+=Math.max(0,fullOf(t)-t.act);return}
+      if(kidOfNew(t,m))return;
+      if(t.xlno)sl+=Math.min(+t.amount||0,repaid(t));else if(AM[t.id])ss+=Math.min(+t.amount||0,AM[t.id]);
+      if(isCov(t))sv+=(+t.amount||0)}
+    else if(t.type==='inc'&&t.rmb&&!isNew(t))gen+=Math.max(0,(+t.amount||0)-alOf(t))});
+  const all=r2(s.exp-sv),back=r2(sl+ss+gen+nd);return{all,back,act:r2(all-back),nd:r2(nd)}};
+
+/* التحصيلات الفعلي */
+function incAct(k){const m=PM();let v=0;MK(k).forEach(t=>{if(t.type!=='inc'||t.rf||t.ccr)return;
+  if(isNew(t))v+=t.act;else if(kidOfNew(t,m))return;else if(!(t.rmb||t.xlnp))v+=+t.amount||0});return r2(v)}
+window.zInc455=function(){return incAct(curK())};
+
+/* ---------- xMS: الرئيسية (التحصيلات) + التقرير الشهري (وضع الفعلي) ---------- */
+var HF=0,RB5=false,RA5=false;
+function adjR(L){if(!(RB5&&RA5)||!Array.isArray(L))return L;const m=PM();
+  return L.map(t=>{if(!t||t._za)return t;if(isNew(t)){const a=r2(t.act);if(a<=.009)return null;return Object.assign({},t,{amount:a,_za:1})}
+    if(kidOfNew(t,m))return null;return t}).filter(Boolean)}
+try{const _o=xMS;xMS=function(L){const s=_o.call(this,adjR(L));try{
+  if(HF&&s&&Array.isArray(L)){const m=PM();let d=0;
+    L.forEach(t=>{if(!t||t.del||t.pend||t.xpre||t.type!=='inc'||t.rf||t.ccr)return;
+      if(isNew(t)){d+=t.act-(+t.amount||0);if(t.rmb||t.xlnp)d+=+t.amount||0}else if(kidOfNew(t,m))d-=+t.amount||0});
+    if(Math.abs(d)>.001){s.inc=r2(s.inc+d);if('net' in s)s.net=r2(s.inc-s.exp)}}}catch(e){console.error('455 xMS',e)}return s}}catch(e){console.error('455 wrap xMS',e)}
+try{const o=xRL;xRL=function(){return adjR(o.apply(this,arguments))}}catch(e){}
+try{const o=xMList;xMList=function(){return adjR(o.apply(this,arguments))}}catch(e){}
+try{const o=window.zRAct;if(o)window.zRAct=function(v){RA5=!!v;return o.apply(this,arguments)}}catch(e){}
+function wrapReps(){try{Object.keys(REPS).forEach(k=>{const R=REPS[k];if(!R||typeof R.b!=='function'||R.b._z455)return;
+  const o=R.b,w=function(){RB5=true;try{return o.apply(this,arguments)}finally{RB5=false}};w._z455=1;w._z=1;w._z2=1;R.b=w})}catch(e){}}
+wrapReps();setInterval(wrapReps,1000);
+
+/* ---------- الرئيسية ---------- */
+try{const _vh=vHome;vHome=function(){HF=1;try{return _vh.apply(this,arguments)}finally{HF=0}}}catch(e){console.error('455 home',e)}
+
+/* ---------- تقرير الناتج (الكارت الكبير) ---------- */
+function rep(){const k=curK(),L=MK(k),AM=amap(),P=PM(),inc=incAct(k),ex=r2(T(()=>zAct352().act,0)),net=r2(inc-ex);
+  const root=t=>{let r=t,g=0;while(g<5){const p=r.splOf||r.tipOf||r.ztipOf||r.feeOf;if(!p||!P[p])break;r=P[p];g++}return r};
+  const key=t=>{const cc=T(()=>xTopC(t.cat),null)||C(t.cat);return cc&&cc.name?cln(cc.name):nmOf(t)};
+  const E={},I={};let gen=0,rf=0;const add=(B,n,a)=>{if(!B[n])B[n]={n,a:0,c:0};B[n].a=r2(B[n].a+a);B[n].c++};
+  L.forEach(t=>{if(t.splOf&&isNew(P[t.splOf]))return;
+    if(t.type==='exp'){const r=root(t);if(isCov(r)||isCov(t))return;let a=+t.amount||0;
+      if(isNew(t))a=t.act;else if(r===t){const cut=t.xlno?Math.min(a,repaid(t)):Math.min(a,AM[t.id]||0);a=r2(a-cut)}
+      if(a>.009)add(E,key(r),a)}
+    else if(t.type==='inc'){
+      if(isNew(t)){if(!t.rf&&!t.ccr&&t.act>.009)add(I,key(root(t)),t.act);return}
+      if(t.rmb){gen+=Math.max(0,(+t.amount||0)-alOf(t));return}
+      if(t.xlnp)return;if(t.rf){rf+=+t.amount||0;return}add(I,key(root(t)),+t.amount||0)}});
+  S.txs.forEach(p=>{if(p&&!p.del&&!p.pend&&p.type==='tr'&&p.ccPay&&(p.date||'').startsWith(k))add(E,'سداد الكريديت · '+((M(p.to)||{}).name||''),+p.amount||0)});
+  const EL=Object.values(E).sort((a,b)=>b.a-a.a),IL=Object.values(I).sort((a,b)=>b.a-a.a);
+  const eD=r2(ex-(EL.reduce((q,x)=>q+x.a,0)-gen-rf)),iD=r2(inc-IL.reduce((q,x)=>q+x.a,0));
+  const ER=[];if(gen>.009)ER.push({n:'فلوس رجعت من غير ربط بمصروف',a:gen,red:1});if(rf>.009)ER.push({n:'مرتجعات',a:rf,red:1});
+  if(Math.abs(eD)>.05)ER.push({n:'فرق حسبة',a:Math.abs(eD),red:eD<0?1:0});
+  const IR=[];if(Math.abs(iD)>.05)IR.push({n:'فرق حسبة',a:Math.abs(iD),red:iD<0?1:0});
+  if(Math.abs(eD)>.05||Math.abs(iD)>.05)console.warn('455 diff',{eD,iD});
+  const rw=x=>`<div class="z65r${x.red?' red':''}"><span>${x.red?'↩ ':''}${esc(x.n)}${x.c>1?` <small>${x.c} معاملات</small>`:''}</span><b dir="ltr">${A(x.a)}</b></div>`;
+  const sec=(kk,t,col,tot,rows)=>`<div class="z36s z64s" data-k="${kk}"><div class="z36sh z64h" onclick="z364T('${kk}')"><span class="z36st">${t}</span><span class="z36cnt">${rows.filter(x=>!x.red).length}</span><span class="z64r" dir="ltr" style="color:${col}">${A(tot)}</span><i class="z64ch"></i></div><div class="z64b">${rows.map(rw).join('')||'<div class="z36mut">مفيش</div>'}</div></div>`;
+  const neg=net<0,mn=T(()=>MONTHS[cur.m-1]+' '+cur.y,'الشهر');
+  return `<div class="z36tt">تقرير ${esc(mn)} · الفعلي</div>
+  <div class="z36h" style="text-align:center"><small>الناتج الفعلي</small><div class="n"><span dir="ltr" style="color:${neg?'#E8806F':'#4CC38A'}">${A(Math.abs(net))}</span> <em>ج.م</em></div>
+  <div class="z36ch"><div>التحصيلات<b dir="ltr">${A(inc)}</b></div><div>المصروفات<b dir="ltr">${A(ex)}</b></div></div></div>
+  ${sec('R:inc','التحصيلات','#6ee7b7',inc,IL.concat(IR))}${sec('R:exp','المصروفات','#fca5a5',ex,EL.concat(ER))}
+  <div class="z36s z65net"><span>الناتج</span><b dir="ltr" style="color:${neg?'#fca5a5':'#6ee7b7'}">${A(Math.abs(net))}</b></div>`}
+try{const _sh=sheet;sheet=function(html){try{if(typeof html==='string'&&html.indexOf('<div class="z360 z361 z365">')===0)
+  arguments[0]='<i hidden></i><div class="z360 z361 z365">'+rep()+'</div><i class="zgh" style="display:none"></i>'}catch(e){console.error('455 rep',e)}
+  return _sh.apply(this,arguments)}}catch(e){console.error('455 wrap sheet',e)}
+
+/* ---------- شاشة المصروفات والتحصيلات: وضع الفعلي ---------- */
+const ACT={};
+const dom=()=>$$('#view .zxh-sg button.on,#zact .zt button.on').some(b=>/الفعلي/.test(b.textContent||''));
+const isAct=()=>{let v='';try{v=view}catch(e){}return v in ACT?ACT[v]:dom()};
+try{const _t=window.zActT;if(_t)window.zActT=function(v){try{ACT[view]=!!v}catch(e){}return _t.apply(this,arguments)}}catch(e){}
+function fx(t,a,m){if(!t)return a;if(isNew(t))return r2(t.act);if(kidOfNew(t,m))return 0;return a}
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{let v='';try{v=view}catch(e){}
+  if((v!=='exps'&&v!=='col')||!B||!B.S||!isAct())return B;const m=PM();
+  B.S.forEach(s=>{if(!s.items)return;s.items=s.items.map(x=>{if(!x||x.zinfo)return x;
+    if(x.g){const g=x.g.map(e=>Object.assign({},e,{a:fx(e.t,+e.a||0,m)})).filter(e=>e.a>.009);if(!g.length)return null;return Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+e.a,0))})}
+    if(x.t&&x.st==='paid'&&!x.t.pend){const a=fx(x.t,+x.a||0,m);if(a<=.009)return null;return a===x.a?x:Object.assign({},x,{a})}
+    return x}).filter(Boolean)});
+  B.S=B.S.filter(s=>s.items&&s.items.length)}catch(e){console.error('455 zb',e)}return B}}catch(e){console.error('455 wrap zb',e)}
+
+/* الرقم الكبير في شاشة التحصيلات (الفعلي) */
+let wc=0,wt=0;
+function setT(el,t){if(!el||el.textContent===t)return;const n=Date.now();if(n-wt>1000){wt=n;wc=0}if(++wc>40)return;el.textContent=t}
+function colHero(){let v='';try{v=view}catch(e){}if(v!=='col')return;const h=$1('#view>.zxh3');if(!h)return;
+  if(!$$('.zxh-sg button.on',h).some(b=>/الفعلي/.test(b.textContent||'')))return;
+  if(T(()=>amtHidden(),false))return;setT($1('.zxh-n span',h),N(incAct(curK())))}
+(function w(){const vw=document.getElementById('view');if(!vw)return setTimeout(w,400);
+  new MutationObserver(()=>{try{colHero()}catch(e){}}).observe(vw,{childList:true,subtree:true,characterData:true});colHero()})();
+
+/* ---------- "إزاي اتحسب؟" ---------- */
+try{const _w=window.zActWhy;if(_w)window.zActWhy=function(){const d=window.zDlg;
+  if(d)window.zDlg=function(o){try{const L=ndList(curK());if(L.length&&o&&typeof o.msg==='string'){const r=zAct352(),s=r2(L.reduce((q,x)=>q+x[1],0));
+    o.msg=o.msg.replace(/\n*= الفعلي:.*$/,'')+'\n• الجزء اللي مش عليك (المبلغ الفعلي):  '+N(s)+'\n'+L.map(x=>'     - '+x[0]+'  '+N(x[1])).join('\n')+'\n\n= الفعلي:  '+N(r.act)}}catch(e){console.error('455 why',e)}
+    return d.apply(this,arguments)};
+  try{return _w.apply(this,arguments)}finally{if(d)window.zDlg=d}}}catch(e){}
+
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.455',e)}
+/* ========== نهاية 2.21.455 ========== */
+
+/* ========== 2.21.456 · وقف الرعشة: شيل تأثير الزجاج (blur) وخلّي البارات لونها صافي ========== */
+try{XVER2='2.21.456';XVBUILD2='06/12/2026 - 02:45 م'}catch(e){}
+try{(function(){
+/* 1) مفيش blur في أي مكان */
+const css=document.createElement('style');css.id='z456css';css.textContent=`
+html body *,html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #sheet .sz{overscroll-behavior:contain}
+`;document.head.appendChild(css);
+
+/* 2) البارات الثابتة اللي كانت شفافة تبقى لونها صافي (عشان الكلام اللي تحتها ما يبانش) */
+const BG=[11,16,32];
+function solid(el){if(!el||el.nodeType!==1)return;const cs=getComputedStyle(el);
+  if(cs.position!=='fixed'&&cs.position!=='sticky')return;
+  const m=(cs.backgroundColor||'').match(/rgba?\(([^)]+)\)/);if(!m)return;
+  const p=m[1].split(',').map(x=>parseFloat(x));const a=p.length>3?p[3]:1;if(!(a>0.02&&a<0.92))return;
+  const r=el.getBoundingClientRect();if(r.width>=innerWidth*.9&&r.height>=innerHeight*.8)return;
+  const c=[0,1,2].map(i=>Math.round(p[i]*a+BG[i]*(1-a)));
+  el.style.setProperty('background-color','rgb('+c.join(',')+')','important')}
+function pass(root){try{(root||document.body).querySelectorAll('*').forEach(solid)}catch(e){console.error('456 pass',e)}}
+let tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>pass(),180)};
+(function w(){const sh=document.getElementById('sheet');if(!sh||!document.body)return setTimeout(w,400);
+  new MutationObserver(later).observe(sh,{childList:true,subtree:true});
+  new MutationObserver(later).observe(document.body,{childList:true});
+  pass()})();
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);later();return r}}catch(e){}
+})()}catch(e){console.error('fix 2.21.456',e)}
+/* ========== نهاية 2.21.456 ========== */
+
 /* نهاية fix.js */
 
 
