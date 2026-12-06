@@ -25829,6 +25829,126 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.464',e)}
 /* ========== نهاية 2.21.464 ========== */
 
+/* ========== 2.21.465 · الهيكل الموحد: الهيدر (🔔 شمال + 🏠 + الرجوع يمين) + زرار إيقاف الشكل الجديد + ?v3=off ========== */
+try{XVER2='2.21.465';XVBUILD2='06/12/2026 - 02:40 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+
+/* ---------- الإيقاف: اللينك + الإعداد + مفتاح لكل شاشة ---------- */
+const SK='z465off';
+try{const q=new URLSearchParams(location.search).get('v3');
+  if(q==='off')sessionStorage.setItem(SK,'1');else if(q==='on')sessionStorage.removeItem(SK)}catch(e){}
+const urlOff=()=>T(()=>sessionStorage.getItem(SK)==='1',false);
+const st=()=>{S.settings=S.settings||{};return S.settings};
+/* الباتشات الجاية بتسأل: V3on('home') / V3on('pmv') ... */
+window.V3on=function(scr){if(urlOff())return false;const s=T(()=>S.settings,{})||{};
+  if(s.v3===false)return false;if(scr&&(s.v3off||{})[scr])return false;return true};
+
+/* ---------- عناوين الشاشات ---------- */
+const TT={col:'التحصيلات',annual:'التحصيل السنوي',exps:'المصروفات',contacts:'العملاء',docs:'المستندات',reports:'التقارير',more:'المزيد',settings:'الإعدادات',pmv:'الحسابات',months:'الشهور',wallet:'المحفظة'};
+const title=v=>{const l=T(()=>L(v),'');return (l&&l!==v)?l:(TT[v]||'')};
+
+/* ---------- بناء الهيدر (مرة واحدة، والجرس نفسه بيتنقل مش بيتعمل من جديد) ---------- */
+function build(){const h=document.querySelector('body>header');if(!h)return null;
+  if(!document.getElementById('z465bk')){
+    const bk=document.createElement('button');bk.id='z465bk';bk.className='z465b';bk.type='button';bk.setAttribute('aria-label','رجوع');bk.textContent='→';bk.onclick=()=>{T(()=>goBack(),0)};
+    const t=document.createElement('b');t.id='z465t';
+    const Lw=document.createElement('div');Lw.id='z465L';
+    const hm=document.createElement('button');hm.id='z465hm';hm.className='z465b';hm.type='button';hm.setAttribute('aria-label','الرئيسية');hm.textContent='🏠';hm.onclick=()=>{T(()=>go('home'),0)};
+    Lw.appendChild(hm);
+    h.insertBefore(bk,h.firstChild);
+    const hdl=h.querySelector('.hdl');if(hdl)h.insertBefore(t,hdl.nextSibling);else h.appendChild(t);
+    h.appendChild(Lw);
+  }return h}
+
+function head(){const h=build();if(!h)return;
+  const on=V3on(),v=T(()=>view,'home'),bell=document.getElementById('bell'),Lw=document.getElementById('z465L');
+  document.body.classList.toggle('v3',on);
+  /* الجرس: في الشكل الجديد شمال جنب 🏠 · في القديم يرجع مكانه الأصلي */
+  if(bell&&Lw){if(on){if(bell.parentNode!==Lw)Lw.appendChild(bell)}
+    else if(h.firstChild!==bell)h.insertBefore(bell,h.firstChild)}
+  const home=v==='home';h.classList.toggle('z465in',on&&!home);
+  const t=document.getElementById('z465t'),tx=home?'':title(v);if(t&&t.textContent!==tx)t.textContent=tx;
+  if(v==='more')moreRow();
+}
+
+/* ---------- سطر "الشكل الجديد" في المزيد (ظاهر دايمًا حتى لو الشكل واقف) ---------- */
+function moreRow(){const m=document.getElementById('view');if(!m||document.getElementById('z465row'))return;
+  const d=document.createElement('div');d.id='z465row';d.onclick=()=>z465Panel();
+  d.innerHTML=`<span class="ic">🎨</span><div class="nm"><b>الشكل الجديد</b><small>${V3on()?'شغال':urlOff()?'واقف من اللينك':'واقف'}</small></div><span class="ch">‹</span>`;
+  m.insertBefore(d,m.firstChild)}
+
+/* ---------- لوحة المفاتيح ---------- */
+const SCR=[['home','🏠 الرئيسية'],['pmv','🏦 الحسابات'],['cc','💳 سداد الكريديت'],['col','💰 التحصيلات'],['exps','💸 المصروفات'],['forms','📝 الفورمات']];
+window.z465Panel=function(){let p=document.getElementById('z465p');
+  if(!p){p=document.createElement('div');p.id='z465p';document.body.appendChild(p)}
+  const s=T(()=>S.settings,{})||{},main=s.v3!==false,off=s.v3off||{},u=urlOff();
+  const sw=(k,onv,lbl,dis)=>`<div class="z465r${dis?' dis':''}" data-k="${k}"><span>${lbl}</span><i class="z465sw${onv?' on':''}"></i></div>`;
+  p.innerHTML=`<div class="bk"></div><div class="bd"><div class="hd"><b>🎨 الشكل الجديد</b><span class="x">✕</span></div>
+    ${u?`<div class="z465w"><span>⏸ واقف مؤقتًا من اللينك ?v3=off</span><button data-a="url">شغّله تاني</button></div>`:''}
+    ${sw('main',main,'الشكل الجديد في البرنامج كله')}
+    <div class="lb">كل شاشة لوحدها</div>
+    ${SCR.map(([k,l])=>sw(k,!off[k],l,!main)).join('')}
+    <small class="nt">لو حاجة باظت: اقفل المفتاح وكل حاجة ترجع زي ما كانت، أو افتح البرنامج بـ ?v3=off</small></div>`;
+  p.classList.add('on');
+  p.onclick=e=>{const el=e.target;
+    if(el.classList.contains('bk')||el.classList.contains('x')){p.classList.remove('on');return}
+    if(el.dataset&&el.dataset.a==='url'){T(()=>sessionStorage.removeItem(SK),0);done();return}
+    const r=el.closest('.z465r');if(!r||r.classList.contains('dis'))return;
+    const k=r.dataset.k,ss=st();
+    if(k==='main')ss.v3=(ss.v3===false);
+    else{ss.v3off=ss.v3off||{};if(ss.v3off[k])delete ss.v3off[k];else ss.v3off[k]=true}
+    done()};
+  function done(){T(()=>save(),0);T(()=>render(),0);head();z465Panel()}
+};
+
+/* ---------- ربط الهيدر بكل رسم ---------- */
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{head()}catch(e){console.error('465 head',e)}return x};
+
+/* ---------- الشكل ---------- */
+const css=document.createElement('style');css.id='z465css';css.textContent=`
+#z465bk,#z465t,#z465L{display:none}
+body.v3>header{display:flex!important;align-items:center!important;gap:8px;direction:rtl;min-height:56px}
+body.v3>header #z465L{display:flex;align-items:center;gap:8px;margin-inline-start:auto;order:9}
+body.v3>header .z465b,body.v3>header #bell{width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:17px;color:#DDE3F0;padding:0;margin:0;flex:0 0 40px;cursor:pointer;position:relative!important;left:auto!important;right:auto!important;top:auto!important}
+body.v3>header:not(.z465in) #z465hm{display:none}
+body.v3>header.z465in #z465bk{display:flex}
+body.v3>header.z465in .hdl{display:none!important}
+body.v3>header.z465in #z465t{display:block;font-size:17px;font-weight:700;color:#E8ECF5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* الرجوع والعنوان بقوا في الهيدر · لحد ما شاشة الحسابات تتقلب */
+body.v3 main#view .zpa .zpa-hd>.zpa-ib:first-child,body.v3 main#view .zpa .zpa-hd>b{visibility:hidden}
+
+#z465row{display:flex;align-items:center;gap:12px;background:#141B2D;border-radius:18px;padding:10px 14px;min-height:56px;margin:0 0 12px;cursor:pointer;direction:rtl;color:#E8ECF5}
+#z465row .ic{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:#16302F;display:flex;align-items:center;justify-content:center;font-size:16px}
+#z465row .nm{flex:1;min-width:0}#z465row .nm b{display:block;font-size:15px}
+#z465row .nm small{display:block;font-size:12px;color:#9AA3B8}#z465row .ch{color:#8A93A8}
+
+#z465p{position:fixed;inset:0;z-index:9990;display:none;direction:rtl}
+#z465p.on{display:block}
+#z465p .bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#z465p .bd{position:absolute;left:0;right:0;bottom:0;background:#141B2D;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));color:#E8ECF5;max-height:85vh;overflow:auto}
+#z465p .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#z465p .hd b{font-size:16px}
+#z465p .x{width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#z465p .z465r{display:flex;align-items:center;justify-content:space-between;background:#0B1020;border-radius:12px;padding:12px 14px;margin-bottom:6px;cursor:pointer;font-size:14px}
+#z465p .z465r *{pointer-events:none}
+#z465p .z465r.dis{opacity:.4}
+#z465p .lb{font-size:12px;color:#8A93A8;margin:12px 4px 6px}
+#z465p .z465sw{width:42px;height:24px;border-radius:999px;background:#2A3247;position:relative;flex:0 0 42px}
+#z465p .z465sw::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#8A93A8;transition:.15s}
+#z465p .z465sw.on{background:#1E6B5C}
+#z465p .z465sw.on::after{right:21px;background:#5ED3C1}
+#z465p .z465w{background:#2D2616;color:#E3B341;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+#z465p .z465w button{background:#E3B341;color:#141B2D;border:0;border-radius:999px;padding:6px 12px;font-weight:700;font-family:inherit}
+#z465p .nt{display:block;color:#8A93A8;font-size:11.5px;margin-top:10px;line-height:1.6}
+`;document.head.appendChild(css);
+
+try{head()}catch(e){}
+if(urlOff())setTimeout(()=>T(()=>toast('الشكل القديم · ?v3=off'),0),1200);
+})()}catch(e){console.error('fix 2.21.465',e)}
+/* ========== نهاية 2.21.465 ========== */
+
 /* نهاية fix.js */
 
 
