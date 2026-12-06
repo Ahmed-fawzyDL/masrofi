@@ -26597,6 +26597,53 @@ try{fit()}catch(e){}setTimeout(()=>{try{scan()}catch(e){}},800);
 })()}catch(e){console.error('fix 2.21.474',e)}
 /* ========== نهاية 2.21.474 ========== */
 
+/* ========== 2.21.475 · الرئيسية الجديدة من غير تصغير ولا قفل سكرول (367/375 للقديمة بس) + ألوان تصميم أ (ليلي) هي الأساسية ========== */
+try{XVER2='2.21.475';XVBUILD2='06/12/2026 - 05:05 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false);
+
+/* ---------- 1) علامة على الرئيسية الجديدة بس ---------- */
+function mark(){const y=T(()=>view,'')==='home'&&T(()=>V3on('home'),false);
+  document.documentElement.classList.toggle('z475h',y);document.body.classList.toggle('z475h',y);
+  if(y){const vw=document.getElementById('view');if(vw){if(vw.style.zoom)vw.style.zoom='';[...vw.children].forEach(c=>{if(c.style.zoom)c.style.zoom=''})}}}
+
+/* ---------- 2) ألوان أ: ليلي + نعناعي ---------- */
+const MINT={bg:'#0A0E1A',card:'#131A2B',in:'#1A2235',hero:'#131A2B',heroIn:'#0A0E1A',heroT:'#EEF1F7',heroS:'#8C96AB',txt:'#EEF1F7',mut:'#8C96AB',acc:'#3DDC97',accT:'#0A0E1A',acc2:'#3DDC97',ring:'#3DDC97',ringBg:'#0A0E1A',dot:'#FF4D5E',navI:'#6B7590',pos:'#3DDC97',neg:'#FF8A7A',warn:'#F2C14E',cr:'#B3A9FF',line:'#1E2740',sheet:'#10162A',
+  q1:'#163A2E',q1f:'#3DDC97',q2:'#3A1D1B',q2f:'#FF8A7A',q3:'#2E2614',q3f:'#F2C14E',q4:'#1A2744',q4f:'#7FA6F0'};
+/* مرة واحدة: إنت طلبت ألوان أ تبقى الأساسية */
+try{if(S&&S.settings&&!S.settings.z475m){S.settings.z475m=1;S.settings.v3theme='mint';save()}}catch(e){}
+const isMint=()=>{const k=T(()=>S.settings.v3theme,'mint');return !k||k==='mint'};
+/* 467 بيعرف بنفسجي وهادي بس · هنا بنصلّح العلامة بعده */
+function theme(){if(!on()||!isMint())return;document.body.dataset.v3th='mint';
+  const m=document.querySelector('meta[name=theme-color]');if(m&&m.content!==MINT.bg)m.content=MINT.bg}
+
+/* "ليلي" في اختيار الألوان */
+const _p=window.z465Panel;
+window.z465Panel=function(){if(_p)_p.apply(this,arguments);try{const sg=document.querySelector('#z467th .z467seg');if(!sg||sg.querySelector('[data-t="mint"]'))return;
+  const s=document.createElement('span');s.dataset.t='mint';s.innerHTML=`<i style="background:${MINT.acc}"></i>ليلي`;sg.insertBefore(s,sg.firstChild);
+  if(isMint()){sg.querySelectorAll('span').forEach(x=>x.classList.remove('on'));s.classList.add('on')}}catch(e){console.error('475 panel',e)}};
+
+/* ---------- الشكل ---------- */
+const v=MINT;
+const css=document.createElement('style');css.id='z475css';css.textContent=`
+/* التصغير: أقوى من 367 و368 و369 و375 (4 ids) */
+html body.z475h main#view#view#view#view{zoom:1!important}
+html body.z475h main#view#view#view#view>*{zoom:1!important}
+/* السكرول: أقوى من قفل 372 و375 · والعرض يفضل مقصوص من الجنب بس */
+html.z475h.z475h,html.z475h.z475h body{overflow-y:visible!important;overflow-x:clip!important;overscroll-behavior:auto!important}
+html body.v3t[data-v3th="mint"]{--c-bg:${v.bg};--c-card:${v.card};--c-in:${v.in};--c-hero:${v.hero};--c-hero-in:${v.heroIn};--c-hero-t:${v.heroT};--c-hero-s:${v.heroS};--c-txt:${v.txt};--c-mut:${v.mut};--c-acc:${v.acc};--c-acc-t:${v.accT};--c-acc2:${v.acc2};--c-ring:${v.ring};--c-ring-bg:${v.ringBg};--c-dot:${v.dot};--c-nav-i:${v.navI};--c-pos:${v.pos};--c-neg:${v.neg};--c-warn:${v.warn};--c-cr:${v.cr};--c-line:${v.line};--c-sheet:${v.sheet};--q1:${v.q1};--q1f:${v.q1f};--q2:${v.q2};--q2f:${v.q2f};--q3:${v.q3};--q3f:${v.q3f};--q4:${v.q4};--q4f:${v.q4f};--c-hero-neg:${v.neg};--c-hero-pos:${v.pos};--c-hero-warn:${v.warn}}
+/* الكارت الكبير: كحلي بخط نعناعي رفيع فوق */
+html body.v3t[data-v3th="mint"] .v3-hero{box-shadow:inset 0 2px 0 var(--c-acc)}
+html body.v3t[data-v3th="mint"] main#view .z473 .z473-eye{color:var(--c-acc)}
+`;document.head.appendChild(css);
+
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{theme();mark()}catch(e){console.error('475',e)}return x};
+try{render()}catch(e){try{theme();mark()}catch(_){}}
+})()}catch(e){console.error('fix 2.21.475',e)}
+/* ========== نهاية 2.21.475 ========== */
+
 /* نهاية fix.js */
 
 
