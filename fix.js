@@ -26842,6 +26842,26 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.479',e)}
 /* ========== نهاية 2.21.479 ========== */
 
+/* ========== 2.21.480 · ألوان تصميم أ زي الرسمة بالظبط: الكارت الكبير كحلي بخط نعناعي + مفيش بنفسجي في أي حتة ========== */
+try{XVER2='2.21.480';XVBUILD2='06/12/2026 - 06:05 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+
+/* الكارت الكبير يرجع زي رسمة أ (478 بيشيل النيلي لوحده لما ده يتغير) */
+try{if(S&&S.settings&&S.settings.v3hero!=='a'){S.settings.v3hero='a';if(S.settings.v3theme==='violet')S.settings.v3theme='mint';save()}}catch(e){}
+
+/* "بنفسجي" يتشال من اختيار الألوان */
+const _p=window.z465Panel;
+window.z465Panel=function(){if(_p)_p.apply(this,arguments);try{const v=document.querySelector('#z467th [data-t="violet"]');if(v)v.remove()}catch(e){}};
+
+const css=document.createElement('style');css.id='z480css';css.textContent=`
+/* أيقونة الكريديت أزرق بدل البنفسجي */
+html body.v3t[data-v3th="mint"]{--c-cr:#7FA6F0}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.480',e)}
+/* ========== نهاية 2.21.480 ========== */
+
 /* نهاية fix.js */
 
 
