@@ -26973,6 +26973,26 @@ ${P} .z482e b{font-size:15px;color:var(--c-txt,#EEF1F7)}
 })()}catch(e){console.error('fix 2.21.482',e)}
 /* ========== نهاية 2.21.482 ========== */
 
+/* ========== 2.21.483 · الكارت الكبير نعناعي أغمق وأهدى (الدرجة 3) + الدوس عليه مش بيفتح التقرير (الناتج والتحصيلات والمصروفات بقوا في +) ========== */
+try{XVER2='2.21.483';XVBUILD2='06/12/2026 - 06:45 م'}catch(e){}
+try{(function(){
+/* الكارت الكبير: من غير onclick · العين جواه زي ما هي */
+function calm(){const h=document.querySelector('#view .z473 .z473-hero');if(h&&h.hasAttribute('onclick')){h.removeAttribute('onclick');h.style.cursor='default'}}
+
+const H='html body.v3t[data-v3th="mint"].z481m.z481m';
+const css=document.createElement('style');css.id='z483css';css.textContent=`
+/* الدرجة 3: نعناعي أغمق وأهدى · الكلام فاتح */
+${H}{--c-hero:#173F35;--c-hero-in:#0F2C25;--c-hero-t:#EEF1F7;--c-hero-s:#9CC9B7;--c-hero-neg:#FF9A8C}
+${H} main#view .z473 .z473-eye{background:#0F2C25;color:#3DDC97}
+${H} main#view .z473 .z473-io small{color:#9CC9B7}
+`;document.head.appendChild(css);
+
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{calm()}catch(e){}return x};
+try{calm()}catch(e){}
+})()}catch(e){console.error('fix 2.21.483',e)}
+/* ========== نهاية 2.21.483 ========== */
+
 /* نهاية fix.js */
 
 
