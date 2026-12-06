@@ -26008,6 +26008,103 @@ try{fixHead()}catch(e){}
 })()}catch(e){console.error('fix 2.21.466',e)}
 /* ========== نهاية 2.21.466 ========== */
 
+/* ========== 2.21.467 · الشكل الموحد: الألوان + خط Alexandria + ثيم بنفسجي وهادي + القطع المشتركة + الهيدر القديم يرجع ========== */
+try{XVER2='2.21.467';XVBUILD2='06/12/2026 - 03:25 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const st=()=>{S.settings=S.settings||{};return S.settings};
+
+/* ---------- الإيقاف: V3all = الشكل الجديد شغال ولا لأ · V3on('home') = شاشة معينة ---------- */
+/* V3on() من غير شاشة بقت false: كده 465 و466 بيسيبوا الهيدر القديم زي ما هو (من غير تكرار) */
+const _on=window.V3on;
+window.V3all=function(){return _on?_on():true};
+window.V3on=function(scr){if(scr===undefined)return false;return _on?_on(scr):false};
+
+/* ---------- الثيمات ---------- */
+const TH={
+ violet:{n:'بنفسجي',bg:'#100C1F',card:'#1A1430',in:'#211A38',hero:'#6D5BF6',heroIn:'#5847D9',heroT:'#FFFFFF',heroS:'#E4DEFF',txt:'#F3F0FF',mut:'#9C92C9',acc:'#6D5BF6',accT:'#FFFFFF',acc2:'#C9BFFF',ring:'#FFD166',ringBg:'#2C2350',dot:'#FF5C7A',navI:'#6E6496',pos:'#5EF0A6',neg:'#FF8FA3',warn:'#FFD166',cr:'#B3A9FF',line:'#241D3D',sheet:'#18122C',
+  q1:'#1E4D3A',q1f:'#5EF0A6',q2:'#4D1E2B',q2f:'#FF8FA3',q3:'#4A3A12',q3f:'#FFD166',q4:'#173A4D',q4f:'#6CD4FF'},
+ calm:{n:'هادي',bg:'#17171B',card:'#202025',in:'#222227',hero:'#2A2A31',heroIn:'#33333B',heroT:'#ECE7DF',heroS:'#8E897F',txt:'#ECE7DF',mut:'#8E897F',acc:'#ECE7DF',accT:'#17171B',acc2:'#ECE7DF',ring:'#E8A25C',ringBg:'#2C2C33',dot:'#E8A25C',navI:'#6F6A62',pos:'#B6D98A',neg:'#E89A8C',warn:'#E8A25C',cr:'#C4B5E8',line:'#2A2A30',sheet:'#1C1C21',
+  q1:'#26301E',q1f:'#B6D98A',q2:'#332522',q2f:'#E89A8C',q3:'#33291C',q3f:'#E8A25C',q4:'#222B31',q4f:'#9CC3D9'}
+};
+const th=()=>{const k=T(()=>S.settings.v3theme,'violet');return TH[k]?k:'violet'};
+window.V3theme=()=>TH[th()];
+
+/* ---------- الخط والأيقونات ---------- */
+const lnk=(id,href)=>{try{if(document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href=href;document.head.appendChild(l)}catch(e){}};
+lnk('z467f','https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap');
+lnk('z467i','https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css');
+
+/* ---------- المتغيرات + القطع المشتركة ---------- */
+const vars=k=>{const t=TH[k];return `html body.v3t[data-v3th="${k}"]{--c-bg:${t.bg};--c-card:${t.card};--c-in:${t.in};--c-hero:${t.hero};--c-hero-in:${t.heroIn};--c-hero-t:${t.heroT};--c-hero-s:${t.heroS};--c-txt:${t.txt};--c-mut:${t.mut};--c-acc:${t.acc};--c-acc-t:${t.accT};--c-acc2:${t.acc2};--c-ring:${t.ring};--c-ring-bg:${t.ringBg};--c-dot:${t.dot};--c-nav-i:${t.navI};--c-pos:${t.pos};--c-neg:${t.neg};--c-warn:${t.warn};--c-cr:${t.cr};--c-line:${t.line};--c-sheet:${t.sheet};--q1:${t.q1};--q1f:${t.q1f};--q2:${t.q2};--q2f:${t.q2f};--q3:${t.q3};--q3f:${t.q3f};--q4:${t.q4};--q4f:${t.q4f}}`};
+const B='html body.v3t';
+const css=document.createElement('style');css.id='z467css';css.textContent=Object.keys(TH).map(vars).join('\n')+`
+${B}{background:var(--c-bg)!important;font-family:'Alexandria',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif!important}
+${B} :is(input,select,textarea,button){font-family:inherit!important}
+/* القطع المشتركة · كل شاشة جديدة بتستخدمها */
+${B} .v3-scr{direction:rtl;color:var(--c-txt);padding-bottom:96px}
+${B} .v3-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 14px}
+${B} .v3-hd>b,${B} .v3-ttl{font-size:19px;font-weight:700;color:var(--c-txt)}
+${B} .v3-hdl{display:flex;align-items:center;gap:8px}
+${B} .v3-ib{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--c-in);color:var(--c-acc2);display:flex;align-items:center;justify-content:center;font-size:19px;position:relative;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${B} .v3-badge{position:absolute;top:-3px;left:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--c-dot);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+${B} .v3-chip{height:40px;padding:0 14px;border-radius:999px;background:var(--c-in);color:var(--c-acc2);display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;cursor:pointer}
+${B} .v3-hero{background:var(--c-hero);color:var(--c-hero-t);border-radius:30px 30px 30px 10px;padding:18px;margin-bottom:12px}
+${B} .v3-hero small{color:var(--c-hero-s);font-size:12.5px}
+${B} .v3-big{direction:ltr;text-align:right;font-size:38px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.2}
+${B} .v3-big em{font-style:normal;font-size:20px;color:var(--c-hero-s)}
+${B} .v3-in{background:var(--c-hero-in);border-radius:16px;padding:8px 12px}
+${B} .v3-card{background:var(--c-card);border-radius:24px;padding:14px;color:var(--c-txt)}
+${B} .v3-lb{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--c-mut);margin:14px 6px 7px}
+${B} .v3-g>*{background:var(--c-card);border-radius:6px;margin-bottom:2px}
+${B} .v3-g>*:first-child{border-radius:20px 20px 6px 6px}
+${B} .v3-g>*:last-child{border-radius:6px 6px 20px 20px;margin-bottom:0}
+${B} .v3-g>*:only-child{border-radius:20px}
+${B} .v3-row{display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:58px;cursor:pointer}
+${B} .v3-row:active{filter:brightness(1.15)}
+${B} .v3-ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px}
+${B} .v3-num{direction:ltr;font-variant-numeric:tabular-nums;font-weight:700}
+${B} .v3-mut{color:var(--c-mut)}${B} .v3-pos{color:var(--c-pos)}${B} .v3-neg{color:var(--c-neg)}${B} .v3-warn{color:var(--c-warn)}
+${B} .v3-q1{background:var(--q1);color:var(--q1f)}${B} .v3-q2{background:var(--q2);color:var(--q2f)}${B} .v3-q3{background:var(--q3);color:var(--q3f)}${B} .v3-q4{background:var(--q4);color:var(--q4f)}
+${B} .v3-btn{height:48px;border-radius:16px;border:0;background:var(--c-acc);color:var(--c-acc-t);font-size:15px;font-weight:700;padding:0 18px;cursor:pointer}
+/* اختيار الألوان في لوحة الشكل الجديد */
+#z465p .z467seg{display:flex;gap:6px;margin-bottom:6px}
+#z465p .z467seg span{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#0B1020;border-radius:12px;padding:11px 0;font-size:13.5px;cursor:pointer;border:1.5px solid transparent}
+#z465p .z467seg span.on{border-color:#C9BFFF;font-weight:700}
+#z465p .z467seg i{width:14px;height:14px;border-radius:50%;display:inline-block}
+`;document.head.appendChild(css);
+
+/* ---------- تطبيق الشكل على الصفحة ---------- */
+function apply(){const b=document.body;if(!b)return;const on=V3all(),k=th();
+  b.classList.toggle('v3t',on);if(on)b.dataset.v3th=k;else delete b.dataset.v3th;
+  try{const m=document.querySelector('meta[name=theme-color]');if(m){
+    if(on){if(!m.dataset.z467o)m.dataset.z467o=m.content;m.content=TH[k].bg}
+    else if(m.dataset.z467o){m.content=m.dataset.z467o;delete m.dataset.z467o}}}catch(e){}
+  /* حالة السطر في المزيد (465 بقى بيقرا V3on() = false) */
+  const sm=document.querySelector('#z465row .nm small');
+  if(sm){const tx=V3all()?'شغال · '+TH[k].n:T(()=>sessionStorage.getItem('z465off')==='1',false)?'واقف من اللينك':'واقف';if(sm.textContent!==tx)sm.textContent=tx}
+}
+
+/* ---------- اختيار الثيم في اللوحة ---------- */
+const _p=window.z465Panel;
+window.z465Panel=function(){if(_p)_p.apply(this,arguments);try{
+  const bd=document.querySelector('#z465p .bd');if(!bd)return;
+  const old=document.getElementById('z467th');if(old)old.remove();
+  const x=document.createElement('div');x.id='z467th';const cur=th();
+  x.innerHTML=`<div class="lb">الألوان</div><div class="z467seg">${Object.keys(TH).map(k=>`<span data-t="${k}" class="${k===cur?'on':''}"><i style="background:${TH[k].hero}"></i>${TH[k].n}</span>`).join('')}</div>`;
+  x.onclick=e=>{e.stopPropagation();const s=e.target.closest('[data-t]');if(!s)return;
+    st().v3theme=s.dataset.t;T(()=>save(),0);apply();T(()=>render(),0);z465Panel()};
+  const first=bd.querySelector('.z465r');
+  if(first&&first.nextSibling)bd.insertBefore(x,first.nextSibling);else bd.appendChild(x);
+}catch(e){console.error('467 panel',e)}};
+
+/* ---------- بعد كل رسم ---------- */
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{apply()}catch(e){console.error('467 apply',e)}return x};
+try{render()}catch(e){try{apply()}catch(_){}}
+})()}catch(e){console.error('fix 2.21.467',e)}
+/* ========== نهاية 2.21.467 ========== */
+
 /* نهاية fix.js */
 
 
