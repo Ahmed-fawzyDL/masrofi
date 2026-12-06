@@ -25949,6 +25949,65 @@ if(urlOff())setTimeout(()=>T(()=>toast('الشكل القديم · ?v3=off'),0),
 })()}catch(e){console.error('fix 2.21.465',e)}
 /* ========== نهاية 2.21.465 ========== */
 
+/* ========== 2.21.466 · تصليح الهيدر الموحد (الجرس والرجوع والعنوان مش ظاهرين) + تقرير مؤقت للهيدر ========== */
+try{XVER2='2.21.466';XVBUILD2='06/12/2026 - 02:55 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const $i=id=>document.getElementById(id);
+/* كل الخصائص اللي بنحطها · عشان نشيلها بالظبط لما الشكل الجديد يتقفل */
+const KS=['display','visibility','opacity','order','position','left','right','top','transform','width','height','margin','flex-direction','direction','align-items','justify-content','overflow','gap','margin-inline-start','color','font-size'];
+const imp=(el,o)=>{if(!el)return;for(const k in o)el.style.setProperty(k,o[k],'important')};
+const clr=el=>{if(!el)return;KS.forEach(k=>el.style.removeProperty(k))};
+
+/* ---------- الهيدر: الشكل على العناصر نفسها (أقوى من أي CSS قديم) ---------- */
+function fixHead(){const h=document.querySelector('body>header');if(!h)return;
+  const on=T(()=>V3on(),false),inn=h.classList.contains('z465in');
+  const bk=$i('z465bk'),t=$i('z465t'),Lw=$i('z465L'),hm=$i('z465hm'),bell=$i('bell'),hdl=h.querySelector('.hdl');
+  [bk,t,Lw,hm,bell,hdl,h].forEach(clr);
+  if(!on)return; /* الشكل القديم: نسيب كل حاجة زي ما كانت */
+  const btn={display:'flex',visibility:'visible',opacity:'1',position:'relative',left:'auto',right:'auto',top:'auto',transform:'none',width:'40px',height:'40px',margin:'0'};
+  imp(h,{display:'flex','flex-direction':'row',direction:'rtl','align-items':'center','justify-content':'flex-start',visibility:'visible',overflow:'visible'});
+  imp(Lw,{display:'flex',visibility:'visible',opacity:'1','margin-inline-start':'auto',order:'9','align-items':'center',gap:'8px'});
+  imp(bell,btn);
+  if(inn){imp(bk,{...btn,order:'1'});imp(t,{display:'block',visibility:'visible',opacity:'1',order:'2',color:'#E8ECF5','font-size':'17px'});imp(hm,btn);if(hdl)imp(hdl,{display:'none'})}
+  else{imp(bk,{display:'none'});imp(t,{display:'none'});imp(hm,{display:'none'});if(hdl)imp(hdl,{visibility:'visible',order:'1'})}
+  /* سطر "الشكل الجديد" في المزيد */
+  const rb=document.querySelector('#z465row .nm b');if(rb)imp(rb,{display:'block',visibility:'visible',opacity:'1',color:'#E8ECF5','font-size':'15px'});
+}
+
+/* بعد كل رسم + مرة كمان بعد ما أي كود قديم يخلص */
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{fixHead();requestAnimationFrame(()=>{try{fixHead()}catch(e){}})}catch(e){console.error('466 head',e)}return x};
+
+/* ---------- تقرير مؤقت للهيدر (هيتشال بعد ما نخلص) ---------- */
+const fb=s=>{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('اتنسخ التقرير ✓')}catch(e){}a.remove()};
+const cp=s=>{try{navigator.clipboard.writeText(s).then(()=>toast('اتنسخ التقرير ✓'),()=>fb(s))}catch(e){fb(s)}};
+const ds=el=>{if(!el)return 'null';const c=getComputedStyle(el),r=el.getBoundingClientRect(),cn=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().replace(/\s+/g,'.'):'';
+  return `${el.tagName.toLowerCase()}${el.id?'#'+el.id:''}${cn} | d=${c.display} v=${c.visibility} o=${c.opacity} pos=${c.position} ord=${c.order} | ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} | in=${el.parentNode?(el.parentNode.id||el.parentNode.tagName):''}`};
+window.z466Rep=function(){const h=document.querySelector('body>header'),L=[];
+  L.push('ver='+T(()=>XVER2,'')+' view='+T(()=>view,'')+' V3on='+T(()=>V3on(),'?')+' body='+document.body.className+' w='+innerWidth);
+  L.push('--- header');L.push(ds(h));
+  if(h)h.querySelectorAll(':scope>*,:scope>*>*').forEach(e=>L.push('  '+ds(e)));
+  L.push('--- bell');L.push(ds($i('bell')));
+  L.push('--- 🏠');[...document.querySelectorAll('body *')].filter(e=>!e.children.length&&(e.textContent||'').trim()==='🏠').forEach(e=>L.push(ds(e)));
+  L.push('--- more row');L.push(ds(document.querySelector('#z465row .nm b')));
+  L.push('--- css rules');let n=0;
+  [...document.styleSheets].forEach(ss=>{let rs;try{rs=ss.cssRules}catch(e){return}if(!rs)return;
+    [...rs].forEach(r=>{if(n>80||!r.selectorText)return;if(/header|#bell|\.hdl|#z465/.test(r.selectorText)&&/display|visibility|opacity|position/.test(r.style.cssText)){n++;
+      L.push(`[${(ss.ownerNode&&ss.ownerNode.id)||'?'}] ${r.selectorText.slice(0,160)} { ${r.style.cssText.slice(0,160)} }`)}})});
+  cp(L.join('\n'))};
+
+/* زرار التقرير في لوحة الشكل الجديد */
+const _p=window.z465Panel;
+if(_p)window.z465Panel=function(){_p.apply(this,arguments);try{const bd=document.querySelector('#z465p .bd');
+  if(bd&&!document.getElementById('z466rep')){const d=document.createElement('div');d.id='z466rep';d.textContent='📋 نسخ تقرير الهيدر (مؤقت)';
+    d.style.cssText='text-align:center;color:#5ED3C1;font-size:13px;padding:12px 0 2px;cursor:pointer';
+    d.onclick=e=>{e.stopPropagation();z466Rep()};bd.appendChild(d)}}catch(e){console.error('466 panel',e)}};
+
+try{fixHead()}catch(e){}
+})()}catch(e){console.error('fix 2.21.466',e)}
+/* ========== نهاية 2.21.466 ========== */
+
 /* نهاية fix.js */
 
 
