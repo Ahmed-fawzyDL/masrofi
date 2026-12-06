@@ -25797,6 +25797,38 @@ try{if(T(()=>view,'')==='pmv')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.463',e)}
 /* ========== نهاية 2.21.463 ========== */
 
+/* ========== 2.21.464 · تصليح شاشة الحسابات (الأسامي من اليمين + من غير زراير الفلتر) + خط أتقل في البرنامج كله ========== */
+try{XVER2='2.21.464';XVBUILD2='06/12/2026 - 05:30 م'}catch(e){}
+try{(function(){
+/* أوزان خط Cairo التقيلة */
+try{if(!document.getElementById('z464f')){const l=document.createElement('link');l.id='z464f';l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap';document.head.appendChild(l)}}catch(e){}
+const V='html body main#view .zpa';
+const css=document.createElement('style');css.id='z464css';css.textContent=`
+/* الخط في البرنامج كله */
+html body{font-weight:500!important;-webkit-font-smoothing:antialiased}
+html body :is(input,select,textarea,button){font-weight:500}
+html body :is(b,strong,h1,h2,h3){font-weight:700}
+html body small{font-weight:500}
+
+/* شاشة الحسابات */
+${V} .zpa-ac{display:none!important}
+${V} .zpa-it{display:flex!important;flex-direction:row!important;direction:rtl!important}
+${V} .zpa-nm{flex:1 1 auto!important;min-width:0!important;direction:rtl!important;text-align:right!important}
+${V} .zpa-nm b,${V} .zpa-nm small{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important}
+${V} .zpa-nm small span{unicode-bidi:isolate}
+${V} .zpa-v{flex:0 0 auto!important;margin-inline-start:auto!important;text-align:left!important;font-weight:700!important}
+${V} .zpa-v small{text-align:left!important}
+${V} .zpa-nm b{font-size:15px!important;font-weight:700!important}
+${V} .zpa-nm small{font-size:12px!important;color:#9AA3B8!important}
+${V} .zpa-lb{font-weight:600!important}
+${V} .zpa-big{font-weight:800!important}
+${V} .zpa-tr b{font-weight:700!important;font-size:14.5px!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.464',e)}
+/* ========== نهاية 2.21.464 ========== */
+
 /* نهاية fix.js */
 
 
