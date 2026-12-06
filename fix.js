@@ -24337,6 +24337,40 @@ ${P} #zform .zhero #z445t{text-align:center!important;font-size:12.5px!important
 })()}catch(e){console.error('fix 2.21.445',e)}
 /* ========== نهاية 2.21.445 ========== */
 
+/* ========== 2.21.446 · تصليحات 445: المعاملة مرة واحدة في التحصيل + الإجمالي في رسالة الحالة + من غير خيارات إضافية فاضية + المعاملة من اليمين ========== */
+try{XVER2='2.21.446';XVBUILD2='06/12/2026 - 11:05 ص'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s);
+const FF=()=>{try{return F}catch(e){return null}};
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+
+/* ---------- 1) رسالة «الحالة»: المبلغ بالإكرامية ---------- */
+try{const _ask=ask;ask=function(t,msg){try{const f=FF();
+  if(t==='الحالة'&&f&&f.type==='exp'&&f.zp&&typeof msg==='string'){const tp=+f.zp.tip||0,a=PN(($1('#sheet #f-amt')||{}).value)||PN(f.amount);
+    if(tp>0&&a>0){const A=num(r2(a)),T=num(r2(a+tp));if(msg.indexOf(A)>=0)arguments[1]=msg.replace(A,T)}}}catch(e){console.error('446 ask',e)}
+  return _ask.apply(this,arguments)}}catch(e){console.error('446 ask wrap',e)}
+
+/* ---------- 2) «خيارات إضافية» تستخبى لو مفيهاش حاجة ---------- */
+function more(){const d=$1('#sheet.open .sz #zform details.zc-more');if(!d)return;
+  const has=[...d.children].some(c=>{if(c.tagName==='SUMMARY')return false;
+    if(c.style.getPropertyValue('display')==='none'||getComputedStyle(c).display==='none')return false;
+    return !!((c.textContent||'').trim()||c.querySelector('input,select,button,img,svg'))});
+  if(d.classList.contains('z446h')===has)d.classList.toggle('z446h',!has)}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  new MutationObserver(()=>{try{more()}catch(e){}}).observe(sh,{childList:true,subtree:true});try{more()}catch(e){}})();
+
+/* ---------- 3) الشكل ---------- */
+const P='html body #sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz',Q='html body #sheet#sheet#sheet#sheet#sheet';
+const css=document.createElement('style');css.id='z446css';css.textContent=`
+${P} #zform:has(#z445n) label:has(#f-n){display:none!important}
+${P} #zform details.zc-more.z446h{display:none!important}
+${Q} :is(input#z445in,input#z433in,input[id$="-n"],.z355r input){direction:rtl!important;text-align:right!important;text-align-last:right!important;unicode-bidi:normal!important}
+${Q} :is(input#z445in,input#z433in,input[id$="-n"],.z355r input)::placeholder{text-align:right!important}
+${P} #z445n input#z445in{text-align:right!important}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.446',e)}
+/* ========== نهاية 2.21.446 ========== */
+
 /* نهاية fix.js */
 
 
