@@ -27546,6 +27546,65 @@ try{if(T(()=>view,'')==='pmv')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.491',e)}
 /* ========== نهاية 2.21.491 ========== */
 
+/* ========== 2.21.492 · خط Alexandria في الشكل الجديد كله (بدل Cairo بتاع 441) + رسالة قبل إخفاء المبالغ (سيبها 5 دقايق) + المبالغ تفضل ظاهرة وانت بتتنقل ========== */
+try{XVER2='2.21.492';XVBUILD2='07/12/2026 - 01:15 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false)===true;
+const ic=k=>T(()=>V3ic(k),'');
+
+/* ---------- 1) الخط والتقل (أقوى من 441 و464 · في الشكل الجديد بس) ---------- */
+const css=document.createElement('style');css.id='z492css';css.textContent=`
+html body.v3t *:not(#z2a):not(#z2b):not(#z2c):not(#z2d):not(.ti){font-family:'Alexandria',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif!important}
+html body.v3t{font-weight:400!important}
+html body.v3t :is(b,strong,h1,h2,h3){font-weight:500}
+#z492d{display:none;position:fixed;inset:0;z-index:2147483550;direction:rtl;font-family:inherit}
+#z492d.on{display:block}
+#z492d .z492bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#z492d .z492bx{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--c-card,#131A2B);color:var(--c-txt,#E8ECF4);border-radius:22px;padding:18px 16px;text-align:center}
+#z492d .z492ic{width:48px;height:48px;border-radius:16px;background:var(--c-in,#1A2235);color:var(--c-acc,#3DDC97);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px}
+#z492d .z492ic svg{width:1em;height:1em;display:block}
+#z492d b{display:block;font-size:16px;font-weight:500}
+#z492d small{display:block;font-size:12.5px;color:var(--c-mut,#8B94A8);margin:6px 0 16px}
+#z492d button{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-family:inherit;font-size:14.5px;cursor:pointer;margin:0}
+#z492d button[data-a="h"]{background:var(--c-acc,#3DDC97);color:var(--c-acc-t,#0A0E1A);font-weight:500}
+#z492d button[data-a="k"]{background:var(--c-in,#1A2235);color:var(--c-txt,#E8ECF4);margin-top:8px}
+`;document.head.appendChild(css);
+
+/* ---------- 2) المبالغ: نظام واحد للرئيسية (SHOWAMT) والأرصدة (XBALOK) ---------- */
+const MIN1=60000,MIN5=300000;
+const shown=()=>T(()=>SHOWAMT,false)===true||T(()=>XBALOK,false)===true;
+let DL=0,SINCE=0,ASK=false;
+function closeDlg(){ASK=false;const o=document.getElementById('z492d');if(o){o.classList.remove('on');o.innerHTML=''}}
+function hideAll(){try{SHOWAMT=false}catch(e){}try{clearTimeout(amtT);amtT=0}catch(e){}try{XBALOK=false}catch(e){}
+  try{XPMU=null}catch(e){}try{XBSHOW.clear()}catch(e){}closeDlg();DL=0;SINCE=0;try{render()}catch(e){}}
+const minTxt=m=>m<=1?'دقيقة':m===2?'دقيقتين':m<=10?m+' دقايق':m+' دقيقة';
+function ask(){ASK=true;let o=document.getElementById('z492d');
+  if(!o){o=document.createElement('div');o.id='z492d';document.body.appendChild(o);
+    o.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-a]');if(!a)return;e.stopPropagation();
+      if(a.dataset.a==='h')hideAll();else{DL=Date.now()+MIN5;closeDlg()}})}
+  const m=Math.max(1,Math.round((Date.now()-SINCE)/60000));
+  o.innerHTML=`<div class="z492bg"></div><div class="z492bx"><span class="z492ic">${ic('eye-off')}</span><b>عايز تخفي المبالغ؟</b><small>المبالغ ظاهرة بقالها ${minTxt(m)}</small><button type="button" data-a="h">اخفيها</button><button type="button" data-a="k">لا، سيبها ظاهرة 5 دقايق</button></div>`;
+  o.classList.add('on')}
+function tick(){if(!on())return;
+  if(!shown()){DL=0;SINCE=0;if(ASK)closeDlg();return}
+  /* التايمر القديم (دقيقة وتستخبى من غير سؤال) بيتلغى · الرسالة هي اللي بتسأل */
+  try{if(amtT){clearTimeout(amtT);amtT=0}}catch(e){}
+  if(!SINCE)SINCE=Date.now();if(!DL)DL=Date.now()+MIN1;
+  if(!ASK&&Date.now()>=DL)ask()}
+setInterval(tick,1000);
+
+/* ---------- 3) المبالغ تفضل ظاهرة وانت بتتنقل (الباتشات القديمة بتقفلها مع كل go) ---------- */
+try{const _go=go;go=function(){if(!on())return _go.apply(this,arguments);
+  const s=T(()=>SHOWAMT,false)===true,x=T(()=>XBALOK,false)===true;
+  const r=_go.apply(this,arguments);let ch=false;
+  try{if(s&&!SHOWAMT){SHOWAMT=true;ch=true}}catch(e){}
+  try{if(x&&!XBALOK){XBALOK=true;ch=true}}catch(e){}
+  if(ch){try{render()}catch(e){console.error('492 render',e)}}
+  return r}}catch(e){console.error('492 go',e)}
+})()}catch(e){console.error('fix 2.21.492',e)}
+/* ========== نهاية 2.21.492 ========== */
+
 /* نهاية fix.js */
 
 
