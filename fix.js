@@ -27171,6 +27171,57 @@ try{dress()}catch(e){}
 })()}catch(e){console.error('fix 2.21.488',e)}
 /* ========== نهاية 2.21.488 ========== */
 
+/* ========== 2.21.489 · زرار سجّل يرجع لما الكيبورد يقفل + رقم الجرس واحد في كل مكان + «معاملة» من غير وميض ========== */
+try{XVER2='2.21.489';XVBUILD2='07/12/2026 - 12:15 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+
+/* ---------- 1) زرار سجّل: يستخبى بس لو الكيبورد مفتوح فعلًا (بدل 457) ---------- */
+const vv=window.visualViewport;
+const typing=el=>!!(el&&el.closest&&el.closest('#sheet')&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!/^(checkbox|radio|button|file|date|range)$/i.test(el.type||''));
+let base=vv?vv.height:innerHeight;
+/* الكيبورد مفتوح = الشاشة الظاهرة أقصر من طولها الطبيعي بأكتر من 20% */
+const kbOpen=()=>{if(!vv)return true;const h=vv.height;if(h>base)base=h;return h<base*.8};
+function sync(){const b=document.body;if(!b)return;const want=kbOpen()&&typing(document.activeElement);
+  if(b.classList.contains('z457kb')!==want)b.classList.toggle('z457kb',want)}
+let tm=0;
+if(vv)vv.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(sync,150)});
+/* لو الخانة اتعلّمت والكيبورد ما طلعش (زي فتح التعديل) الزرار يرجع */
+document.addEventListener('focusin',e=>{if(typing(e.target))setTimeout(()=>{if(!kbOpen())sync()},800)},true);
+addEventListener('orientationchange',()=>setTimeout(()=>{base=vv?vv.height:innerHeight;sync()},700));
+
+/* ---------- 2) رقم الجرس الجديد = نفس عدد شاشة الإشعارات (438) ---------- */
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return isoD(x)};
+function cnt(){const td=today(),lead=Math.max(1,+((S.settings.znh||{}).lead)||3),lim=addD(td,Math.max(lead,7)),sn=S.settings.znf||{},seen=new Set();let n=0;
+  const push=(id,d)=>{if(seen.has(id))return;seen.add(id);if(!d||d>lim)return;if(sn[id]&&sn[id]>td)return;n++};
+  T(()=>pendAll(),[]).forEach(x=>{if(x&&x.o&&x.o.r)push('o:'+x.o.r.id+':'+x.o.k,x.o.date);else if(x&&x.t&&x.t.pend)push('t:'+x.t.id,x.t.date)});
+  for(let i=-3;i<=1;i++){const k=addMonths(NKM+'-01',i).slice(0,7);T(()=>xInstDue(k),[]).forEach(z=>{if(z&&z.p&&z.it)push('i:'+z.it.id,z.it.due)})}
+  T(()=>xCcAccts(),[]).forEach(m=>{const k=T(()=>xCcCalc(m.id),null);if(k&&k.due>.009&&k.dd)push('c:'+m.id+':'+k.dd,k.dd)});
+  T(()=>XLN(),[]).forEach(l=>{if(!l||l.del||!(T(()=>xLnRem(l),0)>.009))return;const nx=T(()=>xLnNext(l),null);if(nx&&nx.d)push('l:'+l.id+':'+nx.d,nx.d)});
+  [NKM,addMonths(NKM+'-01',1).slice(0,7)].forEach(k=>T(()=>dueList(k,'','exp'),[]).forEach(o=>{if(o&&o.r&&o.s&&o.s.st==='wait')push('o:'+o.r.id+':'+o.k,o.date)}));
+  let R=[];try{R=alerts().filter(a=>/^(u-|cashlow|backup|close)/.test(String(a.id)))}catch(e){}
+  return n+R.length}
+window.z489Cnt=cnt;
+const _vb=window.V3bell;
+if(_vb)window.V3bell=function(){const c=T(()=>cnt(),null);if(c==null)return _vb.apply(this,arguments);
+  const _u=window.unread;try{window.unread=()=>({length:c});return _vb.apply(this,arguments)}finally{window.unread=_u}};
+
+/* ---------- 3) «عملية» ← «معاملة» قبل ما الشاشة تترسم (نفس قواعد 355) ---------- */
+const RN=[[/(\d+)\s*عمليات/g,'$1 معاملات'],[/(\d+)\s*عملية/g,'$1 معاملة'],[/حذف العملية/g,'حذف المعاملة']];
+const skip=el=>!el||!!el.closest('script,style,textarea,.z355t');
+function fixT(n){const v=n.nodeValue;if(!v||v.indexOf('عملي')<0||v.trim()==='اسم العملية'||skip(n.parentElement))return;
+  let u=v;RN.forEach(([a,b])=>{u=u.replace(a,b)});if(u!==v)n.nodeValue=u}
+function walk(r){if(r.nodeType===3)return fixT(r);if(r.nodeType!==1||skip(r))return;
+  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(fixT)}
+(function w(){if(!document.body)return setTimeout(w,200);
+  new MutationObserver(ms=>{ms.forEach(m=>{try{if(m.type==='characterData')fixT(m.target);else m.addedNodes.forEach(walk)}catch(e){}})})
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+  walk(document.body)})();
+
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.489',e)}
+/* ========== نهاية 2.21.489 ========== */
+
 /* نهاية fix.js */
 
 
