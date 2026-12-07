@@ -27748,6 +27748,269 @@ try{allTab()}catch(e){}
 })()}catch(e){console.error('fix 2.21.494',e)}
 /* ========== نهاية 2.21.494 ========== */
 
+/* ========== 2.21.495 · شاشة «راجع الفعلي» (البند بنسبة · المعاملة بمبلغ أو نسبة) + الكل والفعلي في الحسابات (الكريديت: السداد بس) ========== */
+try{XVER2='2.21.495';XVBUILD2='07/12/2026 - 03:20 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const AS=v=>T(()=>amtStr(+v||0),String(v));
+const HID='••••••';
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const isCov=t=>{try{return !!(window.zCov&&zCov(t))}catch(e){return false}};
+const isNew=t=>!!(t&&typeof t.act==='number'&&(t.type==='exp'||t.type==='inc'));
+const topC=id=>T(()=>xTopC(id),null)||T(()=>C(id),null);
+const mnm=id=>((id&&T(()=>M(id),null))||{}).name||'—';
+const nmT=t=>{let n=String(T(()=>xTxNm(t),'')||'').trim();if(!n||/^[\d.,\s٠-٩]+$/.test(n)){const c=topC(t.cat);n=(c&&c.name)||(t.type==='inc'?'تحصيل':'مصروف')}return n};
+const dd=d=>T(()=>dmy(d).slice(0,5),d);
+const SV=p=>`<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={dn:SV('<path d="M12 5v14"/><path d="M18 13l-6 6"/><path d="M6 13l6 6"/>'),up:SV('<path d="M12 19v-14"/><path d="M18 11l-6 -6"/><path d="M6 11l6 -6"/>'),
+ back:SV('<path d="M5 12h14"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/>')};
+const PAL=[['#16302F','#5ED3C1'],['#16264A','#7FA6F0'],['#3A3117','#F2C14E'],['#3A1E1E','#FF8A7A']];
+const av=n=>{const s=String(n||'').replace(/[^\p{L}\p{N}]/gu,'');let h=0;for(const ch of String(n||''))h=(h*31+ch.charCodeAt(0))>>>0;const p=PAL[h%PAL.length];
+  return `<span class="z5av" style="background:${p[0]};color:${p[1]}">${ES((s[0]||'•').toUpperCase())}</span>`};
+
+/* ---------- 1) الحسبة الفعلية (مشتركة · نفس قواعد 455 + الكريديت: السداد بس) ---------- */
+function ctx(){const P={},AM={};S.txs.forEach(t=>{if(t)P[t.id]=t});
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.type!=='inc'||!t.rmb)return;(t.rmb.L||[]).forEach(x=>{AM[x.t]=(AM[x.t]||0)+(+x.a||0)})});return{P,AM}}
+function repaid(t){try{const l=XLN().find(x=>x&&!x.del&&x.tx===t.id);return l?r2((l.pays||[]).filter(q=>!q.ex&&!q.wo).reduce((a,q)=>a+(+q.a||0),0)):0}catch(e){return 0}}
+const alOf=(t,X)=>(t.rmb.L||[]).reduce((a,y)=>a+(X.P[y.t]&&!X.P[y.t].del?(+y.a||0):0),0);
+const fullOf=t=>r2((+t.amount||0)+S.txs.filter(x=>x&&!x.del&&!x.pend&&x.splOf===t.id).reduce((s,x)=>s+(+x.amount||0),0));
+function txAct(t,X){if(!t||t.del||t.pend||t.xpre)return null;
+  if(t.type==='tr'){if((t.ccPay||isCr(t.to))&&t.method&&!isCr(t.method))return{k:'o',a:+t.amount||0,m:t.method,cc:1};return null}
+  if(isCr(t.method))return null;
+  if(t.splOf&&isNew(X.P[t.splOf]))return null;
+  if(t.type==='exp'){if(isCov(t))return null;let a;
+    if(isNew(t))a=t.act;else{a=+t.amount||0;if(t.xlno)a-=Math.min(a,repaid(t));else if(X.AM[t.id])a-=Math.min(a,X.AM[t.id])}
+    a=r2(a);return a>.009?{k:'o',a,m:t.method}:null}
+  if(t.type==='inc'){if(t.ccr)return null;
+    if(t.rf)return{k:'o',a:-(+t.amount||0),m:t.method};
+    if(isNew(t))return t.act>.009?{k:'i',a:t.act,m:t.method}:null;
+    if(t.xlnp)return null;
+    if(t.rmb){const g=r2(Math.max(0,(+t.amount||0)-alOf(t,X)));return g>.009?{k:'o',a:-g,m:t.method}:null}
+    return{k:'i',a:+t.amount||0,m:t.method}}
+  return null}
+window.z495Act=function(f,to){const X=ctx(),A={};let i=0,o=0;
+  S.txs.forEach(t=>{if(!t||!t.date||t.date<f||t.date>to)return;const r=txAct(t,X);if(!r)return;
+    const x=A[r.m]=A[r.m]||{i:0,o:0};x[r.k]=r2(x[r.k]+r.a);if(r.k==='i')i+=r.a;else o+=r.a});
+  return{A,i:r2(i),o:r2(o)}};
+function lastAct(){const X=ctx(),R={},td=today();
+  S.txs.forEach(t=>{if(!t||!t.date||t.date>td)return;const r=txAct(t,X);if(!r||!r.a)return;const c=t.created||0,cur=R[r.m];
+    if(cur&&(cur.d>t.date||(cur.d===t.date&&cur.c>=c)))return;
+    R[r.m]={d:t.date,c,e:r.k==='i'?r.a:-r.a,t:r.cc?'سداد '+mnm(t.to):nmT(t)}});return R}
+function ioAll(k){const m={},add=(id,f,v)=>{if(!id)return;const x=m[id]=m[id]||{i:0,o:0};x[f]=r2(x[f]+v)};const ca=T(()=>xCashAcct(),'');
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.xpre||!(t.date||'').startsWith(k+'-'))return;const a=+t.amount||0;
+    if(t.type==='tr'){add(t.method,'o',a);add(t.to,'i',a)}else if(t.type==='inc')add(t.method,'i',a);else if(t.type==='exp')add(t.method,'o',a)});
+  (S.cash||[]).forEach(c=>{if(!c||!(c.date||'').startsWith(k+'-'))return;const a=+c.amount||0;if(ca&&c.method!==ca){add(c.method,'o',a);add(ca,'i',a)}});
+  return m}
+
+/* ---------- 2) الحسابات: الكل والفعلي ---------- */
+let MODE=T(()=>S.settings.z495m,'act')==='all'?'all':'act';
+function acc(){if(T(()=>view,'')!=='pmv')return;const root=document.querySelector('#view .z491');if(!root)return;
+  const hero=root.querySelector('.z491-hero'),g3=hero&&hero.querySelector('.z491-g3');if(!g3)return;
+  const vis=T(()=>XBALOK,false)===true,W=v=>vis?N(v):HID,k=NKM,mn=T(()=>MONTHS[NM-1],''),act=MODE==='act';
+  const deb=(S.methods||[]).filter(m=>m&&m.active!==false&&!isCr(m.id)).map(m=>m.id);
+  let i=0,o=0,AA=null;
+  if(act){AA=z495Act(k+'-01',k+'-31');i=AA.i;o=AA.o}
+  else{const m=ioAll(k);deb.forEach(id=>{const x=m[id];if(x){i+=x.i;o+=x.o}});i=r2(i);o=r2(o)}
+  const d=r2(i-o);
+  const h=`<div class="z495mv"><div class="z495mh"><span>حركة ${ES(mn)}</span><div class="z495sg"><span data-z495="m:all" class="${act?'':'on'}">الكل</span><span data-z495="m:act" class="${act?'on':''}">الفعلي</span></div></div>
+    <div class="z495g3"><div><small class="p">${act?'دخلك الفعلي':'اللي دخل'}</small><b dir="ltr">${W(i)}</b></div><div><small class="n">${act?'صرفك الفعلي':'اللي خرج'}</small><b dir="ltr">${W(o)}</b></div><div><small>الفرق</small><b dir="ltr" class="${d<0?'n':'p'}">${vis?(d<0?'−':'+')+N(Math.abs(d)):HID}</b></div></div>
+    ${act?'<div class="z495go" data-z495="rv">راجع الفعلي</div>':''}</div>`;
+  let mv=hero.querySelector('.z495mv');if(!mv){g3.insertAdjacentHTML('afterend',h)}else if(mv.outerHTML!==h)mv.outerHTML=h;
+  if(!act)return;
+  const LA=lastAct();
+  root.querySelectorAll('.z491-c[data-z491^="o:"]').forEach(c=>{const id=c.getAttribute('data-z491').slice(2);if(isCr(id))return;
+    c.querySelectorAll(':scope>.z491-io,:scope>.z491-ls,:scope>.z491-no').forEach(e=>e.remove());
+    const x=AA.A[id],ol=LA[id];let s='';
+    if(x&&(x.i||x.o)){const mx=Math.max(x.i,Math.abs(x.o))||1;
+      s+=`<div class="z491-io"><div><small class="p">${I.dn}دخل فعلي</small><b dir="ltr">${W(x.i)}</b><span class="z491-br"><i class="bp" style="width:${vis?x.i/mx*100:0}%"></i></span></div><div><small class="n">${I.up}صرف فعلي</small><b dir="ltr">${W(x.o)}</b><span class="z491-br"><i class="bn" style="width:${vis?Math.abs(x.o)/mx*100:0}%"></i></span></div></div>`}
+    if(ol){const ng=ol.e<0;s+=`<div class="z491-ls${s?'':' f'}"><span class="z491-dt ${ng?'n':'p'}">${ng?I.up:I.dn}</span><span class="z491-ln">${ES(ol.t)}<small>${ES(dd(ol.d))}</small></span><b class="${ng?'n':'p'}" dir="ltr">${ng?'−':'+'}${W(Math.abs(ol.e))}</b></div>`}
+    else s+='<div class="z491-no">مفيش معاملات فعلية لسه</div>';
+    c.insertAdjacentHTML('beforeend',s)})}
+document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest('[data-z495]');if(!el)return;
+  e.preventDefault();e.stopPropagation();const v=el.getAttribute('data-z495');
+  if(v==='rv')return z495Review();
+  if(v.indexOf('m:')===0){MODE=v.slice(2)==='all'?'all':'act';try{S.settings.z495m=MODE;save()}catch(x){}try{render()}catch(x){}}},true);
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{acc()}catch(e){console.error('495 acc',e)}return x};
+
+/* ---------- 3) شاشة «راجع الفعلي» ---------- */
+let RV=null;
+function list(k,ty,X){return S.txs.filter(t=>t&&!t.del&&!t.pend&&!t.xpre&&t.type===ty&&(t.date||'').startsWith(k+'-')&&!isCr(t.method)
+  &&!(t.splOf&&isNew(X.P[t.splOf]))&&!t.feeOf&&!t.payFeeOf&&!t.ccfee&&!t.xlno&&!t.xlnp&&!t.rmb&&!t.rf&&!t.ccr&&!isCov(t))}
+function cst(g){const D=RV.D.c[g.id],def=g.c&&g.c.actDef;
+  return{on:D?D.on:(def?!def.off:true),p:D?D.p:(def&&def.m==='p'?+def.v:100),rev:!!D||!!def||g.L.every(isNew),
+    tag:def?(def.off?'مش فعلي':def.m==='p'?'فعلي '+def.v+'%':'مبلغ '+N(def.v)):(g.L.every(isNew)?'متراجع':'')}}
+const own=t=>isNew(t)&&t.actM==='a'&&t.act<fullOf(t)-.009;
+function txSt(t,g){const d=RV.D.t[t.id];if(d)return d;const full=fullOf(t);
+  if(isNew(t))return{on:t.actOn!==false&&t.act>.009,m:t.actM==='p'?'p':'a',v:t.actM==='p'?String(t.actP==null?100:t.actP):AS(t.act)};
+  if(g.L.length===1)return{on:g.on,m:'a',v:AS(full*g.p/100)};
+  return{on:g.on,m:'p',v:String(g.p)}}
+function stVal(s,full){if(!s.on)return 0;const v=PN(s.v);return r2(s.m==='p'?full*Math.max(0,Math.min(100,v))/100:Math.min(v,full))}
+function eff(t,g){const full=fullOf(t),d=RV.D.t[t.id];if(d)return stVal(d,full);
+  const cg=RV.D.c[g.id];if(cg&&!own(t))return cg.on?r2(full*cg.p/100):0;
+  if(isNew(t))return t.act;return full}
+const hid=()=>T(()=>amtHidden(),false)&&T(()=>XBALOK,false)!==true;
+const MA=v=>hid()?HID:N(v);
+
+function groups(){const X=ctx(),G={};list(RV.k,RV.ty,X).forEach(t=>{const c=topC(t.cat),id=c?c.id:'_';(G[id]=G[id]||{id,c,L:[]}).L.push(t)});
+  return Object.values(G).map(g=>Object.assign(g,cst(g),{full:r2(g.L.reduce((s,t)=>s+fullOf(t),0)),cnt:r2(g.L.reduce((s,t)=>s+eff(t,g),0))}))
+    .sort((a,b)=>b.full-a.full)}
+function edHtml(t,g){const s=txSt(t,g),full=fullOf(t),a=stVal(s,full);
+  return `<div class="z5op"><div class="z5rw"><span>نصيبي</span><div class="z5seg"><span data-k="tm" data-t="${t.id}" data-m="a" class="${s.m==='a'?'on':''}">مبلغ</span><span data-k="tm" data-t="${t.id}" data-m="p" class="${s.m==='p'?'on':''}">%</span></div><input class="z5in" data-k="tv" data-t="${t.id}" inputmode="decimal" dir="ltr" value="${ES(s.v)}"></div>
+    <div class="z5nt" id="z5nt-${t.id}">${note(a,full)}</div></div>`}
+const note=(a,full)=>`هيتحسب في الفعلي <b class="p">${MA(a)}</b> من ${MA(full)} · الباقي <b>${MA(r2(full-a))}</b> مش عليك`;
+function gHtml(g){const one=g.L.length===1,open=!!RV.open[g.id],edit=!!RV.D.c[g.id],nm=g.c?g.c.name:'من غير بند',t0=g.L[0];
+  const sw=on=>`<span class="z5sw${on?' on':''}" data-k="${one?'tt':'ct'}" data-c="${g.id}" data-t="${one?t0.id:''}"><i></i></span>`;
+  const onNow=one?txSt(t0,g).on:g.on;
+  const right=g.rev&&!edit&&!open&&!(one&&RV.D.t[t0.id])?`<span class="z5tag" data-k="og" data-c="${g.id}">${ES(g.tag||'متراجع')}</span>`:sw(onNow);
+  let h=`<div class="z5g"><div class="z5tp">${av(nm)}<div class="z5nm"><b>${ES(nm)}</b><small>${g.L.length} معاملة · ${MA(g.full)}${Math.abs(g.cnt-g.full)>.009?' · يتحسب '+MA(g.cnt):''}</small></div>${right}</div>`;
+  const showEd=!(g.rev&&!edit&&!open&&!(one&&RV.D.t[t0.id]));
+  if(one){if(showEd&&onNow)h+=edHtml(t0,g)}
+  else{if(showEd&&g.on)h+=`<div class="z5pc"><span>نسبة البند</span><input class="z5in" data-k="cp" data-c="${g.id}" inputmode="decimal" dir="ltr" value="${ES(String(g.p))}"><span>%</span><span class="z5eq" id="z5eq-${g.id}">يتحسب ${MA(g.cnt)}</span></div>`;
+    h+=`<div class="z5mo" data-k="og" data-c="${g.id}">${open?'اخفي المعاملات':'شوف المعاملات ('+g.L.length+')'}</div>`;
+    if(open)h+=g.L.map(t=>{const s=txSt(t,g),o=RV.txo===t.id;
+      return `<div class="z5tx"><div class="z5tr" data-k="to" data-t="${t.id}"><span>${ES(nmT(t))}<small>${ES(mnm(t.method))} · ${ES(dd(t.date))}</small></span><b dir="ltr">${MA(fullOf(t))}</b><span class="z5sw sm${s.on?' on':''}" data-k="tt" data-c="${g.id}" data-t="${t.id}"><i></i></span></div>${o&&s.on?edHtml(t,g):''}</div>`}).join('')
+      +'<div class="z5hn">المعاملة اللي ليها مبلغ لوحدها بتفضل بمبلغها حتى لو غيّرت نسبة البند</div>'}
+  return h+'</div>'}
+function draw(){const o=document.getElementById('z495o');if(!o||!o.classList.contains('on')||!RV)return;
+  const G=groups(),un=G.filter(g=>!g.rev),rv=G.filter(g=>g.rev),k=RV.k,S5=z495Act(k+'-01',k+'-31'),E=RV.ty==='exp';
+  const ms=[];for(let i=0;i<12;i++){const m=T(()=>addMonths(NKM+'-01',-i).slice(0,7),'');if(m)ms.push(m)}
+  const pc=G.length?Math.round(rv.length/G.length*100):100;
+  let h=`<div class="z5pg"><div class="z5hd"><button type="button" class="z5ib" data-k="x" aria-label="رجوع">${I.back}</button><b>راجع الفعلي</b>
+    <select class="z5mn" data-k="mn">${ms.map(m=>`<option value="${m}"${m===k?' selected':''}>${ES(T(()=>mName(m),m))}</option>`).join('')}</select></div>
+  <div class="z5cd"><div class="z5g2"><div><small class="p">دخلك الفعلي</small><b dir="ltr">${MA(S5.i)}</b></div><div><small class="n">صرفك الفعلي</small><b dir="ltr">${MA(S5.o)}</b></div></div>
+    <div class="z5pr"><span>اتراجع ${rv.length} من ${G.length} بند</span>${un.length?`<span class="w">فاضل ${un.length}</span>`:'<span class="p">خلصت</span>'}</div><div class="z5bar"><i style="width:${pc}%"></i></div></div>
+  <div class="z5sg"><span data-k="ty" data-v="exp" class="${E?'on':''}">المصروفات</span><span data-k="ty" data-v="inc" class="${E?'':'on'}">التحصيلات</span></div>`;
+  if(un.length)h+=`<div class="z5lb"><span>لسه ما اتراجعتش</span><span>${un.length}</span></div>`+un.map(gHtml).join('');
+  if(rv.length)h+=`<div class="z5lb"><span>اتراجعت · ليها قاعدة</span><span>${rv.length}</span></div>`+rv.map(gHtml).join('');
+  if(!G.length)h+='<div class="z5e">مفيش معاملات تتراجع الشهر ده</div>';
+  h+=`<div class="z5lb"><span>بتتحسب لوحدها</span></div><div class="z5cd z5au">
+    <div><span>سداد الكريديت</span><span class="p">فعلي</span></div><div><span>مشتريات الكريديت</span><span>مش فعلي</span></div>
+    <div><span>تحويلات بين حساباتك وسحب الكاش</span><span>مش فعلي</span></div><div><span>سلف ومشاركين رجعولك</span><span>بتتخصم</span></div></div>
+  <div class="z5ft"><div class="z5ck" data-k="rem"><i class="${RV.rem?'on':''}">${RV.rem?'✓':''}</i>افتكر القاعدة دي للمعاملات الجاية على نفس البند</div><div class="z5sv" data-k="sv">احفظ</div></div></div>`;
+  const y=o.scrollTop;o.innerHTML=h;o.scrollTop=y}
+const dirty=()=>!!RV&&(Object.keys(RV.D.c).length>0||Object.keys(RV.D.t).length>0);
+async function closeRv(force){if(!force&&dirty()){let ok=true;try{ok=await ask('تمشي من غير حفظ؟','التعديلات اللي عملتها هتضيع',{ok:'امشي'})}catch(e){}if(!ok)return}
+  RV=null;const o=document.getElementById('z495o');if(o){o.classList.remove('on');o.innerHTML=''}try{document.documentElement.style.overflow=''}catch(e){}}
+function saveAll(){const X=ctx();let n=0;
+  list(RV.k,RV.ty,X).forEach(t=>{const c=topC(t.cat),gid=c?c.id:'_',full=fullOf(t),d=RV.D.t[t.id],cg=RV.D.c[gid];let s;
+    if(d)s={on:!!d.on,m:d.m,v:d.v};else if(cg&&!own(t))s={on:cg.on,m:'p',v:String(cg.p)};else return;
+    const v=PN(s.v),a=stVal(s,full);t.act=a;t.actOn=s.on;t.actM=s.m;if(s.m==='p')t.actP=Math.max(0,Math.min(100,v));else delete t.actP;n++});
+  if(RV.rem)Object.keys(RV.D.c).forEach(id=>{const c=T(()=>C(id),null);if(!c)return;const g=RV.D.c[id];c.actDef=g.on?{m:'p',v:g.p}:{off:1}});
+  T(()=>save(),0);RV.D={c:{},t:{}};RV.txo=null;T(()=>toast(n?'اتحفظ · '+n+' معاملة':'مفيش تغيير'),0);draw();T(()=>render(),0)}
+window.z495Review=function(k){RV={k:k||NKM,ty:'exp',open:{},txo:null,D:{c:{},t:{}},rem:true};
+  let o=document.getElementById('z495o');
+  if(!o){o=document.createElement('div');o.id='z495o';document.body.appendChild(o);
+    o.addEventListener('click',onClick);o.addEventListener('input',onInput);o.addEventListener('change',onChange)}
+  o.classList.add('on');try{document.documentElement.style.overflow='hidden'}catch(e){}draw();o.scrollTop=0};
+function gOf(id){return groups().find(g=>g.id===id)}
+function tOf(id){return S.txs.find(t=>t&&t.id===id)}
+function onClick(e){const b=e.target&&e.target.closest&&e.target.closest('[data-k]');if(!b||!RV)return;const k=b.dataset.k;
+  if(k==='mn'||k==='tv'||k==='cp')return;e.stopPropagation();
+  const cid=b.dataset.c,tid=b.dataset.t;
+  if(k==='x')return closeRv();
+  if(k==='sv')return saveAll();
+  if(k==='rem'){RV.rem=!RV.rem;return draw()}
+  if(k==='ty'){RV.ty=b.dataset.v;RV.open={};RV.txo=null;return draw()}
+  if(k==='og'){RV.open[cid]=!RV.open[cid];return draw()}
+  if(k==='ct'){const g=gOf(cid);if(!g)return;RV.D.c[cid]={on:!g.on,p:g.p};return draw()}
+  if(k==='to'){RV.txo=RV.txo===tid?null:tid;return draw()}
+  if(k==='tt'){const g=gOf(cid),t=tOf(tid);if(!g||!t)return;const s=txSt(t,g);RV.D.t[tid]=Object.assign({},s,{on:!s.on});if(!s.on)RV.txo=tid;return draw()}
+  if(k==='tm'){const g=gOf(cid)||groups().find(x=>x.L.some(t=>t.id===tid)),t=tOf(tid);if(!t)return;const m=b.dataset.m,full=fullOf(t);
+    RV.D.t[tid]={on:true,m,v:m==='p'?'100':AS(full)};return draw()}}
+function onInput(e){const el=e.target;if(!el||!RV)return;const k=el.dataset&&el.dataset.k;
+  if(k==='cp'){const cid=el.dataset.c,p=Math.max(0,Math.min(100,PN(el.value)));RV.D.c[cid]={on:true,p};
+    const g=gOf(cid),eq=document.getElementById('z5eq-'+cid);if(g&&eq)eq.textContent='يتحسب '+MA(g.cnt);return}
+  if(k==='tv'){const tid=el.dataset.t,t=tOf(tid);if(!t)return;const g=groups().find(x=>x.L.some(q=>q.id===tid));const s=g?txSt(t,g):{m:'a'};
+    RV.D.t[tid]={on:true,m:s.m,v:el.value};const nt=document.getElementById('z5nt-'+tid),full=fullOf(t);if(nt)nt.innerHTML=note(stVal(RV.D.t[tid],full),full)}}
+function onChange(e){const el=e.target;if(!el||!RV||!el.dataset||el.dataset.k!=='mn')return;
+  if(dirty()){T(()=>toast('احفظ الأول قبل ما تغيّر الشهر'),0);el.value=RV.k;return}RV.k=el.value;RV.open={};RV.txo=null;draw()}
+try{const _hb=handleBack;handleBack=function(){if(RV){closeRv();return true}return _hb.apply(this,arguments)}}catch(e){}
+
+/* ---------- الشكل ---------- */
+const V='html body main#view .z491',O='html body #z495o#z495o';
+const css=document.createElement('style');css.id='z495css';css.textContent=`
+${V} .z491-dm{display:none!important}
+${V} .z495mv{border-top:1px solid var(--c-line,#1E2740);margin-top:14px;padding-top:12px}
+${V} .z495mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+${V} .z495mh>span{font-size:13px;color:#C7CEDD}
+${V} .z495sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--c-bg,#0A0E1A);border-radius:12px;padding:3px;gap:3px;width:140px}
+${V} .z495sg span{text-align:center;padding:6px 0;border-radius:9px;font-size:12px;color:var(--c-mut,#8B94A8);cursor:pointer}
+${V} .z495sg span.on{background:var(--c-acc,#3DDC97);color:var(--c-acc-t,#0A0E1A);font-weight:500}
+${V} .z495g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+${V} .z495g3>div{background:var(--c-in,#1A2235);border-radius:14px;padding:9px 10px;min-width:0}
+${V} .z495g3 small{display:block;font-size:11px;color:#C7CEDD}
+${V} .z495g3 small.p{color:var(--c-pos,#3DDC97)}${V} .z495g3 small.n{color:var(--c-neg,#FF8A7A)}
+${V} .z495g3 b{display:block;font-size:13.5px;margin-top:3px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+${V} .z495go{text-align:center;font-size:12.5px;color:var(--c-acc,#3DDC97);margin-top:10px;cursor:pointer}
+${O}{display:none}
+${O}.on{display:block;position:fixed;inset:0;z-index:3450;background:var(--c-bg,#0A0E1A);overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:var(--c-txt,#E8ECF4)}
+${O} svg{width:1em;height:1em;display:block}
+${O} .z5pg{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+${O} .p{color:var(--c-pos,#3DDC97)}${O} .n{color:var(--c-neg,#FF8A7A)}${O} .w{color:var(--c-warn,#F2C14E)}
+${O} .z5hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+${O} .z5hd>b{flex:1;text-align:center;font-size:16px;font-weight:500}
+${O} .z5ib{width:40px;height:40px;flex:0 0 40px;border-radius:14px;border:0;background:var(--c-card,#131A2B);color:var(--c-txt,#E8ECF4);display:flex;align-items:center;justify-content:center;font-size:20px;padding:0;cursor:pointer}
+${O} .z5mn{background:var(--c-card,#131A2B)!important;color:var(--c-acc,#3DDC97)!important;border:0!important;border-radius:12px!important;padding:8px 10px!important;font-family:inherit!important;font-size:12.5px!important;min-height:0!important;height:auto!important;width:auto!important;margin:0!important}
+${O} .z5cd{background:var(--c-card,#131A2B);border-radius:20px;padding:14px;margin-bottom:8px}
+${O} .z5g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+${O} .z5g2>div{background:var(--c-in,#1A2235);border-radius:14px;padding:9px 10px}
+${O} .z5g2 small{display:block;font-size:11px}
+${O} .z5g2 b{display:block;font-size:15px;margin-top:3px;text-align:right;font-variant-numeric:tabular-nums}
+${O} .z5pr{display:flex;justify-content:space-between;font-size:12px;color:var(--c-mut,#8B94A8);margin-top:10px}
+${O} .z5bar{height:6px;border-radius:4px;background:var(--c-in,#1A2235);margin-top:6px;overflow:hidden}
+${O} .z5bar i{display:block;height:100%;background:var(--c-pos,#3DDC97)}
+${O} .z5sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--c-card,#131A2B);border-radius:14px;padding:3px;gap:3px;margin:10px 0}
+${O} .z5sg span{text-align:center;padding:9px 0;border-radius:11px;font-size:13px;color:var(--c-mut,#8B94A8);cursor:pointer}
+${O} .z5sg span.on{background:var(--c-acc,#3DDC97);color:var(--c-acc-t,#0A0E1A);font-weight:500}
+${O} .z5lb{display:flex;justify-content:space-between;font-size:12px;color:var(--c-mut,#8B94A8);margin:14px 6px 6px}
+${O} .z5g{background:var(--c-card,#131A2B);border-radius:20px;padding:12px 14px;margin-bottom:8px}
+${O} .z5tp{display:flex;align-items:center;gap:10px}
+${O} .z5av{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+${O} .z5nm{flex:1;min-width:0}
+${O} .z5nm b{display:block;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${O} .z5nm small{display:block;font-size:11.5px;color:var(--c-mut,#8B94A8);margin-top:2px}
+${O} .z5sw{width:44px;height:26px;border-radius:13px;background:var(--c-in,#1A2235);position:relative;flex:none;cursor:pointer}
+${O} .z5sw i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--c-mut,#8B94A8);transition:right .15s;pointer-events:none}
+${O} .z5sw.on{background:var(--c-acc,#3DDC97)}${O} .z5sw.on i{right:21px;background:var(--c-bg,#0A0E1A)}
+${O} .z5sw.sm{width:36px;height:22px}${O} .z5sw.sm i{width:16px;height:16px}${O} .z5sw.sm.on i{right:17px}
+${O} .z5tag{font-size:11px;border-radius:8px;padding:3px 9px;background:var(--c-in,#1A2235);color:#C7CEDD;white-space:nowrap;cursor:pointer}
+${O} .z5pc{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#C7CEDD}
+${O} .z5in{width:96px!important;flex:0 0 96px!important;background:var(--c-bg,#0A0E1A)!important;border:1px solid var(--c-line,#1E2740)!important;border-radius:10px!important;padding:7px!important;text-align:center!important;font-size:15px!important;color:var(--c-txt,#E8ECF4)!important;font-family:inherit!important;min-height:0!important;height:auto!important;margin:0!important;box-shadow:none!important}
+${O} .z5eq{flex:1;text-align:left;font-size:12px;color:var(--c-mut,#8B94A8)}
+${O} .z5mo{font-size:12px;color:var(--c-acc,#3DDC97);margin-top:10px;cursor:pointer}
+${O} .z5tx{border-top:1px solid var(--c-line,#1E2740);padding:9px 0}
+${O} .z5tx:first-of-type{margin-top:8px}
+${O} .z5tr{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}
+${O} .z5tr>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C7CEDD}
+${O} .z5tr small{color:var(--c-mut,#8B94A8);margin-inline-start:6px}
+${O} .z5tr>b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+${O} .z5op{background:var(--c-in,#1A2235);border-radius:14px;padding:10px;margin-top:8px}
+${O} .z5rw{display:flex;align-items:center;gap:8px}
+${O} .z5rw>span{flex:1;font-size:12.5px;color:#C7CEDD}
+${O} .z5seg{display:flex;background:var(--c-bg,#0A0E1A);border-radius:10px;padding:3px;gap:3px}
+${O} .z5seg span{padding:6px 12px;border-radius:8px;font-size:12px;color:var(--c-mut,#8B94A8);cursor:pointer}
+${O} .z5seg span.on{background:#123A2B;color:var(--c-pos,#3DDC97)}
+${O} .z5nt{font-size:11.5px;color:var(--c-mut,#8B94A8);margin-top:8px;line-height:1.7}
+${O} .z5nt b{font-weight:500;color:#C7CEDD}${O} .z5nt b.p{color:var(--c-pos,#3DDC97)}
+${O} .z5hn{font-size:11px;color:var(--c-mut,#8B94A8);margin-top:6px}
+${O} .z5au>div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--c-line,#1E2740);font-size:12.5px;color:#C7CEDD}
+${O} .z5au>div:first-child{border-top:0}
+${O} .z5au>div>span:last-child{color:var(--c-mut,#8B94A8)}${O} .z5au>div>span.p{color:var(--c-pos,#3DDC97)}
+${O} .z5e{text-align:center;color:var(--c-mut,#8B94A8);padding:24px 0}
+${O} .z5ft{background:var(--c-card,#131A2B);border-radius:20px;padding:12px 14px;margin-top:10px}
+${O} .z5ck{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#C7CEDD;margin-bottom:10px;cursor:pointer}
+${O} .z5ck i{width:18px;height:18px;border-radius:5px;background:var(--c-in,#1A2235);color:var(--c-acc-t,#0A0E1A);display:flex;align-items:center;justify-content:center;font-size:12px;font-style:normal}
+${O} .z5ck i.on{background:var(--c-acc,#3DDC97)}
+${O} .z5sv{text-align:center;background:var(--c-acc,#3DDC97);color:var(--c-acc-t,#0A0E1A);border-radius:16px;padding:13px;font-size:14.5px;font-weight:500;cursor:pointer}
+`;document.head.appendChild(css);
+try{if(T(()=>view,'')==='pmv')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.495',e)}
+/* ========== نهاية 2.21.495 ========== */
+
 /* نهاية fix.js */
 
 
