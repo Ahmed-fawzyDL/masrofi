@@ -27671,6 +27671,83 @@ if(_p)window.z465Panel=function(){_p.apply(this,arguments);try{const bd=document
 })()}catch(e){console.error('fix 2.21.493',e)}
 /* ========== نهاية 2.21.493 ========== */
 
+/* ========== 2.21.494 · المبالغ ما تستخباش غير بالعين أو «اخفيها» أو لما البرنامج يروح الخلفية (الرسالة بعد دقيقة · سيبها 5 دقايق) + شيل زراير الفلتر من الحسابات ========== */
+try{XVER2='2.21.494';XVBUILD2='07/12/2026 - 02:30 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const on=()=>T(()=>V3all(),false)===true;
+const ic=k=>T(()=>V3ic(k),'');
+const MIN1=60000,MIN5=300000;
+
+/* ---------- الشكل: رسالة 492 مستخبية (494 هو اللي بيسأل) + الحسابات من غير فلتر ---------- */
+const css=document.createElement('style');css.id='z494css';css.textContent=`
+html body #z492d{display:none!important}
+html body main#view .z491 .z491-ch{display:none!important}
+#z494d{display:none;position:fixed;inset:0;z-index:2147483560;direction:rtl;font-family:inherit}
+#z494d.on{display:block}
+#z494d .bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#z494d .bx{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--c-card,#131A2B);color:var(--c-txt,#E8ECF4);border-radius:22px;padding:18px 16px;text-align:center}
+#z494d .ic{width:48px;height:48px;border-radius:16px;background:var(--c-in,#1A2235);color:var(--c-acc,#3DDC97);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px}
+#z494d .ic svg{width:1em;height:1em;display:block}
+#z494d b{display:block;font-size:16px;font-weight:500}
+#z494d small{display:block;font-size:12.5px;color:var(--c-mut,#8B94A8);margin:6px 0 16px}
+#z494d button{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-family:inherit;font-size:14.5px;cursor:pointer;margin:0}
+#z494d button[data-a="h"]{background:var(--c-acc,#3DDC97);color:var(--c-acc-t,#0A0E1A);font-weight:500}
+#z494d button[data-a="k"]{background:var(--c-in,#1A2235);color:var(--c-txt,#E8ECF4);margin-top:8px}
+`;document.head.appendChild(css);
+
+/* الفلتر مستخبي: لو كان متختار نوع، نرجع للكل */
+function allTab(){const s=document.querySelector('#view .z491 .z491-ch span.on');
+  if(s&&s.getAttribute('data-z491')!=='f:all'){const a=document.querySelector('#view .z491 .z491-ch [data-z491="f:all"]');if(a)a.click()}}
+
+/* ---------- الحالة ---------- */
+let P=null,ASK=false,LT=0;
+const curS=()=>T(()=>SHOWAMT,false)===true,curX=()=>T(()=>XBALOK,false)===true;
+document.addEventListener('pointerdown',()=>{LT=Date.now()},true);
+const tapped=()=>Date.now()-LT<900;
+
+function closeDlg(){ASK=false;const o=document.getElementById('z494d');if(o){o.classList.remove('on');o.innerHTML=''}}
+function hideAll(){P=null;closeDlg();try{SHOWAMT=false}catch(e){}try{clearTimeout(amtT);amtT=0}catch(e){}
+  try{XBALOK=false}catch(e){}try{XPMU=null}catch(e){}try{XBSHOW.clear()}catch(e){}try{render()}catch(e){}}
+const minTxt=m=>m<=1?'دقيقة':m===2?'دقيقتين':m<=10?m+' دقايق':m+' دقيقة';
+function ask(){ASK=true;let o=document.getElementById('z494d');
+  if(!o){o=document.createElement('div');o.id='z494d';document.body.appendChild(o);
+    o.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('[data-a]');if(!a)return;e.stopPropagation();
+      if(a.dataset.a==='h')hideAll();else{if(P)P.dl=Date.now()+MIN5;closeDlg()}})}
+  const m=Math.max(1,Math.round((Date.now()-(P?P.since:Date.now()))/60000));
+  o.innerHTML=`<div class="bg"></div><div class="bx"><span class="ic">${ic('eye-off')}</span><b>عايز تخفي المبالغ؟</b><small>المبالغ ظاهرة بقالها ${minTxt(m)}</small><button type="button" data-a="h">اخفيها</button><button type="button" data-a="k">لا، سيبها ظاهرة 5 دقايق</button></div>`;
+  o.classList.add('on')}
+
+/* ---------- الإخفاء بإيدك (العين) ---------- */
+function manual(which){if(!P)return;if(which==='s')P.s=false;if(which==='x')P.x=false;if(!P.s&&!P.x){P=null;closeDlg()}}
+try{const _h=hideAmts;hideAmts=function(){if(tapped())manual('s');return _h.apply(this,arguments)}}catch(e){console.error('494 hideAmts',e)}
+['z491Eye','z490Eye'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;
+  window[n]=function(){if(curX())manual('x');return f.apply(this,arguments)}});
+/* البرنامج راح في الخلفية: يستخبى عادي (أمان) */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){P=null;closeDlg()}});
+
+/* وهي ظاهرة: الرئيسية تفضل ترسمها ظاهرة حتى لو حاجة قديمة قفلت SHOWAMT */
+try{const _ah=amtHidden;amtHidden=function(){if(on()&&P&&P.s)return false;return _ah.apply(this,arguments)}}catch(e){console.error('494 amtHidden',e)}
+
+/* ---------- كل 100ms ---------- */
+setInterval(()=>{if(!on())return;const s=curS(),x=curX();
+  if(!P){if(s||x)P={s,x,since:Date.now(),dl:Date.now()+MIN1};else{if(ASK)closeDlg();return}}
+  if(s)P.s=true;if(x)P.x=true;
+  try{if(amtT){clearTimeout(amtT);amtT=0}}catch(e){}
+  if(document.visibilityState!=='visible')return;
+  /* حاجة قديمة خفّتها من غير ما تطلب: ترجع */
+  let ch=false;
+  if(P.s&&!s){try{SHOWAMT=true;ch=true}catch(e){}}
+  if(P.x&&!x){try{XBALOK=true;ch=true}catch(e){}}
+  if(ch){try{render()}catch(e){console.error('494 render',e)}}
+  if(!ASK&&Date.now()>=P.dl)ask()},100);
+
+const _r=render;
+render=function(){const r=_r.apply(this,arguments);try{allTab()}catch(e){}return r};
+try{allTab()}catch(e){}
+})()}catch(e){console.error('fix 2.21.494',e)}
+/* ========== نهاية 2.21.494 ========== */
+
 /* نهاية fix.js */
 
 
