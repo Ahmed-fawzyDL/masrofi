@@ -27605,6 +27605,72 @@ try{const _go=go;go=function(){if(!on())return _go.apply(this,arguments);
 })()}catch(e){console.error('fix 2.21.492',e)}
 /* ========== نهاية 2.21.492 ========== */
 
+/* ========== 2.21.493 · جرس واحد في الحسابات (الهيدر القديم مستخبي بكلاس) + رقم الجرس الجديد صح + «سيبها 5 دقايق» بتفضل فعلاً + تقرير مؤقت لسبب الإخفاء ========== */
+try{XVER2='2.21.493';XVBUILD2='07/12/2026 - 01:30 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+
+/* ---------- 1) الهيدر القديم مستخبي في الحسابات (كلاس · 466 بيمسح الستايل اللي على العنصر بس) ---------- */
+const css=document.createElement('style');css.id='z493css';css.textContent=`html body.z493nh>header{display:none!important}`;document.head.appendChild(css);
+function hd(){const y=T(()=>view,'')==='pmv'&&T(()=>V3on('pmv'),false)===true;
+  if(document.body.classList.contains('z493nh')!==y)document.body.classList.toggle('z493nh',y)}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{hd()}catch(e){console.error('493 hd',e)}return x};
+try{hd()}catch(e){}
+
+/* ---------- 2) رقم الجرس الجديد = عدد الإشعارات (z489Cnt) ---------- */
+const _vb=window.V3bell;
+if(_vb)window.V3bell=function(){const h=_vb.apply(this,arguments);try{
+  const c=T(()=>z489Cnt(),null);if(c==null)return h;
+  const tp=document.createElement('template');tp.innerHTML=String(h);const b=tp.content.firstElementChild;if(!b)return h;
+  const sp=[...b.children].filter(e=>e.tagName!=='svg'&&!e.querySelector('svg'));
+  const bd=sp.find(e=>/^\d+$/.test((e.textContent||'').trim())),dot=sp.find(e=>!(e.textContent||'').trim());
+  if(!c){if(bd)bd.remove();if(dot)dot.remove()}
+  else if(bd)bd.textContent=String(c);
+  else b.insertAdjacentHTML('beforeend',`<span class="v3-badge">${c}</span>`);
+  return b.outerHTML}catch(e){console.error('493 bell',e);return h}};
+
+/* ---------- 3) «سيبها 5 دقايق» ---------- */
+const MIN5=300000,LOG=[];let KEEP=null;
+const lg=(k,x)=>{LOG.push(new Date().toTimeString().slice(0,8)+' '+k+(x?' · '+x:''));if(LOG.length>80)LOG.shift()};
+const stk=()=>{try{return (new Error().stack||'').split('\n').slice(3,7).map(s=>s.trim().replace(/^at /,'').slice(0,100)).join(' < ')}catch(e){return ''}};
+
+/* الاختيار من رسالة 492 */
+document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('#z492d [data-a]');if(!a)return;
+  if(a.dataset.a==='k'){KEEP={s:T(()=>SHOWAMT,false)===true,x:T(()=>XBALOK,false)===true,until:Date.now()+MIN5};lg('سيبها','SHOWAMT='+KEEP.s+' XBALOK='+KEEP.x)}
+  else{KEEP=null;lg('اخفيها')}},true);
+
+/* الإخفاء بإيدك (العين) بيلغي «سيبها» */
+try{const _h=hideAmts;hideAmts=function(){lg('hideAmts',stk());KEEP=null;return _h.apply(this,arguments)}}catch(e){console.error('493 hideAmts',e)}
+['z491Eye','z490Eye'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;
+  window[n]=function(){if(T(()=>XBALOK,false)===true){KEEP=null;lg(n)}return f.apply(this,arguments)}});
+/* البرنامج راح في الخلفية: يستخبى عادي (أمان) */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(KEEP)lg('البرنامج راح في الخلفية');KEEP=null}});
+/* للتقرير: مين بينقل الشاشة */
+try{const _go=go;go=function(v){if(KEEP)lg('go '+v,stk());return _go.apply(this,arguments)}}catch(e){}
+
+let pS=null,pX=null;
+setInterval(()=>{const s=T(()=>SHOWAMT,false)===true,x=T(()=>XBALOK,false)===true;
+  if(pS!==null&&((pS&&!s)||(pX&&!x)))lg('اتخفت',(pS&&!s?'SHOWAMT ':'')+(pX&&!x?'XBALOK ':'')+'· '+T(()=>view,'')+' · '+document.visibilityState);
+  pS=s;pX=x;
+  if(!KEEP)return;if(Date.now()>=KEEP.until){KEEP=null;return}
+  if(document.visibilityState!=='visible')return;
+  let ch=false;
+  try{if(KEEP.s&&!SHOWAMT){SHOWAMT=true;ch=true}}catch(e){}
+  try{if(KEEP.x&&!XBALOK){XBALOK=true;ch=true}}catch(e){}
+  if(ch){lg('رجّعتها');pS=T(()=>SHOWAMT,false)===true;pX=T(()=>XBALOK,false)===true;try{render()}catch(e){console.error('493 render',e)}}},100);
+
+/* ---------- تقرير مؤقت في الثيم (يتشال بعد ما نعرف السبب) ---------- */
+const fb=s=>{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('اتنسخ التقرير')}catch(e){}a.remove()};
+const cp=s=>{try{navigator.clipboard.writeText(s).then(()=>toast('اتنسخ التقرير'),()=>fb(s))}catch(e){fb(s)}};
+const _p=window.z465Panel;
+if(_p)window.z465Panel=function(){_p.apply(this,arguments);try{const bd=document.querySelector('#z465p .bd');
+  if(bd&&!document.getElementById('z493rep')){const d=document.createElement('div');d.id='z493rep';d.textContent='نسخ تقرير الإخفاء (مؤقت)';
+    d.style.cssText='text-align:center;font-size:13px;padding:12px 0 2px;cursor:pointer;color:var(--c-acc,#3DDC97)';
+    d.onclick=e=>{e.stopPropagation();cp(LOG.join('\n')||'مفيش حاجة اتسجلت')};bd.appendChild(d)}}catch(e){console.error('493 panel',e)}};
+})()}catch(e){console.error('fix 2.21.493',e)}
+/* ========== نهاية 2.21.493 ========== */
+
 /* نهاية fix.js */
 
 
