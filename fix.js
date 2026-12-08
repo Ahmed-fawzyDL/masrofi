@@ -28350,6 +28350,191 @@ try{if(T(()=>view,'')==='pmv')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.499',e)}
 /* ========== نهاية 2.21.499 ========== */
 
+/* ========== 2.21.500 · صفحة الكريديت: السداد الجاي بيفتح بعملياته + الأقساط + الحركات مقفولة + تاريخ مصاريف الكارت ========== */
+try{XVER2='2.21.500';XVBUILD2='08/12/2026 - 11:30 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const PN=v=>{const s=String(v==null?'':v).trim();if(!s)return NaN;const x=T(()=>parseNum(s),NaN);return typeof x==='number'?x:NaN};
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const baseOf=id=>T(()=>xCcBaseOf(id),'0000')||'0000';
+const txOf=it=>T(()=>itTx(it),null);
+const paidT=t=>T(()=>xCcPaidT(t),!!(t&&t.ccpd));
+const onCc=(p,id)=>!!(p&&p.acct===id&&(p.cc||p.ptype==='cc'));
+const cfgLim=id=>+((T(()=>xCcCfg(id),{})||{}).lim)||0;
+const MN=d=>T(()=>MONTHS[+String(d).slice(5,7)-1],'');
+const dd5=d=>T(()=>dmy(d).slice(0,5),d);
+const dmyF=d=>T(()=>dmy(d),d);
+const HID='••••••';
+const sumA=L=>r2(L.reduce((s,x)=>s+(+x.amount||0),0));
+const nmOf=t=>{let n=String(T(()=>xTxNm(t),'')||'').trim();if(!n||/^[\d.,\s٠-٩]+$/.test(n)){const c=T(()=>C(t.cat),null);n=(c&&c.name)||'مصروف'}return n};
+const KT=[['sms','رسايل SMS'],['svc','رسوم خدمة'],['int','فوايد'],['late','غرامة تأخير'],['ann','رسوم سنوية'],['oth','تانية']];
+const KN=k=>(KT.find(x=>x[0]===k)||KT[KT.length-1])[1];
+
+/* ---------- 0) تاريخ رسايل الـ 15 اللي اتسجلت من المطابقة يبقى 05/12 (مرة واحدة) ---------- */
+try{if(!S.settings.z500fx){(S.txs||[]).forEach(t=>{if(t&&t.ccsv&&t.ccsv.k==='sms'&&t.date==='2026-12-08'&&/المطابقة/.test(t.note||'')&&Math.abs((+t.amount||0)-15)<.01&&!T(()=>isClosed('2026-12-05'),false))t.date='2026-12-05'});
+  S.settings.z500fx=1;T(()=>save(),0)}}catch(e){console.error('500 fx',e)}
+
+/* ---------- 1) السداد الجاي: لو اتسجل سداد بعد قفل الكشف، الباقي يروح للشهر اللي بعده ---------- */
+function payDate(id){const g=T(()=>xCcCfg(id),{})||{},td=today(),dy=String(Math.min(28,Math.max(1,+g.due||1))).padStart(2,'0');
+  let d=NKM+'-'+dy;if(d<td)d=T(()=>addMonths(d,1),d);
+  for(let i=0;i<3;i++){const w=T(()=>xCcWin(id,d.slice(0,7)),null),from=w?w.we:T(()=>addMonths(d,-1),d);
+    const paid=S.txs.some(t=>t&&!t.del&&!t.pend&&t.type==='tr'&&t.to===id&&t.date>from&&t.date<=d);
+    if(!paid)break;d=T(()=>addMonths(d,1),d)}
+  return d}
+function bill(id){const base=baseOf(id),pd=payDate(id),pm=pd.slice(0,7),S1=[],IN=[],CL=[],RL=[];let tx=0,cur=0,res=0;
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.xpre||t.method!==id||t.ccfee||(t.date||'')<base)return;let a=0;
+    if(t.type==='exp'){if(paidT(t))return;a=+t.amount||0}else if(t.type==='inc'&&t.rf&&!paidT(t))a=-(+t.amount||0);else return;
+    tx+=a;S1.push({t,n:nmOf(t),d:t.date,a:r2(a)})});
+  (S.plans||[]).forEach(p=>{if(!onCc(p,id))return;
+    const all=(p.items||[]).filter(it=>it&&it.k!=='mnt'&&+it.amount>0).sort((a,b)=>String(a.due||'').localeCompare(String(b.due||'')));
+    const un=all.filter(it=>it.due&&it.due>=base&&!txOf(it));if(!un.length)return;
+    const cu=un.filter(it=>it.due.slice(0,7)<=pm),nx=un.filter(it=>it.due.slice(0,7)>pm),n=all.length,paid=all.filter(it=>txOf(it)).length;
+    cu.forEach(it=>S1.push({inst:1,n:'قسط '+p.name+' · '+(all.indexOf(it)+1)+' من '+n,d:it.due,a:+it.amount}));
+    const ca=sumA(cu),ra=sumA(nx),one=un.every(x=>Math.abs((+x.amount||0)-(+un[0].amount||0))<.01);cur+=ca;res+=ra;
+    if(cu.length)CL.push({nm:p.name,a:ca,k:cu.length,m:MN(cu[cu.length-1].due)});
+    if(nx.length)RL.push({nm:p.name,a:ra,c:nx.length,one,u:+un[0].amount||0});
+    IN.push({nm:p.name,n,paid,tot:sumA(un),cu:ca,cuN:cu.length,nx:ra,nxN:nx.length,one,u:+un[0].amount||0,last:un[un.length-1].due})});
+  S1.sort((a,b)=>String(b.d).localeCompare(String(a.d)));tx=r2(tx);cur=r2(cur);res=r2(res);
+  const d=T(()=>zccDebt(id),null);
+  return{pd,tx,cur,res,now:r2(tx+cur),all:d?r2(d.all):r2(tx+cur+res),S1,IN,CL,RL}}
+window.z500Bill=bill;window.z498Split=bill;window.z499Split=bill;
+
+/* ---------- 2) المطابقة: نفس السداد الجاي + تاريخ المصاريف ---------- */
+let D5='';
+const row=(l,v,c)=>`<div class="z497-kv ${c||''}"><span>${l}</span><b dir="ltr">${v}</b></div>`;
+const recId=()=>{const lk=document.querySelector('#z497 .z497-lk');return lk?(lk.getAttribute('data-z497')||'').slice(3):''};
+function recon5(){const r=document.getElementById('z497r');if(!r)return;const id=recId();if(!isCr(id))return;
+  const L=r.querySelectorAll('.z497-ls'),cd=L[L.length-1];
+  if(cd&&!cd.dataset.z500){const s=bill(id);let h=row('مشتريات ومصاريف ما اتسددتش',N(s.tx));
+    s.CL.forEach(p=>{h+=row('قسط '+ES(p.nm)+' · '+ES(p.k>1?p.k+' أقساط لحد '+p.m:p.m),N(p.a))});
+    h+=row('عليك في سداد '+ES(dd5(s.pd)),N(s.now),'t w');
+    if(s.res>.009){h+=row('أقساط جاية محجوزة على الحد',N(s.res),'c');s.RL.forEach(p=>{h+=row('· '+ES(p.nm)+' · '+p.c+' قسط'+(p.one?' × '+N(p.u):''),N(p.a),'sub')})}
+    h+=row('المستخدم في Centric',N(s.all),'t');cd.dataset.z498='1';cd.dataset.z499='1';cd.dataset.z500='1';cd.innerHTML=h}
+  const ch=r.querySelector('.z497-ch');if(ch&&!r.querySelector('#z500d')){const c2=ch.closest('.z497-cd');
+    if(c2)c2.insertAdjacentHTML('beforeend',`<div class="z497-f"><span>تاريخها في كشف البنك</span><input id="z500d" type="date" value="${ES(D5||today())}"></div>`)}}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);let q=false;
+  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{recon5()}catch(e){console.error('500 recon',e)}})}).observe(sh,{childList:true,subtree:true})})();
+try{const _rb=xReconBase;xReconBase=function(){D5='';return _rb.apply(this,arguments)}}catch(e){}
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.id==='z500d')D5=el.value},true);
+document.addEventListener('change',e=>{const el=e.target;if(el&&el.id==='z500d')D5=el.value},true);
+/* زرار «سجّل» في المطابقة: بالتاريخ اللي اخترته (قبل 497) */
+function rec5(){const z=document.getElementById('z497'),id=recId();if(!z||!isCr(id))return;
+  const used=!!z.querySelector('.z497-sg [data-z497="md:used"].on'),v=PN((document.getElementById('rc-v')||{}).value);if(isNaN(v))return;
+  let lim=PN((document.getElementById('z497-lim')||{}).value);const typed=lim>0;if(!(lim>0))lim=cfgLim(id);
+  const bank=used?Math.abs(v):(lim>0?r2(Math.max(0,lim-Math.abs(v))):NaN);if(isNaN(bank))return;
+  const d0=T(()=>zccDebt(id),null),df=r2(bank-(d0?d0.all:0));if(!(df>.009))return;
+  const dt=(document.getElementById('z500d')||{}).value||D5||today();
+  if(T(()=>isClosed(dt),false))return toast('شهر '+T(()=>mName(dt.slice(0,7)),'')+' مقفول');
+  const on=z.querySelector('.z497-ch span.on'),k=on?(on.getAttribute('data-z497')||'').slice(2):'sms';
+  if(typed){const cc=Object.assign({},S.settings.ccc||{});cc[id]=Object.assign({},cc[id]||{},{lim:r2(lim)});S.settings.ccc=cc}
+  const c=ensureCat('مصاريف الكريديت','exp');c.active=true;
+  S.txs.push({id:uid(),type:'exp',amount:df,cat:c.id,method:id,via:'card',date:dt,note:KN(k)+' · من المطابقة',files:[],created:Date.now(),nofee:1,ccsv:{k}});
+  save();const nm0=((M(id)||{}).name)||'';try{closeSheet()}catch(e){}try{render()}catch(e){}toast('اتسجل '+N(df)+' '+KN(k)+' يوم '+dd5(dt)+' على '+nm0)}
+window.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest('#z497 [data-z497="rec"]');if(!el)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();try{rec5()}catch(x){console.error('500 rec',x)}},true);
+
+/* ---------- 3) صفحة الكريديت (442) ---------- */
+let LID='',OP={s1:0,in:0,mv:0},ZW=false;
+const vis=id=>T(()=>XBALOK,false)===true||T(()=>XPMU,null)===id||T(()=>XBSHOW.has(id),false)===true;
+const LBL={s1:['دوس تشوف العمليات','اخفي العمليات'],in:['دوس تشوف التفاصيل','اخفي التفاصيل']};
+function page(){const o=document.getElementById('zac');if(!o||!o.classList.contains('on')||!isCr(LID))return;
+  const pg=o.querySelector('.zac-pg');if(!pg||pg.dataset.z500)return;const hero=pg.querySelector(':scope>.zac-hero');if(!hero)return;pg.dataset.z500='1';
+  const id=LID,un=vis(id),W=v=>un?N(v):HID,B=bill(id),lim=cfgLim(id),g=T(()=>xCcCfg(id),{})||{};
+  const mo=hero.querySelectorAll('.zac-mo b'),mi=mo[0]?mo[0].textContent.trim():'',mx=mo[1]?mo[1].textContent.trim():'';
+  const pc=v=>un&&lim>0?Math.max(0,Math.min(100,v/lim*100)):0;
+  let h=`<div class="z500lb">المستخدم من الحد</div><div class="z500big" data-z500="sh"><b class="n">${W(B.all)}</b><span>ج.م</span></div>`;
+  if(lim>0)h+=`<div class="z500bar"><i style="width:${pc(B.now)}%;background:#F2C14E"></i><i style="width:${pc(B.res)}%;background:#7FA6F0"></i><i style="flex:1;background:${un?'#3DDC97':'#1C2438'}"></i></div>
+    <div class="z500lg"><span><i style="color:#F2C14E">●</i> سداد ${ES(dd5(B.pd))}</span><span><i style="color:#7FA6F0">●</i> أقساط جاية</span><span><i style="color:#3DDC97">●</i> متاح <b class="n">${W(r2(lim-B.all))}</b></span></div>`;
+  h+=`<div class="z500ft"><span>الحد <b class="n">${lim>0?W(lim):'—'}</b></span><span>السداد يوم ${+g.due||1} من كل شهر</span></div>`;
+  if(!un)h+='<em class="z500em">اضغط على الرقم عشان المبالغ تظهر</em>';
+  hero.innerHTML=h;
+  const rowH=x=>`<div class="z500r"${x.t?` data-z500="o:${x.t.id}"`:''}><span><b class="${x.inst?'z5c':''}">${ES(x.n)}</b><small>${ES(dd5(x.d))}</small></span><b class="n ${x.inst?'z5c':x.a<0?'z5p':''}">${x.a<0?'−':''}${W(Math.abs(x.a))}</b></div>`;
+  const cuM=B.CL.map(p=>p.m).filter((v,i,a)=>v&&a.indexOf(v)===i).join(' و');
+  let c=`<div class="z500c s1${OP.s1?' on':''}"><div class="z500h" data-z500="t:s1"><div><b>سداد ${ES(dmyF(B.pd))}</b><small>${B.tx?'المشتريات اللي ما اتسددتش':'مفيش مشتريات عليك'}${cuM?' + قسط '+ES(cuM):''}</small></div><b class="n z5w">${W(B.now)}</b></div>
+    <div class="z500op" data-z500="t:s1">${LBL.s1[OP.s1]}</div>
+    <div class="z500b">${B.S1.length?B.S1.map(rowH).join(''):'<div class="z500e">مفيش عمليات</div>'}${B.now>.009?`<div class="z500go" data-z500="pay">سدد ${W(B.now)}</div>`:''}</div></div>`;
+  if(B.IN.length){const tot=r2(B.IN.reduce((s,x)=>s+x.tot,0));
+    c+=`<div class="z500c in${OP.in?' on':''}"><div class="z500h" data-z500="t:in"><div><b>الأقساط على الكارت</b><small>محجوزة من الحد${B.IN.every(x=>!x.paid)?' · ما اتدفعش ولا قسط':''}</small></div><b class="n z5c">${W(tot)}</b></div>
+    <div class="z500op" data-z500="t:in">${LBL.in[OP.in]}</div>
+    <div class="z500b">${B.IN.map(x=>{let r=`<div class="z500r"><span><b>${ES(x.nm)}</b><small>${x.n} قسط${x.one?' × '+W(x.u):''} · اتدفع ${x.paid} من ${x.n}</small></span><b class="n">${W(x.tot)}</b></div>`;
+      if(x.cuN)r+=`<div class="z500r"><span><b>${x.cuN===1?'قسط':x.cuN+' أقساط'} في سداد ${ES(dd5(B.pd))}</b><small>محسوب في الكارت اللي فوق</small></span><b class="n z5w">${W(x.cu)}</b></div>`;
+      if(x.nxN)r+=`<div class="z500r"><span><b>${x.cuN?'فاضل بعده':'فاضل'} ${x.nxN} قسط</b><small>آخرهم ${ES(MN(x.last))} ${ES(String(x.last).slice(0,4))}</small></span><b class="n z5c">${W(x.nx)}</b></div>`;
+      return r}).join('')}</div></div>`}
+  if(mi||mx)c+=`<div class="z500mi"><span>حركة ${ES(T(()=>MONTHS[NM-1],''))}</span><span>سددت <b class="n">${ES(mi)}</b> · اتصرف <b class="n">${ES(mx)}</b></span></div>`;
+  hero.insertAdjacentHTML('afterend',c);
+  /* الحركات مقفولة */
+  const tl=pg.querySelector(':scope>.zac-tl'),cnt=pg.querySelectorAll(':scope>.zac-c .zac-r').length;
+  const mv=[...pg.querySelectorAll(':scope>.zac-day,:scope>.zac-c,:scope>.zac-all,:scope>.zac-e')];
+  const box=document.createElement('div');box.className='z500mv'+(OP.mv?' on':'');
+  box.innerHTML=`<div class="z500mh" data-z500="t:mv"><b>كل حركات الكارت</b><span>${cnt} حركة · ${OP.mv?'اقفل':'افتح'}</span></div><div class="z500mb"></div>`;
+  const mb=box.querySelector('.z500mb');mv.forEach(e=>mb.appendChild(e));
+  if(tl)tl.before(box);else pg.appendChild(box)}
+function watch(){if(ZW)return;const o=document.getElementById('zac');if(!o)return;ZW=true;let q=false;
+  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{page()}catch(e){console.error('500 page',e)}})}).observe(o,{childList:true})}
+try{const _po=xPmOpen;xPmOpen=function(id){if(id!==LID)OP={s1:0,in:0,mv:0};LID=id;const x=_po.apply(this,arguments);try{watch();page()}catch(e){console.error('500 open',e)}return x}}catch(e){console.error('500 wrap',e)}
+document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest('#zac [data-z500]');if(!el)return;
+  e.preventDefault();e.stopPropagation();const s=el.getAttribute('data-z500')||'',i=s.indexOf(':'),k=i<0?s:s.slice(0,i),v=i<0?'':s.slice(i+1);
+  try{
+    if(k==='t'){OP[v]=OP[v]?0:1;const box=v==='mv'?document.querySelector('#zac .z500mv'):document.querySelector('#zac .z500c.'+v);if(!box)return;box.classList.toggle('on',!!OP[v]);
+      if(v==='mv'){const sp=box.querySelector('.z500mh span');if(sp)sp.textContent=sp.textContent.replace(/(افتح|اقفل)$/,OP.mv?'اقفل':'افتح')}
+      else{const op=box.querySelector('.z500op');if(op&&LBL[v])op.textContent=LBL[v][OP[v]]}return}
+    if(k==='sh')return T(()=>zacShow(),0);
+    if(k==='pay'){const id=LID;T(()=>zacClose(),0);return xCcPay(id)}
+    if(k==='o'){T(()=>zacClose(),0);return typeof z361Open==='function'?z361Open(v):editTx(v)}
+  }catch(x){console.error('500 act '+k,x)}},true);
+
+/* ---------- 4) الشكل ---------- */
+const Z='html body #zac#zac',SH='html body #sheet#sheet#sheet .z497';
+const css=document.createElement('style');css.id='z500css';css.textContent=`
+${SH} #z500d{color-scheme:dark}
+${Z} .z500lb{font-size:12.5px;color:#8B95A9}
+${Z} .z500big{display:flex;align-items:baseline;gap:6px;margin:2px 0 4px;cursor:pointer}
+${Z} .z500big b{font-size:30px;font-weight:500;line-height:1.25}
+${Z} .z500big span{font-size:13px;color:#8B95A9}
+${Z} .z500bar{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#1C2438;margin:12px 0 6px}
+${Z} .z500bar i{display:block;height:100%}
+${Z} .z500lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#8B95A9}
+${Z} .z500lg i{font-style:normal}
+${Z} .z500lg b{font-weight:500;color:#C7CEDD}
+${Z} .z500ft{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#8B95A9;margin-top:8px}
+${Z} .z500ft b{font-weight:500;color:#C7CEDD}
+${Z} .z500em{display:block;font-style:normal;font-size:11.5px;color:#8B95A9;margin-top:10px}
+${Z} .z500c{background:#151C2C;border:1px solid #222B3D;border-radius:20px;padding:14px;margin:0 0 8px}
+${Z} .z500c.s1{border-color:#3A3117}
+${Z} .z500h{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+${Z} .z500h>div{flex:1;min-width:0}
+${Z} .z500h>div>b{display:block;font-weight:500;font-size:14.5px}
+${Z} .z500h small{display:block;font-size:11.5px;color:#8B95A9;margin-top:2px}
+${Z} .z500h>b{font-size:18px;font-weight:500;white-space:nowrap}
+${Z} .z500op{font-size:11.5px;color:#3DDC97;margin-top:6px;cursor:pointer}
+${Z} .z500b{display:none;margin-top:10px;border-top:1px solid #1C2438}
+${Z} .z500c.on .z500b{display:block}
+${Z} .z500r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #1C2438;font-size:13px}
+${Z} .z500r[data-z500]{cursor:pointer}
+${Z} .z500r:last-of-type{border-bottom:0}
+${Z} .z500r>span{flex:1;min-width:0}
+${Z} .z500r>span b{display:block;font-weight:400;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+${Z} .z500r small{display:block;font-size:11px;color:#8B95A9}
+${Z} .z500r>b{font-weight:500;white-space:nowrap}
+${Z} .z5w{color:#F2C14E!important}${Z} .z5c{color:#7FA6F0!important}${Z} .z5p{color:#3DDC97!important}
+${Z} .z500e{text-align:center;color:#8B95A9;font-size:12.5px;padding:12px 0}
+${Z} .z500go{text-align:center;background:#3DDC97;color:#0A2E20;border-radius:16px;padding:13px;font-size:14px;font-weight:500;cursor:pointer;margin-top:10px}
+${Z} .z500mi{display:flex;justify-content:space-between;gap:8px;background:#151C2C;border-radius:14px;padding:11px 14px;font-size:12px;color:#C7CEDD;margin:0 0 8px}
+${Z} .z500mi b{font-weight:500}
+${Z} .z500mv{background:#151C2C;border:1px solid #222B3D;border-radius:16px;margin:0 0 14px;padding:0 12px}
+${Z} .z500mh{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;cursor:pointer}
+${Z} .z500mh b{font-weight:500;font-size:14px}
+${Z} .z500mh span{font-size:12px;color:#8B95A9}
+${Z} .z500mb{display:none;padding-bottom:10px}
+${Z} .z500mv.on .z500mb{display:block}
+${Z} .z500mb .zac-c{background:#101726}
+`;document.head.appendChild(css);
+try{if(T(()=>view,'')==='pmv')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.500',e)}
+/* ========== نهاية 2.21.500 ========== */
+
 /* نهاية fix.js */
 
 
