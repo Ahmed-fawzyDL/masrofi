@@ -30484,7 +30484,7 @@ const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/[\p{Extended_P
 let CK='',CM={};
 function counts(){const v=vw(),key=[v,T(()=>ym(cur.y,cur.m),''),T(()=>S.txs.length,0),T(()=>today(),'')].join('|');
   if(key===CK)return CM;const out={};
-  const B=T(()=>zwBuild(),null);
+  const B=T(()=>zyBuild(),null);if(B&&B.S&&v==='col'){const w0=B.S.find(s=>s.k==='wait');if(w0)w0.items=(w0.items||[]).concat(T(()=>zwLoans(ym(cur.y,cur.m),zyFilt()),[]))}
   ((B&&B.S)||[]).forEach(s=>{if(!s)return;const n=cln(s.t),c=out[n]=out[n]||{l:0,w:0};
     (s.items||[]).forEach(x=>{if(!x)return;if(x.st==='late')c.l++;else if(x.st==='wait')c.w++})});
   CK=key;CM=out;return out}
