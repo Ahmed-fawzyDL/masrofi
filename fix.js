@@ -30279,6 +30279,53 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.515',e)}
 /* ========== نهاية 2.21.515 ========== */
 
+/* ========== 2.21.516 · المصروفات والتحصيلات: عدد المعاملات في دايرة على ركن الأيقونة + من غير أي أخضر أو جريدينت ========== */
+try{XVER2='2.21.516';XVBUILD2='08/12/2026 - 06:20 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+
+/* ---------- 1) العدد جوه دايرة على ركن الأيقونة · تحت الاسم الحالة بس ---------- */
+const WORDS=/^\s*(معاملات|معاملة|عمليات|عملية)\s*/;
+function one(sh){
+  const ic=sh.firstElementChild,sm=sh.querySelector('.t small');if(!ic||!sm)return;
+  const tx=(sm.textContent||'').trim();
+  /* لو اتعمل قبل كده وماحدش غيّر النص */
+  if(sh.dataset.z516!=null&&sm.dataset.z516===tx&&ic.querySelector('.z516n'))return;
+  const m=tx.match(/^(\d+)(.*)$/);
+  let n=sh.dataset.z516||'',rest=tx;
+  if(m){n=m[1];rest=m[2].replace(WORDS,'').replace(/^[\s·•\-–]+/,'').trim()}
+  if(!n)return;
+  sh.dataset.z516=n;
+  /* الدايرة */
+  let b=ic.querySelector('.z516n');
+  if(!b){b=document.createElement('span');b.className='z516n';ic.appendChild(b)}
+  if(b.textContent!==n)b.textContent=n;
+  try{const cs=getComputedStyle(ic);b.style.background=cs.color;b.style.color=cs.backgroundColor}catch(e){}
+  /* السطر اللي تحت الاسم: الحالة بس */
+  if(sm.textContent!==rest)sm.textContent=rest;
+  sm.dataset.z516=rest;sm.dataset.z514=rest;
+  sm.style.display=rest?'':'none'}
+let busy=0;
+function run(){const v=vw();if(v!=='exps'&&v!=='col'||busy)return;busy=1;
+  try{document.querySelectorAll('#view :is(#z513,#z512) .sh').forEach(one)}catch(e){console.error('516 run',e)}busy=0}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(v,{childList:true,subtree:true,characterData:true});run()})();
+
+/* ---------- 2) الشكل ---------- */
+const R='html body main#view#view#view :is(#z513,#z512)';
+const css=document.createElement('style');css.id='z516css';css.textContent=`
+${R} :is(.hero,.sec,.sh,.ls,.rw){background-image:none!important;box-shadow:none!important;outline:0!important;border-color:transparent!important;border-inline-start:0!important;border-inline-end:0!important}
+${R} :is(.hero,.sec){background:#131A2B!important;border:0!important}
+${R} :is(.hero,.sec,.sh)::before,${R} :is(.hero,.sec,.sh)::after{content:none!important;display:none!important}
+${R} .sh>:first-child{position:relative!important;overflow:visible!important}
+${R} .z516n{position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:11px;font-weight:500;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #131A2B;box-sizing:border-box;font-variant-numeric:tabular-nums;pointer-events:none}
+${R} .sh .t small:empty{display:none!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.516',e)}
+/* ========== نهاية 2.21.516 ========== */
+
 /* نهاية fix.js */
 
 
