@@ -31292,6 +31292,198 @@ try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.531',e)}
 /* ========== نهاية 2.21.531 ========== */
 
+/* ========== 2.21.532 · الأقساط: الإجماليات بالألوان + شاشة «إجمالي المدفوع» + صفحة القسط الجديدة (الوحدة · السنوية بالسنة · الاستلام · الصيانة) ========== */
+try{XVER2='2.21.532';XVBUILD2='09/12/2026 - 12:30 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const dmy3=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const td=()=>T(()=>today(),'');
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={back:'<path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/>',edit:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',
+ bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2 0 0 0-5 0c0 2.5 5 1.5 5 4a2.5 2 0 0 1-5 0M12 6v1.5M12 16.5V18"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z"/>',
+ rcp:'<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3z"/><path d="M9 8h6M9 12h6"/>',chk:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ hg:'<path d="M6 3h12M6 21h12"/><path d="M7 3v3a5 5 0 0 0 10 0V3M7 21v-3a5 5 0 0 1 10 0v3"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
+ nx:'<path d="M15 6l-6 6 6 6"/>',dn:'<path d="M6 9l6 6 6-6"/>',ok:'<path d="M5 12l5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const TY={norm:['عادي','bank','c3'],cc:['كريديت','card','c2'],app:['أبلكيشن','phone','c5'],prop:['عقار','home','c4']};
+const tyOf=p=>p.ptype&&TY[p.ptype]?p.ptype:(p.cc?'cc':(T(()=>xIsAppPlan(p),false)?'app':'norm'));
+const alive=it=>{if(!it||!it.txId)return null;const t=S.txs.find(x=>x&&x.id===it.txId);return t&&!t.del?t:null};
+const payJs=(p,it)=>tyOf(p)==='cc'&&p.acct?`xCcPay('${p.acct}')`:`payStart('${p.id}','${it.id}')`;
+const real=i=>i&&i.due&&i.k!=='mnt'&&!i._z531&&!i._z532;
+
+/* ---------- الأرقام الكاملة للقسط ---------- */
+function full(p){const its=(p.items||[]).filter(real).sort((a,b)=>a.due.localeCompare(b.due));
+  const reg=its.filter(i=>!i.k),ann=its.filter(i=>i.k==='ann'),oth=its.filter(i=>i.k&&i.k!=='ann');
+  const sum=L=>r2(L.reduce((q,i)=>q+(+i.amount||0),0)),pdS=L=>r2(L.filter(alive).reduce((q,i)=>q+(+i.amount||0),0));
+  const down=+p.down>0?r2(+p.down):0,hand=+p.hand>0?r2(+p.hand):0;
+  const tot=r2(down+sum(its)+hand),paid=r2(down+pdS(its));
+  return{its,reg,ann,oth,down,hand,tot,paid,rem:r2(tot-paid),regT:sum(reg),regP:pdS(reg),annT:sum(ann),annP:pdS(ann),pn:reg.filter(alive).length,an:ann.filter(alive).length,
+    next:its.find(i=>!alive(i))||null,price:+p.price>0?+p.price:0}}
+
+/* ---------- 1) الاستلام داخل في إجماليات الشاشة الرئيسية ---------- */
+function withHand(fn){const add=[];
+  (S.plans||[]).forEach(p=>{if(!p||p.del||!(+p.hand>0))return;const it={id:'_z532_'+p.id,due:p.handD||'9999-12-31',amount:+p.hand,k:'hnd',_z532:1};p.items.push(it);add.push([p,it])});
+  try{return fn()}finally{add.forEach(([p,it])=>{const i=p.items.indexOf(it);if(i>=0)p.items.splice(i,1)})}}
+
+/* ---------- 2) الإجماليات بالألوان (على شاشة 530) ---------- */
+const TIL=[['إجمالي الأقساط','t1','rcp'],['إجمالي المدفوع','t2','chk'],['المتبقي عليك','t3','hg'],['متأخر','t4','warn']];
+function tint(h){if(typeof h!=='string'||h.indexOf('class="z530"')<0)return h;
+  TIL.forEach(([l,c,ic])=>{h=h.replace(`<div class="z5-st"><small>${l}</small>`,`<div class="z5-st z532t ${c}"${c==='t2'?' onclick="z532Paid()"':''}><span class="z532i">${SV(I[ic],16)}</span>${c==='t2'?`<span class="z532c">${SV(I.nx,13)}</span>`:''}<small>${l}</small>`)});
+  return h.replace('اتدفع ','اتدفع ').replace(/(من الأقساط كلها)/,'$1 · دوس على المدفوع تشوف فين')}
+const _vi=vInst;
+vInst=function(){const a=arguments,s=this;return tint(withHand(()=>_vi.apply(s,a)))};
+
+/* ---------- 3) شاشة «إجمالي المدفوع» ---------- */
+let OV=null,PO={};
+function ov(){if(!OV){OV=document.createElement('div');OV.id='z532p';document.body.appendChild(OV)}return OV}
+window.z532X=function(){if(OV){OV.classList.remove('on');OV.innerHTML=''}try{document.documentElement.style.overflow=''}catch(e){}};
+window.z532O=function(id){PO[id]=!PO[id];z532Paid(true)};
+try{const _hb=handleBack;handleBack=function(){if(OV&&OV.classList.contains('on')){z532X();return true}return _hb.apply(this,arguments)}}catch(e){}
+window.z532Paid=function(keep){const o=ov(),y=keep?o.scrollTop:0;
+  const L=(S.plans||[]).filter(p=>p&&!p.del).map(p=>{const f=full(p);return{p,f,ty:tyOf(p)}}).filter(x=>x.f.paid>.009).sort((a,b)=>b.f.paid-a.f.paid);
+  const D=r2(L.reduce((q,x)=>q+x.f.down,0)),R=r2(L.reduce((q,x)=>q+x.f.regP,0)),A=r2(L.reduce((q,x)=>q+x.f.annP,0)),tot=r2(L.reduce((q,x)=>q+x.f.paid,0)),O=r2(tot-D-R-A);
+  const w=v=>tot?Math.max(0,v/tot*100):0;
+  let h=`<div class="z532pg"><div class="z532hd"><span class="z532ib" onclick="z532X()">${SV(I.back,20)}</span><b>إجمالي المدفوع</b><span style="width:42px"></span></div>
+  <div class="z532cd z532pp"><b class="n z532big">${N(tot)}</b>
+    <div class="z532sb"><i style="width:${w(D)}%;background:#F2C14E"></i><i style="width:${w(R)}%;background:#3DDC97"></i><i style="width:${w(A)}%;background:#A49BF0"></i>${O>.009?`<i style="width:${w(O)}%;background:#7FA6F0"></i>`:''}</div>
+    <div class="z532lg"><span><i style="background:#F2C14E"></i>مقدم <b class="n">${N(D)}</b></span><span><i style="background:#3DDC97"></i>أقساط <b class="n">${N(R)}</b></span><span><i style="background:#A49BF0"></i>سنوية <b class="n">${N(A)}</b></span>${O>.009?`<span><i style="background:#7FA6F0"></i>تانية <b class="n">${N(O)}</b></span>`:''}</div></div>`;
+  h+=L.map(({p,f,ty})=>{const [,ic,cl]=TY[ty],op=!!PO[p.id];
+    let rows='';if(op){
+      if(f.down)rows+=`<div class="z532ln"><span><i style="background:#F2C14E"></i>المقدم</span><b class="n">${N(f.down)}</b></div>`;
+      f.its.filter(alive).forEach(it=>{const t=alive(it),k=it.k==='ann'?['سنوية','#A49BF0']:!it.k?['القسط '+(f.reg.indexOf(it)+1)+' من '+f.reg.length,'#3DDC97']:['دفعة','#7FA6F0'];
+        rows+=`<div class="z532ln tap" onclick="z532X();editTx('${t.id}')"><span><i style="background:${k[1]}"></i>${ES(k[0])} · ${dmy3(t.date)}</span><b class="n">${N(+it.amount||0)}</b></div>`})}
+    return `<div class="z532cd z532pl${op?' open':''}"><div class="z532ph" onclick="z532O('${p.id}')"><span class="z532ic ${cl}">${SV(I[ic],16)}</span><b dir="auto">${ES(cln(p.name))}</b><b class="n">${N(f.paid)}</b><span class="z532dg">${SV(I.dn,16)}</span></div>${op?`<div class="z532ls">${rows}</div>`:''}</div>`}).join('');
+  o.innerHTML=h+'</div>';o.classList.add('on');o.scrollTop=y;try{document.documentElement.style.overflow='hidden'}catch(e){}};
+
+/* ---------- 4) صفحة القسط ---------- */
+var YO={};
+window.z532Y=function(k){YO[k]=!YO[k];render()};
+function row(p,f,it,lbl){const t=alive(it),late=!t&&it.due<td();
+  return `<div class="z532rw" onclick="${t?`editTx('${t.id}')`:payJs(p,it)}"><span class="z532dt"><b class="n">${dmy3(it.due)}</b><small>${ES(lbl)}</small></span><b class="n">${N(+it.amount||0)}</b>${t?`<span class="z532tg ok">${SV(I.ok,12)} ${dm(t.date)}</span>`:late?'<span class="z532tg lt">متأخر</span>':'<span class="z532tg w">ادفع</span>'}</div>`}
+function kv(ic,cl,l,v,tg){return `<div class="z532kv"><span class="z532ic sm ${cl}">${SV(I[ic],14)}</span><span class="z532k">${l}</span><b class="n">${v}</b>${tg||''}</div>`}
+function planPage(){const p=T(()=>plan(instPlan),null);if(!p)return null;const f=full(p),ty=tyOf(p),[tl,ic,cl]=TY[ty];
+  const pc=f.tot?Math.round(f.paid/f.tot*100):0,C=150.8;
+  let h=`<div class="z532"><div class="z532hd"><span class="z532ib" onclick="go('inst')">${SV(I.back,20)}</span><b dir="auto">${ES(cln(p.name))}</b><span class="z532ib" onclick="planEdit('${p.id}')">${SV(I.edit,18)}</span></div>
+  <div class="z532cd z532hero"><svg width="66" height="66" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="24" fill="none" stroke="#222B40" stroke-width="7"/><circle cx="29" cy="29" r="24" fill="none" stroke="#3DDC97" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-pc/100)).toFixed(1)}" transform="rotate(-90 29 29)"/><text x="29" y="33" text-anchor="middle" fill="#E8ECF4" font-size="12" font-weight="500">${pc}%</text></svg>
+    <div class="z532hm"><small>المتبقي عليك · ${ES(tl)}</small><b class="n">${N(f.rem)}</b><small>${f.price?'من سعر الوحدة '+N(f.price):'من الإجمالي '+N(f.tot)} · اتدفع <span class="n">${N(f.paid)}</span></small></div></div>`;
+  /* الملخص */
+  let s='';
+  if(f.down)s+=kv('coin','c4','المقدم',N(f.down),'<span class="z532tg ok">اتدفع</span>');
+  if(f.reg.length)s+=kv('cal','c3','الأقساط '+f.pn+' من '+f.reg.length,N(f.regT));
+  if(f.ann.length)s+=kv('cal','c5','سنوية '+f.an+' من '+f.ann.length,N(f.annT));
+  if(f.hand)s+=kv('key','c2','الاستلام',N(f.hand),`<span class="z532tg w">${p.handD?dmy3(p.handD):'من غير ميعاد'}</span>`);
+  if(ty==='app'&&+p.limit>0)s+=kv('card','c2','المتاح من '+N(+p.limit),N(T(()=>xAvail(p),r2(+p.limit-(f.regT-f.regP)))),`<span class="z532tg w" onclick="xAvlSet('${p.id}')">ظبّط</span>`);
+  if(s)h+=`<div class="z532lb">${ty==='prop'?'الوحدة':'الملخص'}</div><div class="z532cd z532in">${s}</div>`;
+  /* القسط الجاي */
+  if(f.next){const it=f.next,lt=it.due<td(),lbl=it.k==='ann'?'دفعة سنوية':!it.k?'القسط '+(f.reg.indexOf(it)+1)+' من '+f.reg.length:'دفعة';
+    h+=`<div class="z532lb">القسط الجاي</div><div class="z532cd z532nx${lt?' lt':''}"><span><b>${ES(lbl)}</b><small>${ES(T(()=>xDW(it.due),dmy3(it.due)))}${lt?' · متأخر':''}</small></span><b class="n">${N(+it.amount||0)}</b><span class="z532go" onclick="${payJs(p,it)}">ادفع</span></div>`}
+  else h+=`<div class="z532cd z532nx done">${SV(I.ok,16)} الأقساط دي خلصت</div>`;
+  /* المعاملات (أبلكيشن) */
+  if(ty==='app'){const D=p.deals||[];
+    h+=`<div class="z532lb">المعاملات</div><div class="z532cd z532in">${D.map(d=>{const c=T(()=>xDealCnt(p,d.id),{n:0,pd:0});return `<div class="z532kv tap" onclick="xDealRen('${p.id}','${d.id}')"><span class="z532ic sm c5">${SV(I.rcp,14)}</span><span class="z532k" dir="auto">${ES(cln(d.n))}<small>${c.pd} من ${c.n} قسط</small></span><b class="n">${N(+d.a||0)}</b></div>`}).join('')}
+      <div class="z532add" onclick="xAppDeal('${p.id}')">${SV(I.plus,15)} معاملة جديدة</div></div>`}
+  /* السنوية */
+  if(f.ann.length)h+=`<div class="z532lb">الدفعات السنوية</div><div class="z532cd z532in">${f.ann.map(it=>row(p,f,it,'دفعة سنوية')).join('')}</div>`;
+  /* الجدول بالسنة */
+  const Y={};f.reg.forEach(it=>{const y=it.due.slice(0,4);(Y[y]=Y[y]||[]).push(it)});
+  const ys=Object.keys(Y).sort(),cy=String(NY);
+  if(ys.length)h+=`<div class="z532lb">جدول الأقساط</div>`+ys.map(y=>{const L=Y[y],k=p.id+':'+y,op=YO[k]!=null?YO[k]:y===cy,pd=L.filter(alive).length;
+    return `<div class="z532cd z532in z532yr${op?' open':''}"><div class="z532yh" onclick="z532Y('${k}')"><b class="n">${y}</b><small>${pd} من ${L.length} اتدفع · <span class="n">${N(r2(L.reduce((q,i)=>q+(+i.amount||0),0)))}</span></small><span class="z532dg">${SV(I.dn,16)}</span></div>${op?L.map(it=>row(p,f,it,'القسط '+(f.reg.indexOf(it)+1)+' من '+f.reg.length)).join(''):''}</div>`}).join('');
+  /* الصيانة */
+  const MN=(p.items||[]).filter(i=>i&&i.k==='mnt'&&i.due).sort((a,b)=>a.due.localeCompare(b.due));
+  if(MN.length){const mt=r2(MN.reduce((q,i)=>q+(+i.amount||0),0)),mp=r2(MN.filter(alive).reduce((q,i)=>q+(+i.amount||0),0));
+    h+=`<div class="z532lb">الصيانة · برا الإجمالي</div><div class="z532cd z532in">${kv('tool','c1','إجمالي الصيانة · اتدفع '+N(mp),N(mt))}${MN.map(it=>row(p,f,it,'صيانة')).join('')}</div>`}
+  if(p.note)h+=`<div class="z532lb">ملاحظات</div><div class="z532cd z532in"><div class="z532nt" dir="auto">${ES(p.note)}</div></div>`;
+  return h+'</div>'}
+const _vp=vPlan;
+vPlan=function(){try{const h=planPage();if(h)return h}catch(e){console.error('532 plan',e)}return _vp.apply(this,arguments)};
+
+/* ---------- الشكل ---------- */
+const R='html body main#view#view#view#view .z530',Q='html body main#view#view#view#view .z532',P='html body #z532p#z532p';
+const css=document.createElement('style');css.id='z532css';css.textContent=`
+${R} .z532t{position:relative;cursor:default}
+${R} .z532t small{margin-top:6px}
+${R} .z532i{display:block}
+${R} .z532c{position:absolute;top:10px;left:10px}
+${R} .z532t.t1{background:#16264A!important;color:#7FA6F0}${R} .z532t.t1 small{color:#AFC6F2!important}
+${R} .z532t.t2{background:#123A2B!important;color:#3DDC97;cursor:pointer;box-shadow:inset 0 0 0 1.5px #1F5A42}${R} .z532t.t2 small{color:#9FE1CB!important}
+${R} .z532t.t3{background:#3A3117!important;color:#F2C14E}${R} .z532t.t3 small{color:#E8D9A8!important}
+${R} .z532t.t4{background:#1A2235!important;color:#8B94A8}
+${R} .z532t b{color:#E8ECF4!important}
+${R} .z532t.t4 b.r{color:#FF8A7A!important}
+${Q},${P}{direction:rtl;color:#E8ECF4}
+${Q}{padding:4px 2px calc(96px + env(safe-area-inset-bottom))}
+${Q} svg,${P} svg{display:block;flex:none}
+${Q} .n,${P} .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+${Q} .z532hd,${P} .z532hd{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+${Q} .z532hd>b,${P} .z532hd>b{flex:1;font-size:18px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${Q} .z532ib,${P} .z532ib{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#131A2B;color:#C7CEDD;display:flex;align-items:center;justify-content:center;cursor:pointer}
+${Q} .z532cd,${P} .z532cd{background:#131A2B;border-radius:18px;margin:0 0 8px}
+${Q} .z532hero{display:flex;align-items:center;gap:14px;padding:14px}
+${Q} .z532hm{flex:1;min-width:0}
+${Q} .z532hm small{display:block;font-size:11.5px;color:#8B94A8}
+${Q} .z532hm b{display:block;font-size:24px;font-weight:500;margin:4px 0;text-align:right}
+${Q} .z532lb{font-size:12.5px;color:#8B94A8;margin:16px 6px 8px}
+${Q} .z532in{padding:2px 12px}
+${Q} .z532kv{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid #1E2740}
+${Q} .z532in>.z532kv:first-child,${Q} .z532in>.z532rw:first-child{border-top:0}
+${Q} .z532kv.tap{cursor:pointer}
+${Q} .z532k{flex:1;min-width:0;font-size:13.5px}
+${Q} .z532k small{display:block;font-size:11px;color:#8B94A8;margin-top:2px}
+${Q} .z532kv>b{font-size:14px;font-weight:500}
+${Q} .z532ic,${P} .z532ic{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+${Q} .z532ic.sm{width:28px;height:28px;flex:0 0 28px;border-radius:9px}
+${Q} .c1,${P} .c1{background:#16302F;color:#5ED3C1}${Q} .c2,${P} .c2{background:#16264A;color:#7FA6F0}${Q} .c3,${P} .c3{background:#2E1A2A;color:#E89AC7}${Q} .c4,${P} .c4{background:#3A3117;color:#F2C14E}${Q} .c5,${P} .c5{background:#241F3D;color:#A49BF0}
+${Q} .z532tg{flex:none;display:flex;align-items:center;gap:4px;font-size:11px;border-radius:8px;padding:4px 8px;cursor:pointer}
+${Q} .z532tg.ok{background:#123A2B;color:#3DDC97}${Q} .z532tg.lt{background:#3A1E1E;color:#FF8A7A}${Q} .z532tg.w{background:#1A2235;color:#C7CEDD}
+${Q} .z532nx{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid transparent}
+${Q} .z532nx.lt{border-color:#3A1E1E}
+${Q} .z532nx>span:first-child{flex:1;min-width:0}
+${Q} .z532nx>span b{display:block;font-size:14px;font-weight:500}
+${Q} .z532nx>span small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px}
+${Q} .z532nx>b{font-size:16px;font-weight:500}
+${Q} .z532go{background:#3DDC97;color:#0A0E1A;border-radius:11px;padding:9px 14px;font-size:13px;cursor:pointer}
+${Q} .z532nx.done{justify-content:center;color:#3DDC97;gap:6px;font-size:13.5px}
+${Q} .z532add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-top:1px solid #1E2740;color:#3DDC97;font-size:13.5px;cursor:pointer}
+${Q} .z532yh{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer}
+${Q} .z532yh b{font-size:15px;font-weight:500}
+${Q} .z532yh small{flex:1;font-size:12px;color:#8B94A8}
+${Q} .z532dg,${P} .z532dg{color:#5B6478;transition:transform .15s}
+${Q} .z532yr.open .z532dg,${P} .z532pl.open .z532dg{transform:rotate(180deg)}
+${Q} .z532rw{display:flex;align-items:center;gap:10px;min-height:54px;border-top:1px solid #1E2740;cursor:pointer}
+${Q} .z532dt{flex:1;min-width:0}
+${Q} .z532dt b{display:block;font-size:13.5px;font-weight:500;text-align:right}
+${Q} .z532dt small{display:block;font-size:11px;color:#8B94A8;margin-top:2px}
+${Q} .z532rw>b{font-size:14px;font-weight:500}
+${Q} .z532nt{font-size:13.5px;color:#C7CEDD;padding:12px 0;line-height:1.7}
+${P}{display:none}
+${P}.on{display:block;position:fixed;inset:0;z-index:3500;background:#0A0E1A;overflow-y:auto;-webkit-overflow-scrolling:touch}
+${P} .z532pg{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 30px}
+${P} .z532pp{padding:16px}
+${P} .z532big{display:block;font-size:28px;font-weight:500;text-align:right}
+${P} .z532sb{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:12px 0 10px;background:#0B1020}
+${P} .z532lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#C7CEDD}
+${P} .z532lg i,${P} .z532ln i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px}
+${P} .z532lg b{font-weight:500}
+${P} .z532pl{overflow:hidden}
+${P} .z532ph{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+${P} .z532ph>b:nth-child(2){flex:1;min-width:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} .z532ph>b.n{font-size:14.5px;font-weight:500}
+${P} .z532ls{padding:0 14px 8px}
+${P} .z532ln{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;border-top:1px solid #1E2740;font-size:12.5px;color:#C7CEDD}
+${P} .z532ln.tap{cursor:pointer}
+${P} .z532ln b{font-weight:500;color:#E8ECF4}
+`;document.head.appendChild(css);
+try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.532',e)}
+/* ========== نهاية 2.21.532 ========== */
+
 /* نهاية fix.js */
 
 
