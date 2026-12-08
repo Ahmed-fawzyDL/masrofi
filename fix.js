@@ -30817,6 +30817,95 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.526',e)}
 /* ========== نهاية 2.21.526 ========== */
 
+/* ========== 2.21.527 · المصروفات والتحصيلات: حسبة واحدة نضيفة من البيانات (بدل الباتشات المتراكبة) + زرار الحفظ فوق الكيبورد ========== */
+try{XVER2='2.21.527';XVBUILD2='08/12/2026 - 10:20 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const FEECAT=['مصاريف الدفع','مصاريف البنك','مصاريف الكريديت','مصاريف إنستاباي','مصاريف انستاباي','مصاريف التحويل'];
+const isFee=t=>!!(t&&(t.feeOf||t.payFeeOf||t.ccfee||FEECAT.includes(cln((T(()=>C(t.cat),null)||{}).name||''))));
+const parOf=t=>t.feeOf||t.payFeeOf||t.ccfee||'';
+const actMode=v=>T(()=>(S.settings.z512a||{})[v],true)!==false;
+const itOf=t=>{if(!t||!t.src||t.src.k!=='i')return null;const p=T(()=>plan(t.src.id),null);return p&&(p.items||[]).find(i=>i&&i.id===t.src.p)||null};
+
+/* ---------- المبلغ الفعلي للمعاملة (الزرار هو الحكم) ---------- */
+function actOf(t,full){if(!t)return full;if(typeof t.act==='number')return t.actOn===false?0:r2(Math.min(t.act,full>0?full:t.act));return full}
+
+/* ---------- البنا ---------- */
+function build(){const v=vw(),inc=v==='col',act=actMode(v),k=ym(cur.y,cur.m);
+  const A=T(()=>zyBuild(),null);if(!A||!A.S)return A;
+  const S2=A.S.filter(s=>s&&s.k!=='instnc').map(s=>Object.assign({},s,{items:(s.items||[]).slice()}));
+
+  /* المصاريف (المصروفات بس) */
+  const seen=new Set(),ML=[];
+  T(()=>keyTx(k),[]).concat(S.txs.filter(t=>t&&String(t.date||'').startsWith(k))).forEach(t=>{if(t&&!seen.has(t.id)){seen.add(t.id);ML.push(t)}});
+  const F=inc?[]:ML.filter(t=>t&&!t.del&&!t.pend&&!t.xpre&&t.type==='exp'&&isFee(t)&&!(act&&isCr(t.method)));
+  const FS=new Set(F.map(t=>t.id)),FP={};F.forEach(t=>{const p=parOf(t);if(p)FP[p]=r2((FP[p]||0)+(+t.amount||0))});
+  const extra=[];
+
+  /* مبلغ معاملة مدفوعة: من غير المصاريف · بالفعلي لو «الفعلي» */
+  const val=(t,a0)=>{let a=+a0||0;const amt=+t.amount||0,f=FP[t.id];
+    if(f&&Math.abs(a-amt-f)<.02)a=r2(a-f);
+    else if(!f&&!inc){const it=itOf(t),pf=it&&+it.fee>0?+it.fee:0;
+      if(pf&&Math.abs(a-amt)<.02&&a-pf>0&&!(act&&isCr(t.method))){extra.push({t,a:pf});a=r2(a-pf)}}
+    if(!act)return a;
+    if(t.type==='exp'&&isCr(t.method))return 0;
+    if(t.type==='inc'&&(t.ccr||t.rf))return 0;
+    return actOf(t,a)};
+
+  S2.forEach(s=>{s.items=s.items.map(x=>{if(!x)return null;
+    if(x.st!=='paid')return x;
+    if(x.g){const g=x.g.filter(e=>e&&e.t&&!FS.has(e.t.id)).map(e=>({t:e.t,a:val(e.t,e.a)})).filter(e=>e.a>.009);
+      if(!g.length)return null;return Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+e.a,0))})}
+    if(x.t){if(FS.has(x.t.id))return null;const a=val(x.t,x.a);if(a<=.009)return null;return a===x.a?x:Object.assign({},x,{a})}
+    return x}).filter(Boolean)});
+
+  /* سداد الكريديت: في الفعلي بس */
+  if(!inc&&act){const P=S.txs.filter(t=>t&&!t.del&&t.type==='tr'&&t.ccPay&&String(t.date||'').startsWith(k));
+    if(P.length){const sec={k:'ccpay',ic:'💳',t:'سداد الكريديت',items:P.map(p=>({n:'سداد '+(((T(()=>M(p.to),null))||{}).name||'الكريديت'),ic:'💳',d:p.date,a:+p.amount||0,st:'paid',t:p,ccp:p}))};
+      const at=S2.findIndex(s=>s.k==='inst');S2.splice(at<0?S2.length:at+1,0,sec)}}
+
+  /* سطر «مصاريف» في المتغير */
+  const all=F.map(t=>({t,a:+t.amount||0})).concat(extra);
+  if(all.length){let vs=S2.find(s=>s.k==='var');if(!vs){vs={k:'var',ic:'🛒',t:'متغير',items:[]};S2.push(vs)}
+    all.sort((a,b)=>String(b.t.date).localeCompare(String(a.t.date)));
+    vs.items.unshift({n:'مصاريف',ic:'🧾',d:all[0].t.date,a:r2(all.reduce((q,e)=>q+e.a,0)),st:'paid',g:all,zfee:1})}
+
+  /* السلف اللي ليك في التحصيلات */
+  if(inc){const w0=S2.find(s=>s.k==='wait');if(w0)w0.items=w0.items.concat(T(()=>zwLoans(k,zyFilt()),[]))}
+
+  return {all:A.all,S:S2}}
+
+/* 513 بيستخدم zwBuild: في المصروفات والتحصيلات بيبقى البنا ده بس */
+const _old=window.zwBuild;
+window.zwBuild=function(){const v=vw();if(v==='exps'||v==='col'){try{const B=build();if(B)return B}catch(e){console.error('527 build',e)}}
+  return _old?_old.apply(this,arguments):{all:true,S:[]}};
+try{render()}catch(e){}
+
+/* ---------- زرار الحفظ فوق الكيبورد ---------- */
+const VV=window.visualViewport;let FB=null;
+function saveBtn(){const sz=document.querySelector('#sheet.open .sz');if(!sz)return null;
+  return sz.querySelector('.btn[onclick="saveTx()"]')||[...sz.querySelectorAll('button.btn')].find(b=>/سجّل|سجل|حفظ|احفظ/.test(b.textContent||'')&&!/danger|ghost/.test(b.className))||null}
+function place(){const a=document.activeElement,inSheet=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest&&a.closest('#sheet');
+  const sb=inSheet?saveBtn():null;
+  if(!sb){if(FB)FB.classList.remove('on');return}
+  if(!FB){FB=document.createElement('button');FB.type='button';FB.id='z527sv';document.body.appendChild(FB);
+    FB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=saveBtn();if(b){try{b.click()}catch(x){}}},true)}
+  const t=(sb.textContent||'').trim()||'سجّل';if(FB.textContent!==t)FB.textContent=t;
+  const top=VV?VV.offsetTop+VV.height:window.innerHeight;FB.style.top=(top-58)+'px';FB.classList.add('on')}
+if(VV){VV.addEventListener('resize',place);VV.addEventListener('scroll',place)}
+document.addEventListener('focusin',()=>setTimeout(place,250));
+document.addEventListener('focusout',()=>setTimeout(place,120));
+
+const css=document.createElement('style');css.id='z527css';css.textContent=`
+#z527sv{display:none;position:fixed;left:12px;right:12px;max-width:536px;margin:0 auto;height:48px;border:0;border-radius:16px;background:#3DDC97;color:#0A0E1A;font:inherit;font-size:15px;font-weight:500;z-index:2147483000;box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+#z527sv.on{display:block}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.527',e)}
+/* ========== نهاية 2.21.527 ========== */
+
 /* نهاية fix.js */
 
 
