@@ -30570,6 +30570,190 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.523',e)}
 /* ========== نهاية 2.21.523 ========== */
 
+/* ========== 2.21.524 · الرئيسية ما تترسمش من جديد غير لما حاجة تتغير (تسريع) + شاشة دفع القسط بالتصميم الجديد (صفحة لوحدها) ========== */
+try{XVER2='2.21.524';XVBUILD2='08/12/2026 - 09:10 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const $1=(s,r)=>(r||document).querySelector(s);
+
+/* ---------- 1) الرئيسية: آخر رسمة بتتحفظ لحد ما حاجة تتغير ---------- */
+let VER=0;
+try{const _sv=save;save=function(){VER++;return _sv.apply(this,arguments)}}catch(e){console.error('524 save',e)}
+let HK='',HH='';
+try{const _vh=vHome;vHome=function(){
+  const k=[VER,T(()=>cur.y+'-'+cur.m,''),T(()=>amtHidden()?1:0,0),T(()=>today(),''),new Date().getHours()<12?'a':'p',T(()=>unread().length,0),T(()=>Object.keys(S.closed||{}).length,0),T(()=>JSON.stringify(S.settings.v3home||{}).length,0)].join('|');
+  if(k===HK&&HH)return HH;const h=_vh.apply(this,arguments);HK=k;HH=h;return h}}catch(e){console.error('524 home',e)}
+
+/* ---------- 2) دفع القسط: صفحة لوحدها ---------- */
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={back:'<path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/>',x:'<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
+ bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ way:'<path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/>',note:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',ok:'<path d="M5 12l5 5 9-10"/>',
+ nx:'<path d="M9 6l6 6-6 6"/>',pv:'<path d="M15 6l-6 6 6 6"/>'};
+const P2=n=>String(n).padStart(2,'0');
+let OV=null,PKL=[],PKF=null,CAL=null;
+function ov(){if(!OV){OV=document.createElement('div');OV.id='z524o';document.body.appendChild(OV)}return OV}
+const isOpen=()=>!!OV&&OV.classList.contains('on');
+function hide(){if(OV){OV.classList.remove('on');OV.innerHTML=''}PKF=null;CAL=null;try{document.documentElement.style.overflow=''}catch(e){}}
+window.z524Close=hide;
+try{const _hb=handleBack;handleBack=function(){if(isOpen()){if($1('#z524o #z524pk.on'))z524PkX();else hide();return true}return _hb.apply(this,arguments)}}catch(e){}
+const grabP=()=>{if(!PAY||!$1('#z524o #y-amt'))return;try{grabPay()}catch(e){}};
+
+/* رقم القسط من كام (من غير الدفعات السنوية والصيانة) */
+function idxOf(p,it){if(it.k==='ann')return '';const L=(p.items||[]).filter(i=>i&&!i.k&&i.due).sort((a,b)=>a.due.localeCompare(b.due)),n=L.indexOf(it)+1;return n>0?'القسط '+n+' من '+L.length:''}
+
+function draw(){const o=ov();if(!PAY)return;grabP();const p=T(()=>plan(PAY.pid),null),it=p&&(p.items||[]).find(x=>x.id===PAY.iid);if(!p||!it)return hide();
+  const ann=it.k==='ann',late=it.due&&it.due<T(()=>today(),''),m=T(()=>M(PAY.method),null),dw=d=>T(()=>xDW(d),T(()=>dmy(d),d));
+  let files='';try{files=filesBox(PAY.files,'pay')}catch(e){}
+  const vt=PAY.via?T(()=>viaTxt(PAY.via),PAY.via):'من غير';
+  o.innerHTML=`<div class="z7pg">
+  <div class="z7hd"><button type="button" class="z7ib" onclick="z524Close()" aria-label="رجوع">${SV(I.back,20)}</button><b>${ann?'دفعة سنوية':'دفع قسط'}</b><button type="button" class="z7ib" onclick="z524Close()" aria-label="قفل">${SV(I.x,20)}</button></div>
+  <div class="z7hero"><div class="z7pn"><span class="z7ic c3">${SV(I.bank)}</span><span><b>${ES(cln(p.name))}</b><small>${ES([idxOf(p,it),'ميعاده '+T(()=>dmy(it.due),it.due)].filter(Boolean).join(' · '))}</small></span>${late?'<em class="z7late">متأخر</em>':''}</div>
+    <div class="z7amt"><input id="y-amt" inputmode="decimal" dir="ltr" value="${ES(PAY.amount)}" placeholder="0"><span>ج.م</span></div></div>
+  <div class="z7cd">
+    <div class="z7rw z7tap" onclick="z524Pk('m')"><span class="z7ic c2">${SV(I.bank)}</span><span class="z7k">دفعت من</span><span class="z7v">${m?`<span class="z7lg">${T(()=>xMIc(m,1),'')}</span>${ES(m.name)}`:'اختار'}</span></div>
+    <div class="z7rw z7tap" onclick="z524Pk('v')"><span class="z7ic c5">${SV(I.way)}</span><span class="z7k">الطريقة</span><span class="z7v">${PAY.via?`<span class="z7lg">${T(()=>xViaIc(PAY.via,1),'')}</span>`:''}${ES(cln(vt))}</span></div>
+    <div class="z7rw z7tap" onclick="z524Cal()"><span class="z7ic c1">${SV(I.cal)}</span><span class="z7k">تاريخ الدفع</span><span class="z7v">${ES(dw(PAY.date))}</span></div>
+    <div class="z7rw"><span class="z7ic c4">${SV(I.note)}</span><span class="z7k">ملاحظة</span><input class="z7in" id="y-n" dir="auto" value="${ES(PAY.note||'')}" placeholder="اختياري"></div>
+  </div>
+  <div class="z7cd z7fl"><div class="z7lb">الإيصال</div>${files}</div>
+  <input type="hidden" id="y-m" value="${ES(PAY.method||'')}"><input type="hidden" id="y-v" value="${ES(PAY.via||'')}"><input type="hidden" id="y-d" value="${ES(PAY.date||'')}">
+  <div class="z7bt"><button type="button" class="z7go" onclick="z524Go()">تم الدفع</button></div>
+  </div><div id="z524pk"></div>`;
+  const zs=parseInt(T(()=>getComputedStyle(document.getElementById('sheet')).zIndex,'0'))||0;o.style.zIndex=String(Math.max(3500,zs+5));
+  o.classList.add('on');try{document.documentElement.style.overflow='hidden'}catch(e){}}
+
+/* الاختيار من تحت */
+function pk(t,L,cur0,fn){const p=$1('#z524o #z524pk');if(!p)return;PKL=L;PKF=fn;CAL=null;
+  p.innerHTML=`<div class="z7bg" onclick="z524PkX()"></div><div class="z7ps"><b class="z7pt">${ES(t)}</b>${L.map((x,i)=>{const on=String(x.v)===String(cur0);
+    return `<div class="z7po${on?' on':''}" onclick="z524PkG(${i})">${x.ic?`<span class="z7lg">${x.ic}</span>`:''}<span class="z7pn2">${ES(x.l)}</span>${on?SV(I.ok,16):''}</div>`}).join('')}</div>`;
+  p.classList.add('on')}
+window.z524PkX=function(){const p=$1('#z524o #z524pk');if(p){p.classList.remove('on');p.innerHTML=''}PKF=null;CAL=null};
+window.z524PkG=function(i){const x=PKL[i],f=PKF;z524PkX();if(x&&f)f(x.v)};
+window.z524Pk=function(k){grabP();
+  if(k==='m'){const L=(S.methods||[]).filter(m=>m&&(m.active||m.id===PAY.method)).map(m=>({v:m.id,l:m.name,ic:T(()=>xMIc(m,1),'')}));
+    return pk('دفعت من',L,PAY.method,v=>{PAY.method=v;const e=$1('#z524o #y-m');if(e)e.value=v;draw()})}
+  const d=document.createElement('select');d.innerHTML=T(()=>viaOpts(PAY.via),'');
+  const L=[...d.options].map(o=>({v:o.value,l:cln(o.textContent)||'من غير',ic:o.value?T(()=>xViaIc(o.value,1),''):''}));
+  pk('الطريقة',L,PAY.via||'',v=>{PAY.via=v;const e=$1('#z524o #y-v');if(e)e.value=v;draw()})};
+window.z524Cal=function(){grabP();const v=PAY.date||T(()=>today(),'');CAL={y:+v.slice(0,4),m:+v.slice(5,7)};calDraw()};
+window.z524CalM=function(d){if(!CAL)return;CAL.m+=d;if(CAL.m<1){CAL.m=12;CAL.y--}if(CAL.m>12){CAL.m=1;CAL.y++}calDraw()};
+window.z524Day=function(iso){PAY.date=iso;const e=$1('#z524o #y-d');if(e)e.value=iso;z524PkX();draw()};
+function calDraw(){const p=$1('#z524o #z524pk');if(!p||!CAL)return;const {y,m}=CAL,td=T(()=>today(),''),off=(new Date(y,m-1,1).getDay()+1)%7,nd=new Date(y,m,0).getDate();let g='';
+  for(let i=0;i<off;i++)g+='<span></span>';
+  for(let d=1;d<=nd;d++){const iso=y+'-'+P2(m)+'-'+P2(d);g+=`<span class="z7d${iso===PAY.date?' on':''}${iso===td?' td':''}" onclick="z524Day('${iso}')">${d}</span>`}
+  p.innerHTML=`<div class="z7bg" onclick="z524PkX()"></div><div class="z7ps"><div class="z7ch"><span onclick="z524CalM(1)">${SV(I.nx)}</span><b>${ES(T(()=>MONTHS[m-1],String(m)))} ${y}</b><span onclick="z524CalM(-1)">${SV(I.pv)}</span></div>
+    <div class="z7cg">${['س','ح','ن','ث','ر','خ','ج'].map(x=>`<i>${x}</i>`).join('')}${g}</div></div>`;p.classList.add('on')}
+
+/* تم الدفع: نفس حفظ البرنامج (doPay) بكل اللي عليه */
+window.z524Go=function(){grabP();const p=T(()=>plan(PAY.pid),null),it=p&&(p.items||[]).find(x=>x.id===PAY.iid);if(!it)return;
+  try{doPay()}catch(e){console.error('524 pay',e)}
+  const t=it.txId&&S.txs.find(x=>x&&x.id===it.txId&&!x.del);if(t)hide()};
+
+/* الشاشة القديمة بتفتح الصفحة دي */
+try{paySheet=function(){draw()}}catch(e){console.error('524 paySheet',e)}
+
+/* ---------- الشكل ---------- */
+const O='html body #z524o#z524o';
+const css=document.createElement('style');css.id='z524css';css.textContent=`
+${O}{display:none}
+${O}.on{display:block;position:fixed;inset:0;background:#0A0E1A;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:#E8ECF4;font-family:inherit}
+${O} svg{display:block;flex:none}
+${O} .z7pg{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 0}
+${O} .z7hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+${O} .z7hd>b{flex:1;text-align:center;font-size:16px;font-weight:500}
+${O} .z7ib{width:40px;height:40px;flex:0 0 40px;border-radius:14px;border:0;background:#131A2B;color:#E8ECF4;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer}
+${O} .z7hero{background:#131A2B;border-radius:20px;padding:14px;margin:0 0 10px}
+${O} .z7pn{display:flex;align-items:center;gap:12px}
+${O} .z7pn>span:nth-child(2){flex:1;min-width:0}
+${O} .z7pn b{display:block;font-size:15px;font-weight:500}
+${O} .z7pn small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px}
+${O} .z7late{font-style:normal;font-size:11px;color:#FF8A7A;background:#3A1E1E;border-radius:8px;padding:3px 8px}
+${O} .z7amt{display:flex;align-items:baseline;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #1E2740}
+${O} .z7amt input{flex:1;min-width:0;background:none!important;border:0!important;margin:0!important;padding:0!important;height:auto!important;font:inherit!important;font-size:30px!important;font-weight:500!important;color:#E8ECF4!important;text-align:right!important;box-shadow:none!important;outline:none!important;font-variant-numeric:tabular-nums}
+${O} .z7amt span{font-size:13px;color:#8B94A8}
+${O} .z7cd{background:#131A2B;border-radius:20px;padding:2px 14px;margin:0 0 10px}
+${O} .z7rw{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid #1E2740}
+${O} .z7cd>.z7rw:first-child{border-top:0}
+${O} .z7tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+${O} .z7ic{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+${O} .c1{background:#16302F;color:#5ED3C1}${O} .c2{background:#16264A;color:#7FA6F0}${O} .c3{background:#2E1A2A;color:#E89AC7}${O} .c4{background:#3A3117;color:#F2C14E}${O} .c5{background:#241F3D;color:#A49BF0}
+${O} .z7k{flex:1;min-width:0;font-size:14px}
+${O} .z7v{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#C7CEDD;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+${O} .z7lg{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;overflow:hidden;font-size:15px;flex:none}
+${O} .z7lg img{max-width:100%;max-height:100%;object-fit:contain}
+${O} .z7in{flex:0 1 55%;width:55%!important;min-width:0!important;background:none!important;border:0!important;margin:0!important;padding:0!important;height:40px!important;font:inherit!important;font-size:14px!important;color:#E8ECF4!important;text-align:left!important;box-shadow:none!important;outline:none!important}
+${O} .z7in::placeholder{color:#5B6478}
+${O} .z7fl{padding:10px 14px}
+${O} .z7lb{font-size:12.5px;color:#8B94A8;margin-bottom:6px}
+${O} .z7bt{position:sticky;bottom:0;background:linear-gradient(transparent,#0A0E1A 22%);padding:18px 0 calc(14px + env(safe-area-inset-bottom))}
+${O} .z7go{display:block;width:100%;height:50px;margin:0;border-radius:16px;border:0;background:#3DDC97;color:#0A0E1A;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+${O} #z524pk{display:none}${O} #z524pk.on{display:block;position:fixed;inset:0;z-index:5}
+${O} .z7bg{position:absolute;inset:0;background:rgba(5,8,16,.6)}
+${O} .z7ps{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#131A2B;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto;box-sizing:border-box}
+${O} .z7pt{display:block;text-align:center;font-size:15px;font-weight:500;margin-bottom:10px}
+${O} .z7po{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 10px;border-radius:14px;cursor:pointer;font-size:14px;color:#C7CEDD}
+${O} .z7po.on{background:#1A2235;color:#E8ECF4}${O} .z7po svg{color:#3DDC97;margin-inline-start:auto}
+${O} .z7pn2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${O} .z7ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+${O} .z7ch>span{width:38px;height:38px;border-radius:12px;background:#1A2235;display:flex;align-items:center;justify-content:center;cursor:pointer}
+${O} .z7ch>b{font-size:15px;font-weight:500}
+${O} .z7cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+${O} .z7cg i{font-style:normal;font-size:11.5px;color:#8B94A8;padding:4px 0}
+${O} .z7d{padding:10px 0;border-radius:10px;font-size:13.5px;cursor:pointer;color:#C7CEDD}
+${O} .z7d.td{color:#3DDC97}${O} .z7d.on{background:#3DDC97;color:#0A0E1A;font-weight:500}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.524',e)}
+/* ========== نهاية 2.21.524 ========== */
+
+/* ========== 2.21.525 · شاشة تعديل المعاملة: «لم يتم الدفع» لينك فوق زرار الحفظ + المبلغ الفعلي بيتأكد إنه اتحفظ ========== */
+try{XVER2='2.21.525';XVBUILD2='08/12/2026 - 09:30 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const fullOf=t=>r2((+t.amount||0)+S.txs.filter(x=>x&&!x.del&&x.splOf===t.id).reduce((s,x)=>s+(+x.amount||0),0));
+
+/* ---------- 1) «لم يتم الدفع» قبل زرار الحفظ (مش فوقه) ---------- */
+function move(){const sz=document.querySelector('#sheet .sz');if(!sz)return;
+  const sv=sz.querySelector('.btn[onclick="saveTx()"]');if(!sv)return;
+  ['xinun','xfxun'].forEach(id=>{const b=document.getElementById(id);if(!b||b.dataset.z525)return;b.dataset.z525='1';b.classList.add('z525l');sv.before(b)})}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{move()}catch(e){}})}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- 2) المبلغ الفعلي: بعد الحفظ نتأكد إنه اتحفظ ---------- */
+try{const _st=saveTx;saveTx=async function(){
+  let f=null;try{f=F}catch(e){}
+  const has=!!(f&&f._a454&&document.getElementById('z454')&&(f.type==='exp'||f.type==='inc'));
+  const st=has?{on:!!f.actOn,m:f.actM==='p'?'p':'a',v:String(f.actV||'').trim(),t:!!f.actT,fid:f.id,kind:f.type}:null;
+  const before=new Set(S.txs.map(t=>t&&t.id));
+  const r=await _st.apply(this,arguments);
+  try{if(!st||!st.t)return r;
+    const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open')&&document.getElementById('f-amt'))return r;
+    const t=st.fid?S.txs.find(x=>x&&x.id===st.fid):S.txs.filter(x=>x&&!before.has(x.id)&&x.type===st.kind).pop();if(!t)return r;
+    const full=fullOf(t);let a=0;
+    if(st.on)a=st.m==='p'?full*Math.max(0,Math.min(100,st.v===''?100:PN(st.v)))/100:(st.v===''?full:Math.min(PN(st.v),full));
+    a=r2(a);
+    if(typeof t.act!=='number'||Math.abs(t.act-a)>.009||t.actOn!==st.on){t.act=a;t.actOn=st.on;t.actM=st.m;
+      if(st.m==='p')t.actP=st.v===''?100:PN(st.v);else delete t.actP;save();try{render()}catch(e){}}
+    const cr=isCr(t.method);
+    setTimeout(()=>T(()=>toast(cr?'اتحفظ · بس ده على الكريديت، فمش داخل في الفعلي · السداد هو اللي بيدخل':st.on?'اتحفظ · الفعلي '+N(a):'اتحفظ · مش داخل في الفعلي'),0),400);
+  }catch(e){console.error('525 act',e)}
+  return r}}catch(e){console.error('525 wrap',e)}
+
+/* ---------- الشكل ---------- */
+const P='html body #sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet .sz';
+const css=document.createElement('style');css.id='z525css';css.textContent=`
+${P} .z525l{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#8B94A8!important;font-size:13px!important;font-weight:400!important;padding:10px 0!important;margin:4px 0 0!important;text-decoration:underline;text-underline-offset:3px}
+${P} .btn.zsave{z-index:3}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.525',e)}
+/* ========== نهاية 2.21.525 ========== */
+
 /* نهاية fix.js */
 
 
