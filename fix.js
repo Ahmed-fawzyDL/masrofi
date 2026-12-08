@@ -29425,6 +29425,92 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.507',e)}
 /* ========== نهاية 2.21.507 ========== */
 
+/* ========== 2.21.508 · السلف: السلفة مصروف فعلي في شهرها · اللي يرجع منها دخل فعلي في شهره ========== */
+try{XVER2='2.21.508';XVBUILD2='08/12/2026 - 03:00 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const isCov=t=>{try{return !!(window.zCov&&zCov(t))}catch(e){return false}};
+const isNew=t=>!!(t&&typeof t.act==='number'&&(t.type==='exp'||t.type==='inc'));
+const nmOf=t=>T(()=>xTxNm(t),(T(()=>C(t.cat),null)||{}).name||'—');
+const vw=()=>T(()=>view,'');
+const actOn=()=>$$('#view>.zxh3 .zxh-sg button.on').some(b=>/الفعلي/.test(b.textContent||''));
+const fullOf=t=>r2((+t.amount||0)+S.txs.filter(x=>x&&!x.del&&!x.pend&&x.splOf===t.id).reduce((s,x)=>s+(+x.amount||0),0));
+function repaid(t){try{const l=XLN().find(x=>x&&!x.del&&x.tx===t.id);return l?r2((l.pays||[]).filter(q=>!q.ex&&!q.wo).reduce((a,q)=>a+(+q.a||0),0)):0}catch(e){return 0}}
+const mk=()=>ym(cur.y,cur.m);
+
+/* ---------- 1) الحسبة الفعلية (الحسابات + المصروفات + التحصيلات + الرئيسية) ---------- */
+function ctx(){const P={},AM={};S.txs.forEach(t=>{if(t)P[t.id]=t});
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.type!=='inc'||!t.rmb)return;(t.rmb.L||[]).forEach(x=>{AM[x.t]=(AM[x.t]||0)+(+x.a||0)})});return{P,AM}}
+const alOf=(t,X)=>(t.rmb.L||[]).reduce((a,y)=>a+(X.P[y.t]&&!X.P[y.t].del?(+y.a||0):0),0);
+function txAct(t,X){if(!t||t.del||t.pend||t.xpre)return null;
+  if(t.type==='tr'){if((t.ccPay||isCr(t.to))&&t.method&&!isCr(t.method))return{k:'o',a:+t.amount||0,m:t.method};return null}
+  if(isCr(t.method))return null;
+  if(t.splOf&&isNew(X.P[t.splOf]))return null;
+  if(t.type==='exp'){if(isCov(t))return null;let a;
+    if(isNew(t))a=t.act;else{a=+t.amount||0;if(!t.xlno&&X.AM[t.id])a-=Math.min(a,X.AM[t.id])}
+    a=r2(a);return a>.009?{k:'o',a,m:t.method}:null}
+  if(t.type==='inc'){if(t.ccr)return null;
+    if(t.rf)return{k:'o',a:-(+t.amount||0),m:t.method};
+    if(isNew(t))return t.act>.009?{k:'i',a:t.act,m:t.method}:null;
+    if(t.xlnp)return{k:'i',a:+t.amount||0,m:t.method};
+    if(t.rmb){const g=r2(Math.max(0,(+t.amount||0)-alOf(t,X)));return g>.009?{k:'o',a:-g,m:t.method}:null}
+    return{k:'i',a:+t.amount||0,m:t.method}}
+  return null}
+window.z495Act=function(f,to){const X=ctx(),A={};let i=0,o=0;
+  S.txs.forEach(t=>{if(!t||!t.date||t.date<f||t.date>to)return;const r=txAct(t,X);if(!r)return;
+    const x=A[r.m]=A[r.m]||{i:0,o:0};x[r.k]=r2(x[r.k]+r.a);if(r.k==='i')i+=r.a;else o+=r.a});
+  return{A,i:r2(i),o:r2(o)}};
+window.zInc455=function(){const k=mk();return T(()=>z495Act(k+'-01',k+'-31').i,0)};
+try{const _z=window.zAct352;if(_z)window.zAct352=function(){const r=_z.apply(this,arguments);try{let sl=0;
+  keyTx(mk()).forEach(t=>{if(t&&!t.del&&!t.pend&&!t.xpre&&t.type==='exp'&&t.xlno&&!isNew(t))sl+=Math.min(+t.amount||0,repaid(t))});
+  sl=r2(sl);if(sl>0&&r){r.back=r2(r.back-sl);r.act=r2(r.act+sl)}}catch(e){}return r}}catch(e){}
+
+/* ---------- 2) القايمة على الفعلي ---------- */
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{
+  const v=vw();if((v!=='exps'&&v!=='col')||!B||!B.S||!actOn())return B;
+  const ids=new Set();B.S.forEach(s=>(s.items||[]).forEach(x=>{if(x&&x.g)x.g.forEach(e=>{if(e&&e.t)ids.add(e.t.id)});else if(x&&x.t)ids.add(x.t.id)}));
+  const L=keyTx(mk()).filter(t=>t&&!t.del&&!t.pend&&!t.xpre&&!isCr(t.method)&&!ids.has(t.id));
+  const srt=a=>T(()=>sortList(a,true),a);
+  if(v==='col'){
+    /* اللي رجع من السلفة: سطر في المحصّل */
+    const S2=B.S.find(s=>s.k==='done');if(S2){
+      L.filter(t=>t.type==='inc'&&t.xlnp).forEach(t=>{const a=isNew(t)?t.act:+t.amount||0;if(a>.009)S2.items.push({n:nmOf(t),ic:'🤝',d:t.date,a:r2(a),st:'paid',t})});
+      S2.items=srt(S2.items)}}
+  else{
+    /* السلفة: مبلغها كامل في شهرها */
+    B.S.forEach(s=>{s.items=(s.items||[]).map(x=>{if(!x)return x;
+      if(x.g){let ch=false;const g=x.g.map(e=>{if(e&&e.t&&e.t.xlno&&!isNew(e.t)){const f=fullOf(e.t);if(Math.abs(f-(+e.a||0))>.009){ch=true;return Object.assign({},e,{a:f})}}return e});
+        return ch?Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+(+e.a||0),0))}):x}
+      if(x.t&&x.t.xlno&&!isNew(x.t)&&x.st==='paid'){const f=fullOf(x.t);return Math.abs(f-(+x.a||0))>.009?Object.assign({},x,{a:f}):x}
+      return x})});
+    const sv=B.S.find(s=>s.k==='var');if(sv){
+      L.filter(t=>t.type==='exp'&&t.xlno).forEach(t=>{const a=isNew(t)?t.act:fullOf(t);if(a>.009)sv.items.push({n:nmOf(t),ic:'🤝',d:t.date,a:r2(a),st:'paid',t})});
+      sv.items=srt(sv.items)}}
+}catch(e){console.error('508 zb',e)}return B}}catch(e){console.error('508 wrap',e)}
+
+/* ---------- 3) البوكس الصغير في التحصيلات: سداد مقابل مصروف بس ---------- */
+function chip(){if(vw()!=='col')return;const h=$1('#view>.zxh3');if(!h)return;
+  const d=[...h.querySelectorAll('.zxh-g>div')].find(x=>/سداد/.test(($1('small',x)||{}).textContent||''));if(!d)return;
+  if(!actOn()){d.classList.remove('z508h');if(d.parentElement)d.parentElement.classList.remove('z508e');return}
+  let rm=0;keyTx(mk()).forEach(t=>{if(t&&!t.del&&!t.pend&&t.type==='inc'&&t.rmb&&!isNew(t)&&!isCr(t.method))rm+=+t.amount||0});rm=r2(rm);
+  const b=$1('b',d),s=$1('small',d),tt=N(rm);
+  if(b&&b.textContent!==tt)b.textContent=tt;if(s&&s.textContent!=='سداد مقابل مصروف')s.textContent='سداد مقابل مصروف';
+  const hd=!(rm>.009);if(d.classList.contains('z508h')!==hd)d.classList.toggle('z508h',hd);
+  const g=d.parentElement;if(g){const em=![...g.children].some(x=>!x.classList.contains('z508h'));if(g.classList.contains('z508e')!==em)g.classList.toggle('z508e',em)}}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  new MutationObserver(()=>{try{chip()}catch(e){}}).observe(v,{childList:true,subtree:true,characterData:true});chip()})();
+
+const css=document.createElement('style');css.id='z508css';css.textContent=`
+html body main#view>.zxh3 .zxh-g>div.z508h{display:none!important}
+html body main#view>.zxh3 .zxh-g.z508e{display:none!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.508',e)}
+/* ========== نهاية 2.21.508 ========== */
+
 /* نهاية fix.js */
 
 
