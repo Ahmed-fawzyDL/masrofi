@@ -30917,6 +30917,172 @@ try{const _st=saveTx;saveTx=async function(){
 })()}catch(e){console.error('fix 2.21.528',e)}
 /* ========== نهاية 2.21.528 ========== */
 
+/* ========== 2.21.529 · الأقساط بالتصميم الجديد: صفحة الأقساط + صفحة القسط (الجدول بالسنة · الدفعات السنوية · المعاملات) ========== */
+try{XVER2='2.21.529';XVBUILD2='08/12/2026 - 11:00 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const td=()=>T(()=>today(),'');
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={back:'<path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',
+ bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ dn:'<path d="M6 9l6 6 6-6"/>',ok:'<path d="M5 12l5 5 9-10"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const TY={norm:['عادي','bank','c3'],cc:['كريديت','card','c2'],app:['أبلكيشن','phone','c5'],prop:['عقار','home','c4']};
+const tyOf=p=>p.ptype&&TY[p.ptype]?p.ptype:(p.cc?'cc':(T(()=>xIsAppPlan(p),false)?'app':'norm'));
+const alive=it=>{if(!it||!it.txId)return null;const t=S.txs.find(x=>x&&x.id===it.txId);return t&&!t.del?t:null};
+const payJs=(p,it)=>tyOf(p)==='cc'&&p.acct?`xCcPay('${p.acct}')`:`payStart('${p.id}','${it.id}')`;
+
+/* ---------- الأرقام ---------- */
+function stat(p){const t0=td(),its=(p.items||[]).filter(i=>i&&i.due&&i.k!=='mnt').sort((a,b)=>a.due.localeCompare(b.due));
+  const reg=its.filter(i=>!i.k),ann=its.filter(i=>i.k==='ann');let tot=0,paid=0,pn=0,late=0,next=null,mon=0,mn=0;
+  its.forEach(i=>{const a=+i.amount||0;tot+=a;if(alive(i))paid+=a;else{if(i.due<t0)late++;if(!next)next=i;if(i.due.slice(0,7)<=NKM){mon+=a;mn++}}});
+  reg.forEach(i=>{if(alive(i))pn++});
+  return{tot:r2(tot),paid:r2(paid),rem:r2(tot-paid),pn,n:reg.length,late,next,mon:r2(mon),mn,reg,ann}}
+const idxOf=(s,it)=>{const n=s.reg.indexOf(it)+1;return n>0?'القسط '+n+' من '+s.n:'دفعة سنوية'};
+
+/* ---------- صفحة الأقساط ---------- */
+var Z529F='all';
+window.z529F=function(k){Z529F=k;render()};
+function list(){const P=(S.plans||[]).filter(p=>p&&!p.del),t0=td();
+  const ST=P.map(p=>({p,s:stat(p),ty:tyOf(p)}));
+  const mon=r2(ST.reduce((q,x)=>q+x.s.mon,0)),mn=ST.reduce((q,x)=>q+x.s.mn,0),late=ST.reduce((q,x)=>q+x.s.late,0);
+  const rem=r2(ST.reduce((q,x)=>q+x.s.rem,0)),tot=ST.reduce((q,x)=>q+x.s.tot,0),pd=ST.reduce((q,x)=>q+x.s.paid,0);
+  const cnt=k=>ST.filter(x=>k==='all'||x.ty===k).length;if(Z529F!=='all'&&!cnt(Z529F))Z529F='all';
+  const L=ST.filter(x=>Z529F==='all'||x.ty===Z529F).sort((a,b)=>{const da=a.s.next?a.s.next.due:'9999',db=b.s.next?b.s.next.due:'9999';return da.localeCompare(db)});
+  let h=`<div class="z529"><div class="hd"><span class="ib" onclick="go('more')">${SV(I.back,20)}</span><b>الأقساط</b><span class="ib pr" onclick="planNew()">${SV(I.plus,20)}</span></div>
+  <div class="hero"><small>مطلوب لحد آخر ${ES(T(()=>MONTHS[NM-1],''))}</small><div class="big"><span class="n">${N(mon)}</span> <em>ج.م</em></div>
+    <div class="hs">${mn} ${mn===1?'قسط':'أقساط'}${late?` · <span class="lt">${late} متأخر</span>`:''}</div>
+    <div class="bar"><i style="width:${tot?Math.min(100,pd/tot*100):0}%"></i></div>
+    <div class="g2"><div><small>المتبقي عليك</small><b class="n">${N(rem)}</b></div><div><small>اتدفع</small><b class="n">${N(pd)}</b></div></div></div>
+  <div class="tb">${[['all','الكل'],['norm','عادي'],['cc','كريديت'],['app','أبلكيشن'],['prop','عقارات']].filter(([k])=>k==='all'||cnt(k)).map(([k,l])=>`<span class="${Z529F===k?'on':''}" onclick="z529F('${k}')">${l} <i class="n">${cnt(k)}</i></span>`).join('')}</div>`;
+  if(!L.length)h+='<div class="em">مفيش أقساط · دوس + عشان تضيف</div>';
+  h+=L.map(({p,s,ty})=>{const [tl,ic,cl]=TY[ty],nx=s.next,done=!nx;
+    const sub=done?'خلصت':[nx.k==='ann'?'دفعة سنوية':idxOf(s,nx),'الجاي '+dm(nx.due)].join(' · ');
+    return `<div class="cd" onclick="instPlan='${p.id}';go('plan')"><div class="tp"><span class="ic ${cl}">${SV(I[ic])}${s.late?`<i class="bd l">${s.late}</i>`:''}</span>
+      <span class="nm"><b dir="auto">${ES(cln(p.name))}</b><small>${ES(tl)} · ${ES(sub)}</small></span>
+      <span class="am">${done?`<span class="okp">${SV(I.ok,14)} خلصت</span>`:`<b class="n">${N(+nx.amount||0)}</b>${nx.due<t0?'<small class="lt">متأخر</small>':nx.due.slice(0,7)<=NKM?'<small>الشهر ده</small>':''}`}</span></div>
+      <div class="bar sm"><i style="width:${s.n?Math.min(100,s.pn/s.n*100):100}%"></i></div>
+      <div class="ft"><span>اتدفع ${s.pn} من ${s.n}</span><span>المتبقي <b class="n">${N(s.rem)}</b></span></div></div>`}).join('');
+  return h+'</div>'}
+
+/* ---------- صفحة القسط ---------- */
+var Z529Y={};
+window.z529Y=function(pid,y){const k=pid+':'+y;Z529Y[k]=!(Z529Y[k]!=null?Z529Y[k]:y===String(NY));render()};
+function rowH(p,s,it){const t=alive(it),t0=td(),late=!t&&it.due<t0;
+  const js=t?`editTx('${t.id}')`:payJs(p,it);
+  return `<div class="rw${t?' pd':late?' lt':''}" onclick="${js}"><span class="dt"><b class="n">${dm(it.due)}</b><small>${ES(idxOf(s,it))}</small></span>
+    <b class="n am">${N(+it.amount||0)}</b>${t?`<span class="st ok">${SV(I.ok,13)} ${dm(t.date)}</span>`:late?'<span class="st lt">متأخر</span>':'<span class="st w">ادفع</span>'}</div>`}
+function page(){const p=T(()=>plan(instPlan),null);if(!p)return null;const s=stat(p),ty=tyOf(p),[tl,ic,cl]=TY[ty],nx=s.next,t0=td();
+  let h=`<div class="z529"><div class="hd"><span class="ib" onclick="go('inst')">${SV(I.back,20)}</span><b dir="auto">${ES(cln(p.name))}</b><span class="ib" onclick="planEdit('${p.id}')">${SV(I.edit,18)}</span></div>
+  <div class="hero"><div class="tp"><span class="ic ${cl}">${SV(I[ic])}</span><span class="nm"><small>المتبقي عليك · ${ES(tl)}</small><div class="big"><span class="n">${N(s.rem)}</span> <em>ج.م</em></div></span></div>
+    <div class="bar"><i style="width:${s.n?Math.min(100,s.pn/s.n*100):0}%"></i></div>
+    <div class="hs">اتدفع ${s.pn} من ${s.n} قسط${s.ann.length?` · ${s.ann.length} دفعة سنوية`:''}${s.late?` · <span class="lt">${s.late} متأخر</span>`:''}</div>
+    <div class="g2"><div><small>الإجمالي</small><b class="n">${N(s.tot)}</b></div><div><small>المدفوع</small><b class="n">${N(s.paid)}</b></div></div>
+    ${nx?`<div class="nx"><span><small>${nx.due<t0?'متأخر من':'الجاي'} · ${ES(idxOf(s,nx))}</small><b><span class="n">${N(+nx.amount||0)}</span> · ${ES(T(()=>xDW(nx.due),dm(nx.due)))}</b></span><span class="go" onclick="${payJs(p,nx)}">ادفع القسط</span></div>`:`<div class="nx done">${SV(I.ok,16)} الأقساط دي خلصت</div>`}</div>`;
+  /* الأبلكيشن: المتاح والمعاملات */
+  if(ty==='app'){const lim=+p.limit||0,av=lim?T(()=>xAvail(p),r2(lim-s.rem)):null,D=p.deals||[];
+    h+=`<div class="lbl">المعاملات</div><div class="box">${lim?`<div class="kv"><span>المتاح من ${N(lim)}</span><b class="n">${N(av)}</b><span class="mini" onclick="xAvlSet('${p.id}')">ظبّط</span></div>`:''}
+      ${D.map(d=>{const c=T(()=>xDealCnt(p,d.id),{n:0,pd:0});return `<div class="kv tap" onclick="xDealRen('${p.id}','${d.id}')"><span dir="auto">${ES(cln(d.n))}<small>${c.pd} من ${c.n} قسط</small></span><b class="n">${N(+d.a||0)}</b></div>`}).join('')||'<div class="em sm">مفيش معاملات متسجلة</div>'}
+      <div class="add" onclick="xAppDeal('${p.id}')">${SV(I.plus,16)} معاملة جديدة على ${ES(cln(p.name))}</div></div>`}
+  /* الدفعات السنوية */
+  if(s.ann.length)h+=`<div class="lbl">الدفعات السنوية</div><div class="box">${s.ann.map(it=>rowH(p,s,it)).join('')}</div>`;
+  /* الجدول بالسنة */
+  const Y={};s.reg.forEach(it=>{const y=it.due.slice(0,4);(Y[y]=Y[y]||[]).push(it)});
+  h+=`<div class="lbl">جدول الأقساط</div>`+Object.keys(Y).sort().map(y=>{const L=Y[y],k=p.id+':'+y,op=Z529Y[k]!=null?Z529Y[k]:y===String(NY),pd=L.filter(alive).length,sm=r2(L.reduce((q,i)=>q+(+i.amount||0),0));
+    return `<div class="box yr${op?' open':''}"><div class="yh" onclick="z529Y('${p.id}','${y}')"><b class="n">${y}</b><small>${pd} من ${L.length} · <span class="n">${N(sm)}</span></small><span class="dg">${SV(I.dn,16)}</span></div>${op?L.map(it=>rowH(p,s,it)).join(''):''}</div>`}).join('');
+  if(p.note)h+=`<div class="lbl">ملاحظات</div><div class="box"><div class="note" dir="auto">${ES(p.note)}</div></div>`;
+  return h+'</div>'}
+
+/* ---------- التركيب ---------- */
+const _vi=vInst,_vp=vPlan;
+vInst=function(){try{return list()}catch(e){console.error('529 list',e);return _vi.apply(this,arguments)}};
+vPlan=function(){try{const h=page();if(h)return h}catch(e){console.error('529 plan',e)}return _vp.apply(this,arguments)};
+
+/* ---------- الشكل ---------- */
+const R='html body main#view#view#view .z529';
+const css=document.createElement('style');css.id='z529css';css.textContent=`
+${R}{direction:rtl;color:#E8ECF4;padding:4px 2px calc(96px + env(safe-area-inset-bottom))}
+${R} svg{display:block;flex:none}
+${R} .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+${R} .hd{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+${R} .hd>b{flex:1;font-size:18px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${R} .ib{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#131A2B;color:#C7CEDD;display:flex;align-items:center;justify-content:center;cursor:pointer}
+${R} .ib.pr{background:#3DDC97;color:#0A0E1A}
+${R} .hero{background:#131A2B;border-radius:22px;padding:16px;margin:0 0 12px}
+${R} .hero small{font-size:12.5px;color:#8B94A8}
+${R} .big{font-size:30px;font-weight:500;margin:6px 0 2px;text-align:right}
+${R} .big em{font-style:normal;font-size:13px;color:#8B94A8}
+${R} .hs{font-size:12px;color:#8B94A8;margin:6px 0 0}
+${R} .lt{color:#FF8A7A!important}
+${R} .bar{height:8px;background:#0B1020;border-radius:4px;overflow:hidden;margin:12px 0 0}
+${R} .bar.sm{height:5px;margin:10px 0 0}
+${R} .bar i{display:block;height:100%;background:#3DDC97;border-radius:4px}
+${R} .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+${R} .g2>div{background:#1A2235;border-radius:14px;padding:10px 12px}
+${R} .g2 small{display:block;font-size:11.5px}
+${R} .g2 b{display:block;font-size:15px;font-weight:500;margin-top:3px;text-align:right}
+${R} .nx{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #1E2740}
+${R} .nx>span:first-child{flex:1;min-width:0}
+${R} .nx small{display:block}
+${R} .nx b{display:block;font-size:14px;font-weight:500;margin-top:2px}
+${R} .nx .go{flex:none;background:#3DDC97;color:#0A0E1A;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:500;cursor:pointer}
+${R} .nx.done{color:#3DDC97;font-size:13.5px;gap:6px;justify-content:center}
+${R} .tb{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}
+${R} .tb::-webkit-scrollbar{display:none}
+${R} .tb span{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;background:#131A2B;font-size:13px;color:#C7CEDD;cursor:pointer}
+${R} .tb span i{font-style:normal;font-size:11px;color:#8B94A8;background:#1A2235;border-radius:6px;padding:1px 6px}
+${R} .tb span.on{background:#3DDC97;color:#0A0E1A}${R} .tb span.on i{background:rgba(10,14,26,.15);color:#0A0E1A}
+${R} .cd{background:#131A2B;border-radius:18px;padding:14px;margin:0 0 8px;cursor:pointer}
+${R} .tp{display:flex;align-items:center;gap:12px}
+${R} .ic{position:relative;width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px}
+${R} .c2{background:#16264A;color:#7FA6F0}${R} .c3{background:#2E1A2A;color:#E89AC7}${R} .c4{background:#3A3117;color:#F2C14E}${R} .c5{background:#241F3D;color:#A49BF0}
+${R} .bd{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:11px;font-weight:500;font-style:normal;display:flex;align-items:center;justify-content:center;border:2px solid #131A2B;box-sizing:border-box}
+${R} .bd.l{background:#FF8A7A;color:#3A1E1E;animation:z529l 1.2s ease-in-out infinite}
+@keyframes z529l{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,138,122,.6)}50%{opacity:.35;box-shadow:0 0 0 6px rgba(255,138,122,0)}}
+${R} .nm{flex:1;min-width:0}
+${R} .nm b{display:block;font-size:14.5px;font-weight:500;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${R} .nm small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px}
+${R} .am{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+${R} .am b{font-size:15px;font-weight:500}
+${R} .am small{font-size:11px;color:#8B94A8;margin-top:2px}
+${R} .okp{display:flex;align-items:center;gap:4px;color:#3DDC97;font-size:12.5px}
+${R} .ft{display:flex;justify-content:space-between;font-size:11.5px;color:#8B94A8;margin-top:8px}
+${R} .ft b{color:#C7CEDD;font-weight:500}
+${R} .lbl{font-size:12.5px;color:#8B94A8;margin:16px 6px 8px}
+${R} .box{background:#131A2B;border-radius:18px;padding:4px 12px;margin:0 0 8px}
+${R} .kv{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid #1E2740}
+${R} .box>.kv:first-child{border-top:0}
+${R} .kv>span:first-child{flex:1;min-width:0;font-size:14px}
+${R} .kv small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px}
+${R} .kv b{font-size:14.5px;font-weight:500}
+${R} .kv.tap{cursor:pointer}
+${R} .mini{font-size:12px;color:#3DDC97;background:#123A2B;border-radius:9px;padding:5px 10px;cursor:pointer}
+${R} .add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-top:1px solid #1E2740;color:#3DDC97;font-size:13.5px;cursor:pointer}
+${R} .yh{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer}
+${R} .yh b{font-size:15px;font-weight:500}
+${R} .yh small{flex:1;font-size:12px;color:#8B94A8}
+${R} .yh .dg{color:#5B6478;transition:transform .15s}
+${R} .yr.open .yh .dg{transform:rotate(180deg)}
+${R} .rw{display:flex;align-items:center;gap:10px;min-height:54px;border-top:1px solid #1E2740;cursor:pointer}
+${R} .rw .dt{flex:1;min-width:0}
+${R} .rw .dt b{display:block;font-size:14px;font-weight:500;text-align:right}
+${R} .rw .dt small{display:block;font-size:11px;color:#8B94A8;margin-top:2px}
+${R} .rw .am{font-size:14.5px;font-weight:500}
+${R} .rw .st{flex:none;display:flex;align-items:center;gap:4px;font-size:11.5px;border-radius:9px;padding:5px 9px;min-width:56px;justify-content:center}
+${R} .st.ok{background:#123A2B;color:#3DDC97}${R} .st.lt{background:#3A1E1E;color:#FF8A7A!important}${R} .st.w{background:#1A2235;color:#C7CEDD}
+${R} .rw.pd .dt,${R} .rw.pd .am{opacity:.6}
+${R} .note{font-size:13.5px;color:#C7CEDD;padding:12px 0;line-height:1.7}
+${R} .em{text-align:center;color:#8B94A8;font-size:13px;background:#131A2B;border-radius:18px;padding:26px 0}
+${R} .em.sm{background:none;padding:14px 0}
+`;document.head.appendChild(css);
+try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.529',e)}
+/* ========== نهاية 2.21.529 ========== */
+
 /* نهاية fix.js */
 
 
