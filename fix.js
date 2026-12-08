@@ -30906,6 +30906,17 @@ const css=document.createElement('style');css.id='z527css';css.textContent=`
 })()}catch(e){console.error('fix 2.21.527',e)}
 /* ========== نهاية 2.21.527 ========== */
 
+/* ========== 2.21.528 · بعد الحفظ الشاشة تترسم تاني (عشان المبلغ الفعلي يظهر على طول) ========== */
+try{XVER2='2.21.528';XVBUILD2='08/12/2026 - 10:35 م'}catch(e){}
+try{(function(){
+try{const _st=saveTx;saveTx=async function(){
+  const r=await _st.apply(this,arguments);
+  /* المبلغ الفعلي بيتكتب بعد الحفظ (454 و525) · نرسم بعدهم */
+  setTimeout(()=>{try{const sh=document.getElementById('sheet');if(!(sh&&sh.classList.contains('open')&&document.getElementById('f-amt')))render()}catch(e){}},60);
+  return r}}catch(e){console.error('528 wrap',e)}
+})()}catch(e){console.error('fix 2.21.528',e)}
+/* ========== نهاية 2.21.528 ========== */
+
 /* نهاية fix.js */
 
 
