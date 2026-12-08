@@ -28714,6 +28714,93 @@ ${O} .zcr-qa i{width:100%;height:46px;border-radius:14px;background:var(--c-card
 })()}catch(e){console.error('fix 2.21.501',e)}
 /* ========== نهاية 2.21.501 ========== */
 
+/* ========== 2.21.496 · قاعدة الكريديت في الرئيسية والتقرير: الفعلي = السداد بدل المشتريات · الكل = المشتريات من غير السداد ========== */
+try{XVER2='2.21.496';XVBUILD2='08/12/2026 - 01:00 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/^[\p{Extended_Pictographic}\u200d\ufe0f\s]+/u,'').trim();
+const mnm=id=>((id&&T(()=>M(id),null))||{}).name||'—';
+const nmT=t=>{let n=cln(T(()=>xTxNm(t),''));if(!n||/^[\d.,\s٠-٩]+$/.test(n)){const c=T(()=>C(t.cat),null);n=(c&&c.name)||(t.type==='inc'?'تحصيل':'مصروف')}return n};
+const A=v=>T(()=>amtHidden()?xMk(num(r2(v))):ES(num(r2(v))),ES(String(v)));
+const range=()=>{const k=ym(cur.y,cur.m);return T(()=>mRange(k),[k+'-01',k+'-31'])};
+const isCov=t=>T(()=>!!(window.zCov&&zCov(t)),false);
+const isNew=t=>!!(t&&typeof t.act==='number'&&(t.type==='exp'||t.type==='inc'));
+
+/* ---------- 1) الرئيسية + الدايرة + كارت «صرفت فعلًا»: نفس حسبة الحسابات (495) ---------- */
+function act(){const [f,to]=range();return T(()=>z495Act(f,to),null)}
+try{const _za=window.zAct352;window.zAct352=function(){const r=T(()=>_za.apply(this,arguments),null)||{all:0,back:0,act:0};
+  const a=act();if(a){r.act=r2(a.o);r.all=r2(r.act+(+r.back||0));r.z496=1}return r}}catch(e){console.error('496 act',e)}
+window.zInc455=function(){const a=act();return a?r2(a.i):0};
+
+/* ---------- 2) xMS / xMList / xRL ---------- */
+let RA6=T(()=>!!ZRACT,false)||T(()=>!!XRACT,false),RB6=false;
+try{const o=window.zRAct;if(o)window.zRAct=function(v){RA6=!!v;return o.apply(this,arguments)}}catch(e){}
+function wrapReps(){try{Object.keys(REPS).forEach(k=>{const R=REPS[k];if(!R||typeof R.b!=='function'||R.b._z496)return;
+  const o=R.b,w=function(){RB6=true;try{return o.apply(this,arguments)}finally{RB6=false}};w._z496=1;w._z=1;w._z2=1;w._z455=1;R.b=w})}catch(e){}}
+wrapReps();setInterval(wrapReps,1000);
+const actMode=()=>RB6&&RA6;
+const isPay=t=>!!(t&&!t.del&&((t.type==='tr'&&t.ccPay)||t.xccp));
+const crBuy=t=>!!(t&&t.type==='exp'&&!t.xccp&&isCr(t.method));
+const crRfd=t=>{if(!t||t.type!=='inc'||!t.rf)return false;const o=S.txs.find(y=>y&&y.id===t.rf);return !!(o&&isCr(o.method))};
+const noCr=L=>L.filter(t=>!crBuy(t)&&!crRfd(t));
+try{const o=xMS;xMS=function(L){if(!Array.isArray(L))return o.apply(this,arguments);
+  if(actMode())return o.call(this,noCr(L));
+  const s=o.apply(this,arguments);try{const p=r2(L.filter(isPay).reduce((q,t)=>q+(+t.amount||0),0));
+    if(s&&p>0){s.exp=r2((+s.exp||0)-p);if('expNC' in s)s.expNC=r2((+s.expNC||0)-p);if('net' in s)s.net=r2((+s.inc||0)-s.exp)}}catch(e){console.error('496 xMS',e)}
+  return s}}catch(e){console.error('496 wrap xMS',e)}
+try{const o=xMList;xMList=function(){const L=o.apply(this,arguments);if(!Array.isArray(L))return L;return actMode()?noCr(L):L.filter(t=>!(t&&t.xccp))}}catch(e){}
+try{const o=xRL;xRL=function(){const L=o.apply(this,arguments);if(!Array.isArray(L))return L;return actMode()?noCr(L):L}}catch(e){}
+
+/* ---------- 3) تقرير الناتج (الكارت الكبير): بنفس قواعد 495 ---------- */
+function ctx(){const P={},AM={};S.txs.forEach(t=>{if(t)P[t.id]=t});
+  S.txs.forEach(t=>{if(!t||t.del||t.pend||t.type!=='inc'||!t.rmb)return;(t.rmb.L||[]).forEach(x=>{AM[x.t]=(AM[x.t]||0)+(+x.a||0)})});return{P,AM}}
+function repaid(t){try{const l=XLN().find(x=>x&&!x.del&&x.tx===t.id);return l?r2((l.pays||[]).filter(q=>!q.ex&&!q.wo).reduce((a,q)=>a+(+q.a||0),0)):0}catch(e){return 0}}
+const alOf=(t,X)=>(t.rmb.L||[]).reduce((a,y)=>a+(X.P[y.t]&&!X.P[y.t].del?(+y.a||0):0),0);
+function txAct(t,X){if(!t||t.del||t.pend||t.xpre)return null;
+  if(t.type==='tr'){if((t.ccPay||isCr(t.to))&&t.method&&!isCr(t.method))return{k:'o',a:+t.amount||0,cc:1};return null}
+  if(isCr(t.method))return null;
+  if(t.splOf&&isNew(X.P[t.splOf]))return null;
+  if(t.type==='exp'){if(isCov(t))return null;let a;
+    if(isNew(t))a=t.act;else{a=+t.amount||0;if(t.xlno)a-=Math.min(a,repaid(t));else if(X.AM[t.id])a-=Math.min(a,X.AM[t.id])}
+    a=r2(a);return a>.009?{k:'o',a}:null}
+  if(t.type==='inc'){if(t.ccr)return null;
+    if(t.rf)return{k:'o',a:-(+t.amount||0),rf:1};
+    if(isNew(t))return t.act>.009?{k:'i',a:t.act}:null;
+    if(t.xlnp)return null;
+    if(t.rmb){const g=r2(Math.max(0,(+t.amount||0)-alOf(t,X)));return g>.009?{k:'o',a:-g}:null}
+    return{k:'i',a:+t.amount||0}}
+  return null}
+function rep(){const [f,to]=range(),X=ctx(),E={},I={};let i=0,o=0,rf=0,gen=0;
+  const root=t=>{let r=t,g=0;while(g<5){const p=r.splOf||r.tipOf||r.ztipOf||r.feeOf;if(!p||!X.P[p])break;r=X.P[p];g++}return r};
+  const key=t=>{const c=T(()=>xTopC(t.cat),null)||T(()=>C(t.cat),null);return c&&c.name?cln(c.name):nmT(t)};
+  const add=(B,n,a)=>{if(!B[n])B[n]={n,a:0,c:0};B[n].a=r2(B[n].a+a);B[n].c++};
+  S.txs.forEach(t=>{if(!t||!t.date||t.date<f||t.date>to)return;const r=txAct(t,X);if(!r)return;
+    if(r.k==='i'){i+=r.a;add(I,key(root(t)),r.a);return}
+    o+=r.a;if(r.cc){add(E,'سداد '+mnm(t.to),r.a);return}
+    if(r.a<0){if(r.rf)rf+=-r.a;else gen+=-r.a;return}
+    add(E,key(root(t)),r.a)});
+  i=r2(i);o=r2(o);const net=r2(i-o),neg=net<0;
+  const EL=Object.values(E).sort((a,b)=>b.a-a.a),IL=Object.values(I).sort((a,b)=>b.a-a.a);
+  if(gen>.009)EL.push({n:'فلوس رجعت من غير ربط بمصروف',a:r2(gen),red:1});if(rf>.009)EL.push({n:'مرتجعات',a:r2(rf),red:1});
+  const rw=x=>`<div class="z65r${x.red?' red':''}"><span>${x.red?'↩ ':''}${ES(x.n)}${x.c>1?` <small>${x.c} معاملات</small>`:''}</span><b dir="ltr">${A(x.a)}</b></div>`;
+  const sec=(kk,t,col,tot,rows)=>`<div class="z36s z64s" data-k="${kk}"><div class="z36sh z64h" onclick="z364T('${kk}')"><span class="z36st">${t}</span><span class="z36cnt">${rows.filter(x=>!x.red).length}</span><span class="z64r" dir="ltr" style="color:${col}">${A(tot)}</span><i class="z64ch"></i></div><div class="z64b">${rows.map(rw).join('')||'<div class="z36mut">مفيش</div>'}</div></div>`;
+  const mn=T(()=>MONTHS[cur.m-1]+' '+cur.y,'الشهر');
+  return `<div class="z36tt">تقرير ${ES(mn)} · الفعلي</div>
+  <div class="z36h" style="text-align:center"><small>الناتج الفعلي</small><div class="n"><span dir="ltr" style="color:${neg?'#FF8A7A':'#3DDC97'}">${A(Math.abs(net))}</span> <em>ج.م</em></div>
+  <div class="z36ch"><div>التحصيلات<b dir="ltr">${A(i)}</b></div><div>المصروفات<b dir="ltr">${A(o)}</b></div></div></div>
+  ${sec('R:inc','التحصيلات','#3DDC97',i,IL)}${sec('R:exp','المصروفات','#FF8A7A',o,EL)}
+  <div class="z36s z65net"><span>الناتج</span><b dir="ltr" style="color:${neg?'#FF8A7A':'#3DDC97'}">${A(Math.abs(net))}</b></div>
+  <div class="z36mut" style="text-align:center;margin-top:8px">مشتريات الكريديت مش داخلة · سداد الكريديت هو المصروف</div>`}
+try{const _sh=sheet;sheet=function(html){try{if(typeof html==='string'&&html.indexOf('<div class="z360 z361 z365">')===0)
+  arguments[0]='<i hidden></i><div class="z360 z361 z365">'+rep()+'</div><i class="zgh" style="display:none"></i>'}catch(e){console.error('496 rep',e)}
+  return _sh.apply(this,arguments)}}catch(e){console.error('496 wrap sheet',e)}
+
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.496',e)}
+/* ========== نهاية 2.21.496 ========== */
+
 /* نهاية fix.js */
 
 
