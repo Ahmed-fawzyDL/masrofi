@@ -30326,6 +30326,83 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.516',e)}
 /* ========== نهاية 2.21.516 ========== */
 
+/* ========== 2.21.517 · المصروفات والتحصيلات: بلاطات للمعاملات + إجمالي القسم في خلفية بلونه + دايرة العدد ودايرة المتأخر (وميض) واللي لسه (نبض) · بديل 516 ========== */
+try{XVER2='2.21.517';XVBUILD2='08/12/2026 - 06:45 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+const AW={'واحدة':1,'واحد':1,'اتنين':2,'اتنتين':2,'تلاتة':3,'أربعة':4,'اربعة':4,'خمسة':5};
+const numOf=s=>{const m=String(s||'').match(/(\d+)|(واحدة|واحد|اتنين|اتنتين|تلاتة|أربعة|اربعة|خمسة)/);return m?(m[1]?+m[1]:AW[m[2]]||1):0};
+const LATE=/متأخر/,WAIT=/لسه|ميعاده|مستني|ما اتدفعش|ما اتحصّلش|ما اتحصلش/;
+
+/* ---------- عدد المتأخر واللي لسه في القسم ---------- */
+function stOf(sec,status){let l=0,w=0;
+  const rows=sec?[...sec.querySelectorAll('.rw')]:[];
+  if(rows.length){rows.forEach(r=>{const t=r.textContent||'';if(LATE.test(t))l++;else if(WAIT.test(t))w++})}
+  else{(status||'').split('·').forEach(p=>{if(LATE.test(p))l+=numOf(p)||1;else if(WAIT.test(p))w+=numOf(p)||1})}
+  return{l,w}}
+
+function badge(ic,cls,txt){let b=ic.querySelector('.'+cls);
+  if(!txt){if(b)b.remove();return null}
+  if(!b){b=document.createElement('span');b.className='z517b '+cls;ic.appendChild(b)}
+  if(b.textContent!==String(txt))b.textContent=String(txt);return b}
+
+function one(sh){
+  const ic=sh.firstElementChild,sm=sh.querySelector('.t small'),am=sh.querySelector('.a');if(!ic||!sm)return;
+  const sec=sh.closest('.sec');
+  const tx=(sm.textContent||'').trim();
+  let n=sh.dataset.z517n||'',st=sh.dataset.z517s||'';
+  if(sm.dataset.z517!=='1'||tx){const m=tx.match(/^(\d+)(.*)$/);
+    if(m){n=m[1];st=m[2].replace(/^\s*(معاملات|معاملة|عمليات|عملية)\s*/,'').replace(/^[\s·•\-–]+/,'').trim()}
+    else if(tx)st=tx;
+    sh.dataset.z517n=n;sh.dataset.z517s=st}
+  /* السطر اللي تحت الاسم بيتشال */
+  if(sm.textContent!=='')sm.textContent='';sm.dataset.z517='1';sm.dataset.z514='';
+  /* الألوان من الأيقونة */
+  let fg='',bg='';try{const cs=getComputedStyle(ic);fg=cs.color;bg=cs.backgroundColor}catch(e){}
+  const bn=badge(ic,'n',n);if(bn){bn.style.background=fg;bn.style.color=bg}
+  const s=stOf(sec,st);
+  badge(ic,'l',s.l||'');badge(ic,'w',s.l?'':(s.w||''));
+  /* إجمالي القسم في خلفية بلون القسم */
+  if(am){am.classList.add('z517p');am.style.background=bg;am.style.color=fg}}
+
+let busy=0;
+function run(){const v=vw();if((v!=='exps'&&v!=='col')||busy)return;busy=1;
+  try{document.querySelectorAll('#view #z513 .sh').forEach(one)}catch(e){console.error('517 run',e)}busy=0}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q||busy)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(v,{childList:true,subtree:true,characterData:true});run()})();
+
+/* ---------- الشكل ---------- */
+const R='html body main#view#view#view#view #z513';
+const css=document.createElement('style');css.id='z517css';css.textContent=`
+${R} :is(.hero,.sec){background:#131A2B!important;background-image:none!important;border:0!important;box-shadow:none!important}
+${R} :is(.hero,.sec,.sh,.rw)::before,${R} :is(.hero,.sec,.sh,.rw)::after{content:none!important;display:none!important}
+${R} .sec{border-radius:18px!important;overflow:hidden!important;padding-bottom:2px!important}
+${R} .sh{min-height:44px!important;padding:14px 14px 12px!important}
+${R} .sh>:first-child{position:relative!important;overflow:visible!important}
+${R} .sh .t b{font-size:14px!important;font-weight:500!important;line-height:1.4!important}
+${R} .sh .t small{display:none!important}
+${R} .sh .a.z517p{font-size:14px!important;font-weight:500!important;padding:6px 11px!important;border-radius:10px!important;line-height:1.4!important;direction:ltr;font-variant-numeric:tabular-nums}
+/* البلاطات */
+${R} .rw{background:#1A2235!important;border:0!important;border-radius:14px!important;margin:0 10px 6px!important;padding:10px 12px!important;box-shadow:none!important}
+${R} .rw b,${R} .rw .t b{font-size:14px!important;font-weight:500!important;line-height:1.4!important;text-align:right!important;unicode-bidi:plaintext}
+${R} .rw small{font-size:11.5px!important;color:#8B94A8!important;line-height:1.4!important;text-align:right!important}
+${R} .rw .a{font-size:14px!important;font-weight:500!important;color:#E8ECF4!important;direction:ltr;font-variant-numeric:tabular-nums}
+/* الدواير */
+${R} .z517b{position:absolute;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:11px;font-weight:500;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #131A2B;box-sizing:border-box;font-variant-numeric:tabular-nums;pointer-events:none;font-style:normal}
+${R} .z517b.n{left:-6px}
+${R} .z517b.l,${R} .z517b.w{right:-6px}
+${R} .z517b.l{background:#FF8A7A;color:#3A1E1E;animation:z517l 1.2s ease-in-out infinite}
+${R} .z517b.w{background:#4A5470;color:#E8ECF4;animation:z517w 2.6s ease-in-out infinite}
+${R} .z516n{display:none!important}
+@keyframes z517l{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,138,122,.6)}50%{opacity:.35;box-shadow:0 0 0 6px rgba(255,138,122,0)}}
+@keyframes z517w{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){${R} .z517b{animation:none!important}}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.517',e)}
+/* ========== نهاية 2.21.517 ========== */
+
 /* نهاية fix.js */
 
 
