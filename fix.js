@@ -31589,6 +31589,213 @@ try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.533',e)}
 /* ========== نهاية 2.21.533 ========== */
 
+/* ========== 2.21.534 · الأقساط: «مين بيدفع معاك» (نصيب الغير بمبلغ أو نسبة أو كله · لحد تاريخ) = الفعلي في كل حتة + ليك من الأقساط + الجدول بالفعلي ========== */
+try{XVER2='2.21.534';XVBUILD2='09/12/2026 - 02:00 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const PN=v=>{try{return parseNum(v)||0}catch(e){return parseFloat(String(v||'').replace(/[^\d.]/g,''))||0}};
+const td=()=>T(()=>today(),'');
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const tyOf=p=>p.ptype?p.ptype:(p.cc?'cc':'norm');
+const alive=it=>{if(!it||!it.txId)return null;const t=S.txs.find(x=>x&&x.id===it.txId);return t&&!t.del?t:null};
+const MN=m=>T(()=>MONTHS[m-1],String(m));
+const dTxt=d=>d?(+d.slice(8,10))+' '+MN(+d.slice(5,7))+' '+d.slice(0,4):'';
+const P2=n=>String(n).padStart(2,'0');
+const uid0=()=>T(()=>uid(),Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||16}" height="${w||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',ok:'<path d="M5 12l5 5 9-10"/>',nx:'<path d="M15 6l-6 6 6 6"/>',pv:'<path d="M9 6l6 6-6 6"/>'};
+const PAL=[['#16264A','#7FA6F0'],['#2E1A2A','#E89AC7'],['#3A3117','#F2C14E'],['#241F3D','#A49BF0'],['#16302F','#5ED3C1']];
+const ppName=s=>{if(s.pp){const x=T(()=>XPP().find(q=>q&&q.id===s.pp),null);if(x)return cln(x.name)}return cln(s.nm)||'—'};
+
+/* ---------- الحسبة ---------- */
+const SH=p=>(p&&Array.isArray(p.shares))?p.shares:[];
+const onAt=(s,d)=>(!s.from||d>=s.from)&&(!s.to||d<=s.to);
+function partOf(s,amt){return s.m==='all'?amt:s.m==='p'?r2(amt*Math.max(0,Math.min(100,+s.v||0))/100):Math.min(+s.v||0,amt)}
+function split(p,it){const amt=+it.amount||0,L=[];let o=0;
+  SH(p).forEach(s=>{if(!onAt(s,it.due))return;const a=Math.min(partOf(s,amt),r2(amt-o));if(a>0){L.push({s,a});o=r2(o+a)}});
+  return{amt,others:o,mine:r2(Math.max(0,amt-o)),L}}
+window.z534Mine=function(p,it){return SH(p).length?split(p,it).mine:null};
+
+/* المعاملات المدفوعة: المبلغ الفعلي = نصيبك (من الشهر اللي الأنصبة اتعملت فيه وجاي) */
+function apply(p){if(!SH(p).length)return 0;const from=p.shFrom||(NKM+'-01');let n=0;
+  (p.items||[]).forEach(it=>{if(!it||it.k==='mnt')return;const t=alive(it);if(!t||!t.date||t.date<from)return;if(T(()=>isClosed(t.date),false))return;
+    const m=split(p,it).mine,full=+t.amount||0,a=r2(Math.min(m,full));
+    if(t.act!==a||t.actOn!==(a>0)){t.act=a;t.actOn=a>0;t.actM='a';delete t.actP;n++}});return n}
+try{const _sv=save;save=function(){try{(S.plans||[]).forEach(p=>{if(p&&!p.del&&SH(p).length)apply(p)})}catch(e){console.error('534 apply',e)}return _sv.apply(this,arguments)}}catch(e){}
+
+/* الفعلي في شاشات الأقساط: نصيبك لكل قسط + المدفوع بالمبلغ الفعلي (والجدول كمان) */
+function withMine(fn){if(!T(()=>!!S.settings.z533a,false))return fn();const back=[];
+  (S.plans||[]).forEach(p=>{if(!p||p.del)return;const cc=tyOf(p)==='cc',has=SH(p).length;
+    (p.items||[]).forEach(it=>{if(!it||it.k==='mnt'||it._z531||it._z532)return;const full=+it.amount||0,t=alive(it);let a=full;
+      if(has)a=split(p,it).mine;
+      if(t){if(cc||isCr(t.method))a=0;else if(!has&&typeof t.act==='number')a=t.actOn===false?0:Math.min(t.act,full)}
+      if(Math.abs(a-full)>.009){back.push([it,it.amount]);it.amount=r2(a)}})});
+  try{return fn()}finally{back.reverse().forEach(([it,v])=>{it.amount=v})}}
+
+/* ---------- صفحة القسط: «مين بيدفع معاك» ---------- */
+function shSec(p){const L=SH(p),t0=td(),un=(p.items||[]).filter(i=>i&&i.due&&!i.k&&!alive(i)).sort((a,b)=>a.due.localeCompare(b.due)),nx=un[0];
+  let h='<div class="z532lb">مين بيدفع معاك</div><div class="z532cd z534cd">';
+  if(nx&&L.length){const s=split(p,nx),w=v=>s.amt?v/s.amt*100:0;
+    h+=`<div class="z534nx"><small>القسط الجاي · ${ES(dTxt(nx.due))}</small><div class="z534r"><span>القسط</span><b class="n">${N(s.amt)}</b></div>
+      <div class="z534bar"><i style="width:${w(s.mine)}%;background:#3DDC97"></i>${s.L.map((x,i)=>`<i style="width:${w(x.a)}%;background:${PAL[i%PAL.length][1]}"></i>`).join('')}</div>
+      <div class="z534r"><span><i class="z534dt" style="background:#3DDC97"></i>نصيبك</span><b class="n g">${N(s.mine)}</b></div></div>`}
+  h+=L.map((s,i)=>{const [bg,fg]=PAL[i%PAL.length],nm=ppName(s),left=s.to?un.filter(it=>it.due<=s.to&&onAt(s,it.due)).length:null;
+    const v=s.m==='all'?'كله':s.m==='p'?(+s.v||0)+'%':N(+s.v||0);
+    return `<div class="z534pr" onclick="z534Ed('${p.id}','${s.id}')"><span class="z534av" style="background:${bg};color:${fg}">${ES((nm[0]||'•'))}</span><span class="z534t"><b>${ES(nm)}</b><small>${s.to?'لحد '+ES(dTxt(s.to))+(left!=null?' · فاضل '+left+(left===1?' قسط':' أقساط'):''):'لحد آخر قسط'}</small></span><b class="n">${v}</b></div>`}).join('');
+  h+=`<div class="z534add" onclick="z534Ed('${p.id}','')">${SV(I.plus,15)} ${L.length?'ضيف حد':'حد بيدفع معاك في القسط ده؟'}</div></div>`;
+  /* نصيبك بعد كده */
+  if(L.length&&un.length){const seg=[];un.forEach(it=>{const m=split(p,it).mine,l=seg[seg.length-1];if(l&&Math.abs(l.m-m)<.01)l.to=it.due;else seg.push({m,from:it.due,to:it.due})});
+    if(seg.length>1||seg[0].m!==(+un[0].amount||0))h+=`<div class="z532lb">نصيبك بعد كده</div><div class="z532cd z534cd">${seg.slice(0,5).map((g,i)=>`<div class="z534r ln"><span>${i===0?'لحد '+ES(MN(+g.to.slice(5,7))+' '+g.to.slice(0,4)):'من '+ES(MN(+g.from.slice(5,7))+' '+g.from.slice(0,4))}</span><b class="n">${N(g.m)}</b></div>`).join('')}</div>`}
+  return h}
+
+const _vp=vPlan;
+vPlan=function(){const s=this,a=arguments;let h=withMine(()=>_vp.apply(s,a));try{
+  if(typeof h!=='string'||h.indexOf('class="z532"')<0)return h;const p=T(()=>plan(instPlan),null);if(!p||tyOf(p)==='cc'&&!SH(p).length&&false)return h;
+  const k=h.indexOf('<div class="z532lb">',h.indexOf('z532hero'));const sec=shSec(p);
+  h=k>=0?h.slice(0,k)+sec+h.slice(k):h+sec}catch(e){console.error('534 plan',e)}return h};
+const _vi=vInst;
+vInst=function(){const s=this,a=arguments;let h=withMine(()=>_vi.apply(s,a));try{h=rcvCard(h)}catch(e){console.error('534 rcv',e)}return h};
+try{const _pd=window.z532Paid;if(_pd)window.z532Paid=function(){const s=this,a=arguments;return withMine(()=>_pd.apply(s,a))}}catch(e){}
+
+/* ---------- ليك من الأقساط (الشهر ده) ---------- */
+const rcvK=(it,s)=>it.id+'|'+s.id;
+function rcvList(){const out=[];(S.plans||[]).forEach(p=>{if(!p||p.del||!SH(p).length)return;
+  (p.items||[]).forEach(it=>{if(!it||!it.due||it.k==='mnt'||it.due.slice(0,7)>NKM)return;if(it.due.slice(0,7)<NKM&&(p.shRcv||{})[it.id+'|*'])return;
+    split(p,it).L.forEach(x=>{if(x.s.m==='all'&&tyOf(p)==='cc')return;const k=rcvK(it,x.s),got=(p.shRcv||{})[k];
+      if(it.due.slice(0,7)<NKM&&got)return;if(it.due.slice(0,7)<NKM)return;out.push({p,it,s:x.s,a:x.a,got:!!got&&!!S.txs.find(t=>t&&t.id===got&&!t.del)})})})});return out}
+function rcvCard(h){if(typeof h!=='string'||h.indexOf('class="z530"')<0)return h;const L=rcvList();if(!L.length)return h;
+  const left=r2(L.filter(x=>!x.got).reduce((q,x)=>q+x.a,0));
+  const c=`<div class="z5-lb">ليك من الأقساط · ${ES(MN(NM))}</div><div class="z5-cd z534rc">${L.map(x=>`<div class="z534pr"><span class="z534t"><b>${ES(ppName(x.s))}</b><small dir="auto">${ES(cln(x.p.name))} · ${ES(dTxt(x.it.due))}</small></span><b class="n">${N(x.a)}</b>${x.got?`<span class="z534ok">${SV(I.ok,13)} اتحصّل</span>`:`<span class="z534go" onclick="z534Rcv('${x.p.id}','${x.it.id}','${x.s.id}')">اتحصّل</span>`}</div>`).join('')}
+    ${left>.009?`<div class="z534r ln"><span>لسه ليك</span><b class="n">${N(left)}</b></div>`:''}</div>`;
+  const i=h.indexOf('<div class="z5-cd z5-go"');return i>=0?h.slice(0,i)+c+h.slice(i):h}
+var Z534R=null;
+window.z534Rcv=function(pid,iid,sid){const p=T(()=>plan(pid),null),it=p&&(p.items||[]).find(i=>i.id===iid),s=p&&SH(p).find(x=>x.id===sid);if(!it||!s)return;
+  Z534R={pid,k:iid+'|'+sid};try{newTx('inc')}catch(e){return}
+  try{F.amount=T(()=>amtStr(split(p,it).L.find(x=>x.s.id===sid).a),'');F.note='نصيب '+ppName(s)+' في '+cln(p.name);if(s.pp)F.pp=s.pp;F.actOn=false;F.actT=1;F._a454=0;SHKEEP=1;txForm()}catch(e){console.error('534 rcv',e)}};
+try{const _st=saveTx;saveTx=async function(){const R=Z534R,before=new Set(S.txs.map(t=>t&&t.id));const r=await _st.apply(this,arguments);
+  try{if(R){const sh=document.getElementById('sheet');if(!(sh&&sh.classList.contains('open')&&document.getElementById('f-amt'))){Z534R=null;
+    const t=S.txs.filter(x=>x&&!before.has(x.id)&&x.type==='inc').pop(),p=T(()=>plan(R.pid),null);
+    if(t&&p){p.shRcv=p.shRcv||{};p.shRcv[R.k]=t.id;t.act=0;t.actOn=false;t.actM='a';save();setTimeout(()=>T(()=>render(),0),80)}}}}catch(e){console.error('534 rcv save',e)}
+  return r}}catch(e){}
+try{const _cs=closeSheet;closeSheet=function(){const r=_cs.apply(this,arguments);setTimeout(()=>{try{const sh=document.getElementById('sheet');if(!(sh&&sh.classList.contains('open')))Z534R=Z534R&&Z534R.keep?Z534R:null}catch(e){}},400);return r}}catch(e){}
+
+/* ---------- شاشة إضافة/تعديل نصيب ---------- */
+let OV=null,E=null,CAL=null;
+function ov(){if(!OV){OV=document.createElement('div');OV.id='z534o';document.body.appendChild(OV);OV.addEventListener('input',e=>{if(!E)return;const t=e.target;if(t.id==='z534v')E.v=t.value;if(t.id==='z534n')E.nm=t.value})}return OV}
+const hide=()=>{if(OV){OV.classList.remove('on');OV.innerHTML=''}E=null;CAL=null;try{document.documentElement.style.overflow=''}catch(e){}};
+window.z534X=hide;
+try{const _hb=handleBack;handleBack=function(){if(OV&&OV.classList.contains('on')){if(CAL){CAL=null;draw()}else hide();return true}return _hb.apply(this,arguments)}}catch(e){}
+window.z534Ed=function(pid,sid){const p=T(()=>plan(pid),null);if(!p)return;const s=sid?SH(p).find(x=>x.id===sid):null;
+  E=s?Object.assign({pid},JSON.parse(JSON.stringify(s)),{v:String(s.v==null?'':s.v)}):{pid,id:'',pp:'',nm:'',m:'a',v:'',from:'',to:''};draw()};
+window.z534M=function(m){E.m=m;draw()};
+window.z534P=function(id){E.pp=id;if(id)E.nm='';draw()};
+window.z534C=function(k){const v=E[k]||td();CAL={k,y:+v.slice(0,4),m:+v.slice(5,7)};draw()};
+window.z534CM=function(d){CAL.m+=d;if(CAL.m<1){CAL.m=12;CAL.y--}if(CAL.m>12){CAL.m=1;CAL.y++}draw()};
+window.z534CD=function(iso){E[CAL.k]=iso;CAL=null;draw()};
+window.z534CC=function(){E[CAL.k]='';CAL=null;draw()};
+function draw(){const o=ov();if(!E)return;const p=T(()=>plan(E.pid),null);if(!p)return hide();
+  if(CAL){const {y,m}=CAL,off=(new Date(y,m-1,1).getDay()+1)%7,nd=new Date(y,m,0).getDate(),cur0=E[CAL.k];let g='';
+    for(let i=0;i<off;i++)g+='<span></span>';
+    for(let d=1;d<=nd;d++){const iso=y+'-'+P2(m)+'-'+P2(d);g+=`<span class="z534d${iso===cur0?' on':''}" onclick="z534CD('${iso}')">${d}</span>`}
+    o.innerHTML=`<div class="z534pg"><div class="z534hd"><span class="z534ib" onclick="CAL=null;z534Ed&&void 0;(${'()=>{}'})();z534CC&&0;document.querySelector('#z534o')&&0;z534Back()">${SV(I.x,18)}</span><b>${CAL.k==='to'?'لحد يوم':'من يوم'}</b><span style="width:42px"></span></div>
+      <div class="z534cd2"><div class="z534ch"><span onclick="z534CM(-1)">${SV(I.pv)}</span><b>${ES(MN(m))} ${y}</b><span onclick="z534CM(1)">${SV(I.nx)}</span></div>
+      <div class="z534cg">${['س','ح','ن','ث','ر','خ','ج'].map(x=>`<i>${x}</i>`).join('')}${g}</div>
+      <div class="z534clr" onclick="z534CC()">${CAL.k==='to'?'لحد آخر قسط':'من أول قسط جاي'}</div></div></div>`;
+    o.classList.add('on');return}
+  const PP=T(()=>XPP(),[])||[];
+  o.innerHTML=`<div class="z534pg"><div class="z534hd"><span class="z534ib" onclick="z534X()">${SV(I.x,18)}</span><b>نصيب حد · ${ES(cln(p.name))}</b><span style="width:42px"></span></div>
+  <div class="z534lb">مين</div><div class="z534chips">${PP.map(x=>`<span class="${E.pp===x.id?'on':''}" onclick="z534P('${x.id}')">${ES(cln(x.name))}</span>`).join('')}<span class="${!E.pp?'on':''}" onclick="z534P('')">اسم تاني</span></div>
+  ${!E.pp?`<div class="z534box"><input id="z534n" dir="auto" placeholder="اكتب الاسم" value="${ES(E.nm||'')}"></div>`:''}
+  <div class="z534lb">بيدفع</div><div class="z534sg">${[['a','مبلغ'],['p','نسبة'],['all','القسط كله']].map(([k,l])=>`<span class="${E.m===k?'on':''}" onclick="z534M('${k}')">${l}</span>`).join('')}</div>
+  ${E.m!=='all'?`<div class="z534box amt"><input id="z534v" inputmode="decimal" dir="ltr" placeholder="0" value="${ES(E.v)}"><span>${E.m==='p'?'%':'ج.م كل قسط'}</span></div>`:'<div class="z534hn">نصيبك في القسط ده صفر، ومش هيدخل في صرفك الفعلي</div>'}
+  <div class="z534lb">لحد إمتى</div><div class="z534box rows">
+    <div onclick="z534C('from')"><span>من</span><b>${E.from?ES(dTxt(E.from)):'أول قسط جاي'}</b></div>
+    <div onclick="z534C('to')"><span>لحد</span><b class="g">${E.to?ES(dTxt(E.to)):'آخر قسط'}</b></div></div>
+  <div class="z534bt">${E.id?`<span class="dl" onclick="z534Del()">احذف</span>`:''}<span class="go" onclick="z534Sv()">حفظ</span></div></div>`;
+  o.classList.add('on');try{document.documentElement.style.overflow='hidden'}catch(e){}}
+window.z534Back=function(){CAL=null;draw()};
+window.z534Sv=function(){const p=T(()=>plan(E.pid),null);if(!p)return;
+  if(!E.pp&&!String(E.nm||'').trim())return T(()=>toast('اختار مين أو اكتب الاسم'),0);
+  if(E.m!=='all'&&!(PN(E.v)>0))return T(()=>toast('اكتب المبلغ أو النسبة'),0);
+  if(E.m==='p'&&PN(E.v)>100)return T(()=>toast('النسبة لحد 100'),0);
+  p.shares=SH(p).slice();const s={id:E.id||uid0(),pp:E.pp||'',nm:E.pp?'':String(E.nm||'').trim(),m:E.m,v:E.m==='all'?100:PN(E.v),from:E.from||'',to:E.to||''};
+  const i=p.shares.findIndex(x=>x.id===s.id);if(i>=0)p.shares[i]=s;else p.shares.push(s);
+  if(!p.shFrom)p.shFrom=NKM+'-01';const n=apply(p);T(()=>save(),0);hide();T(()=>render(),0);T(()=>toast('اتحفظ'+(n?' · اتظبط الفعلي في '+n+' قسط':'')),0)};
+window.z534Del=async function(){const p=T(()=>plan(E.pid),null);if(!p)return;let ok=true;try{ok=await ask('تحذف النصيب ده؟','',{ok:'احذف',danger:true})}catch(e){}if(!ok)return;
+  p.shares=SH(p).filter(x=>x.id!==E.id);
+  (p.items||[]).forEach(it=>{const t=alive(it);if(t&&t.date>=(p.shFrom||'0000')&&!T(()=>isClosed(t.date),false)){const m=SH(p).length?split(p,it).mine:+t.amount||0;t.act=r2(Math.min(m,+t.amount||0));t.actOn=t.act>0;t.actM='a'}});
+  T(()=>save(),0);hide();T(()=>render(),0)};
+
+/* ---------- الشكل ---------- */
+const V='html body main#view#view#view#view',O='html body #z534o#z534o';
+const css=document.createElement('style');css.id='z534css';css.textContent=`
+${V} .z534cd{padding:4px 14px}
+${V} .z534nx{padding:10px 0 6px;border-bottom:1px solid #1E2740}
+${V} .z534nx small{font-size:11.5px;color:#8B94A8}
+${V} .z534r{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#C7CEDD;margin-top:4px}
+${V} .z534r b{font-size:14px;font-weight:500;color:#E8ECF4}
+${V} .z534r.ln{min-height:44px;border-top:1px solid #1E2740;margin:0}
+${V} .z534cd>.z534r.ln:first-child,${V} .z534rc>.z534pr:first-child{border-top:0}
+${V} .z534r b.g{color:#3DDC97}
+${V} .z534dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px}
+${V} .z534bar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:9px 0 4px;background:#0B1020}
+${V} .z534pr{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid #1E2740;cursor:pointer}
+${V} .z534nx+.z534pr{border-top:0}
+${V} .z534av{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+${V} .z534t{flex:1;min-width:0}
+${V} .z534t b{display:block;font-size:13.5px;font-weight:500}
+${V} .z534t small{display:block;font-size:11px;color:#8B94A8;margin-top:2px}
+${V} .z534pr>b{font-size:14px;font-weight:500}
+${V} .z534add{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-top:1px solid #1E2740;color:#3DDC97;font-size:13.5px;cursor:pointer}
+${V} .z534cd>.z534add:first-child{border-top:0}
+${V} .z534rc{padding:2px 14px}
+${V} .z534go{flex:none;background:#3DDC97;color:#0A0E1A;border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+${V} .z534ok{flex:none;display:flex;align-items:center;gap:4px;background:#123A2B;color:#3DDC97;border-radius:10px;padding:6px 10px;font-size:12px}
+${O}{display:none}
+${O}.on{display:block;position:fixed;inset:0;z-index:3600;background:#0A0E1A;overflow-y:auto;direction:rtl;color:#E8ECF4;font-family:inherit}
+${O} svg{display:block;flex:none}
+${O} .n{direction:ltr;unicode-bidi:isolate}
+${O} .z534pg{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px 30px}
+${O} .z534hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+${O} .z534hd>b{flex:1;text-align:center;font-size:16px;font-weight:500}
+${O} .z534ib{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#131A2B;color:#C7CEDD;display:flex;align-items:center;justify-content:center;cursor:pointer}
+${O} .z534lb{font-size:12.5px;color:#8B94A8;margin:16px 4px 8px}
+${O} .z534chips{display:flex;flex-wrap:wrap;gap:6px}
+${O} .z534chips span{padding:9px 14px;border-radius:12px;background:#131A2B;color:#C7CEDD;font-size:13px;cursor:pointer}
+${O} .z534chips span.on{background:#3DDC97;color:#0A0E1A}
+${O} .z534sg{display:flex;background:#0B1020;border-radius:12px;padding:3px;gap:3px}
+${O} .z534sg span{flex:1;text-align:center;padding:9px 0;border-radius:10px;font-size:13px;color:#8B94A8;cursor:pointer}
+${O} .z534sg span.on{background:#1C2640;color:#E8ECF4}
+${O} .z534box{background:#131A2B;border-radius:16px;padding:4px 14px;margin-top:8px}
+${O} .z534box input{width:100%;background:none!important;border:0!important;margin:0!important;padding:12px 0!important;height:auto!important;font:inherit!important;font-size:15px!important;color:#E8ECF4!important;outline:none!important;box-shadow:none!important}
+${O} .z534box.amt{display:flex;align-items:baseline;gap:8px}
+${O} .z534box.amt input{font-size:24px!important;font-weight:500!important;text-align:right!important}
+${O} .z534box.amt span{font-size:12px;color:#8B94A8;white-space:nowrap}
+${O} .z534box.rows>div{display:flex;justify-content:space-between;align-items:center;min-height:52px;border-top:1px solid #1E2740;cursor:pointer;font-size:14px}
+${O} .z534box.rows>div:first-child{border-top:0}
+${O} .z534box.rows b{font-weight:500}${O} .g{color:#3DDC97}
+${O} .z534hn{font-size:12px;color:#8B94A8;margin:10px 4px;line-height:1.7}
+${O} .z534bt{display:flex;gap:8px;margin-top:20px}
+${O} .z534bt span{flex:1;text-align:center;border-radius:14px;padding:14px 0;font-size:15px;cursor:pointer}
+${O} .z534bt .go{background:#3DDC97;color:#0A0E1A;font-weight:500}
+${O} .z534bt .dl{flex:0 0 30%;background:#2A1A1E;color:#FF8A7A}
+${O} .z534cd2{background:#131A2B;border-radius:18px;padding:14px}
+${O} .z534ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+${O} .z534ch>span{width:38px;height:38px;border-radius:12px;background:#1A2235;display:flex;align-items:center;justify-content:center;cursor:pointer}
+${O} .z534ch>b{font-size:15px;font-weight:500}
+${O} .z534cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+${O} .z534cg i{font-style:normal;font-size:11.5px;color:#8B94A8;padding:4px 0}
+${O} .z534d{padding:10px 0;border-radius:10px;font-size:13.5px;cursor:pointer;color:#C7CEDD}
+${O} .z534d.on{background:#3DDC97;color:#0A0E1A;font-weight:500}
+${O} .z534clr{text-align:center;color:#3DDC97;font-size:13.5px;padding:14px 0 2px;cursor:pointer}
+`;document.head.appendChild(css);
+try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.534',e)}
+/* ========== نهاية 2.21.534 ========== */
+
 /* نهاية fix.js */
 
 
