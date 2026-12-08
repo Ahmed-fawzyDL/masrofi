@@ -30209,6 +30209,45 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.513',e)}
 /* ========== نهاية 2.21.513 ========== */
 
+/* ========== 2.21.514 · شاشة المصروفات: من غير الألوان القديمة + الأرقام ظاهرة + الإجمالي بس فوق + ترتيب عناوين الأقسام ========== */
+try{XVER2='2.21.514';XVBUILD2='08/12/2026 - 05:30 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+
+/* ---------- 1) الأرقام ظاهرة جوه المصروفات والتحصيلات (الدخول عليهم بالباسورد) ---------- */
+try{const _ah=amtHidden;amtHidden=function(){const v=vw();if(v==='exps'||v==='col')return false;return _ah.apply(this,arguments)}}catch(e){console.error('514 hide',e)}
+
+/* ---------- 2) الكارت الكبير: الإجمالي بس · عناوين الأقسام ---------- */
+let busy=0;
+function fix(){const r=document.getElementById('z513');if(!r||busy)return;busy=1;try{const v=vw();
+  if(v==='exps'){const g=r.querySelector('.hero .g2');if(g)g.remove();
+    const lb=r.querySelector('.hero .lb'),on=!!r.querySelector('.hero .sg span:last-child.on');
+    const n=lb&&[...lb.childNodes].find(x=>x.nodeType===3),t=on?'إجمالي الصرف الفعلي':'إجمالي المصروفات';if(n&&n.nodeValue!==t)n.nodeValue=t}
+  r.querySelectorAll('.sh .t small').forEach(s=>{if(s.dataset.z514===s.textContent)return;const m=(s.textContent||'').match(/^(\d+)(.*)$/);if(!m)return;
+    const k=+m[1],w=k===1?'معاملة':k<=10?'معاملات':'معاملة';const t=k+' '+w+m[2];s.textContent=t;s.dataset.z514=t})
+}catch(e){console.error('514 fix',e)}busy=0}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  new MutationObserver(()=>{try{fix()}catch(e){}}).observe(v,{childList:true,subtree:true});fix()})();
+
+/* ---------- 3) الشكل: من غير خلفيات وحواف قديمة ---------- */
+const R='html body main#view#view#view #z513';
+const css=document.createElement('style');css.id='z514css';css.textContent=`
+${R} :is(.hero,.sec){background:#131A2B!important;background-image:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+${R} :is(.hero,.sec,.sh,.ls)::before,${R} :is(.hero,.sec,.sh,.ls)::after{content:none!important;display:none!important}
+${R} .hero{padding:16px!important}
+${R} .big{margin:14px 0 2px!important}
+${R} .tb{display:flex!important}
+${R} .sh{display:grid!important;grid-template-columns:36px minmax(0,1fr) auto 22px!important;align-items:center!important;gap:10px!important;background:none!important;border:0!important}
+${R} .sh .t{display:block!important;text-align:right!important;min-width:0}
+${R} .sh .t small{display:block!important;text-align:right!important;margin:2px 0 0!important;font-size:11.5px!important;color:#8B94A8!important}
+${R} .sh .a{text-align:left!important;white-space:nowrap}
+${R} .rw{background:none!important;border-left:0!important;border-right:0!important;border-bottom:0!important;box-shadow:none!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.514',e)}
+/* ========== نهاية 2.21.514 ========== */
+
 /* نهاية fix.js */
 
 
