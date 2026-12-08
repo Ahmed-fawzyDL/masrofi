@@ -30403,6 +30403,72 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.517',e)}
 /* ========== نهاية 2.21.517 ========== */
 
+/* ========== 2.21.518 · المصروفات والتحصيلات (513): بلاطات + إجمالي القسم في خلفية بلونه + دايرة العدد + دايرة المتأخر (وميض) واللي لسه (نبض) + من غير زراير الإضافة والبوكسين والأخضر ========== */
+try{XVER2='2.21.518';XVBUILD2='08/12/2026 - 07:10 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+
+/* ---------- 1) الدواير وإجمالي القسم (من الصفوف نفسها: .ls .rw و .pl.late / .pl.wait) ---------- */
+function one(sec){const sh=sec.querySelector(':scope>.sh');if(!sh||sh.dataset.z518)return;sh.dataset.z518='1';
+  const ic=sh.querySelector('.ic'),am=sh.querySelector('.a'),ls=sec.querySelector(':scope>.ls');if(!ic)return;
+  const n=ls?ls.querySelectorAll(':scope>.rw').length:0,l=ls?ls.querySelectorAll('.rw .pl.late').length:0,w=ls?ls.querySelectorAll('.rw .pl.wait').length:0;
+  let fg='',bg='';try{const cs=getComputedStyle(ic);fg=cs.color;bg=cs.backgroundColor}catch(e){}
+  const mk=(c,t)=>{const b=document.createElement('i');b.className='z518b '+c;b.textContent=String(t);ic.appendChild(b);return b};
+  if(n){const b=mk('n',n);b.style.background=fg;b.style.color=bg}
+  if(l)mk('l',l);else if(w)mk('w',w);
+  if(am){am.style.background=bg;am.style.color=fg}}
+let busy=0;
+function run(){const v=vw();if((v!=='exps'&&v!=='col')||busy)return;busy=1;
+  try{document.querySelectorAll('#view :is(#z513,#z512) .sec').forEach(one)}catch(e){console.error('518 run',e)}busy=0}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q||busy)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(v,{childList:true,subtree:true});run()})();
+
+/* ---------- 2) الشكل ---------- */
+const R='html body main#view#view#view#view#view :is(#z513,#z512)';
+const css=document.createElement('style');css.id='z518css';css.textContent=`
+${R} .g2{display:none!important}
+${R} :is(.hero,.sec){background:#131A2B!important;background-image:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+${R} .sec{border-radius:18px!important;overflow:hidden!important}
+${R} :is(.hero,.sec,.sh,.ls,.rw)::before,${R} :is(.hero,.sec,.sh,.ls,.rw)::after{content:none!important;display:none!important}
+/* عنوان القسم */
+${R} .sh{grid-template-columns:40px minmax(0,1fr) auto 22px!important;gap:12px!important;padding:14px!important;background:none!important;border:0!important}
+${R} .sh .ic{width:40px!important;height:40px!important;position:relative!important;overflow:visible!important}
+${R} .sh .t{font-size:14px!important;font-weight:500!important;line-height:1.4!important;text-align:right!important}
+${R} .sh .t small{display:none!important}
+${R} .sh .a{font-size:14px!important;font-weight:500!important;padding:6px 11px!important;border-radius:10px!important;line-height:1.4!important;white-space:nowrap}
+/* البلاطات */
+${R} .ls{padding:0 10px 4px!important}
+${R} .ls>.rw{grid-template-columns:34px minmax(0,1fr) auto!important;gap:12px!important;background:#1A2235!important;border:0!important;border-radius:14px!important;padding:10px 12px!important;margin:0 0 6px!important;box-shadow:none!important}
+${R} .rw .av{width:34px!important;height:34px!important;border-radius:11px!important;font-size:13px!important}
+${R} .rw .k b,${R} .rw .k small{direction:rtl!important;text-align:right!important;unicode-bidi:isolate!important}
+${R} .rw .k b{font-size:14px!important;font-weight:500!important;line-height:1.4!important}
+${R} .rw .k small{font-size:11.5px!important;color:#8B94A8!important;line-height:1.4!important;margin-top:2px!important}
+${R} .rw .v{display:flex!important;flex-direction:column!important;align-items:flex-end!important;text-align:left!important}
+${R} .rw .v b{font-size:14px!important;font-weight:500!important;color:#E8ECF4!important;line-height:1.4!important}
+${R} .rw span.pl{background:none!important;padding:0!important;margin-top:2px!important;font-size:11px!important}
+${R} .rw span.pl.late{color:#FF8A7A!important}
+${R} .rw span.pl.wait{color:#C7CEDD!important}
+/* من غير زراير الإضافة في الأقسام */
+${R} .ls .add{display:none!important}
+/* الدواير */
+${R} .z518b{position:absolute;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;font-size:11px;font-weight:500;font-style:normal;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #131A2B;box-sizing:border-box;font-variant-numeric:tabular-nums;pointer-events:none}
+${R} .z518b.n{left:-6px}
+${R} .z518b.l,${R} .z518b.w{right:-6px}
+${R} .z518b.l{background:#FF8A7A;color:#3A1E1E;animation:z518l 1.2s ease-in-out infinite}
+${R} .z518b.w{background:#4A5470;color:#E8ECF4;animation:z518w 2.6s ease-in-out infinite}
+${R} :is(.z516n,.z517b){display:none!important}
+@keyframes z518l{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,138,122,.6)}50%{opacity:.35;box-shadow:0 0 0 6px rgba(255,138,122,0)}}
+@keyframes z518w{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){${R} .z518b{animation:none!important}}
+/* الإضاءة الخضرا ورا الهيدر في الشاشتين دول */
+html body:has(main#view:is(.z513on,.z512on))>header{background:#0B1020!important;background-image:none!important;box-shadow:none!important}
+html body:has(main#view:is(.z513on,.z512on))>header::before,html body:has(main#view:is(.z513on,.z512on))>header::after{content:none!important;display:none!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.518',e)}
+/* ========== نهاية 2.21.518 ========== */
+
 /* نهاية fix.js */
 
 
