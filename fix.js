@@ -28218,6 +28218,59 @@ try{if(T(()=>view,'')==='pmv')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.497',e)}
 /* ========== نهاية 2.21.497 ========== */
 
+/* ========== 2.21.498 · الكريديت: «عليك» = المشتريات + أقساط الشهر ده · المحجوز = الأقساط الجاية بس ========== */
+try{XVER2='2.21.498';XVBUILD2='08/12/2026 - 10:45 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const baseOf=id=>T(()=>xCcBaseOf(id),'0000')||'0000';
+const txOf=it=>T(()=>itTx(it),null);
+const onCc=(p,id)=>!!(p&&p.acct===id&&(p.cc||p.ptype==='cc'));
+const cfgLim=id=>+((T(()=>xCcCfg(id),{})||{}).lim)||0;
+
+/* ---------- 1) التقسيمة: نفس فلاتر 462 · القسط اللي شهره جه = عليك ---------- */
+window.z498Split=function(id){const d=T(()=>zccDebt(id),null)||{tx:0,due:0,res:0,all:0},base=baseOf(id),CL=[],RL=[];let c=0,r=0;
+  (S.plans||[]).forEach(p=>{if(!onCc(p,id))return;let ca=0,ra=0,cn=0,rn=0;
+    (p.items||[]).forEach(it=>{if(!it||it.k==='mnt'||!(+it.amount>0)||!it.due||it.due<base||txOf(it))return;
+      if(it.due.slice(0,7)<=NKM){ca+=+it.amount;cn++}else{ra+=+it.amount;rn++}});
+    if(cn)CL.push({n:p.name,a:r2(ca),c:cn});if(rn)RL.push({n:p.name,a:r2(ra),c:rn});c+=ca;r+=ra});
+  c=r2(c);r=r2(r);return{tx:r2(d.tx),cur:c,res:r,now:r2(d.tx+c),all:r2(d.all),CL,RL}};
+
+/* ---------- 2) كارت الكريديت في الحسابات (491): البار والكلام ---------- */
+function cards(){if(T(()=>view,'')!=='pmv')return;const root=document.querySelector('#view .z491');if(!root)return;const A=T(()=>XBALOK,false)===true;
+  root.querySelectorAll('.z491-c[data-z491^="o:"]').forEach(c=>{const id=c.getAttribute('data-z491').slice(2);if(!isCr(id))return;
+    const bar=c.querySelector(':scope>.z491-bar'),lg=c.querySelector(':scope>.z491-lg'),lim=cfgLim(id);if(!bar||!lg||!(lim>0))return;
+    const s=z498Split(id),pc=v=>A?Math.max(0,Math.min(100,v/lim*100)):0,w2=v=>A?N(v):'••';
+    bar.innerHTML=`<i style="width:${pc(s.now)}%;background:var(--c-warn,#F2C14E)"></i><i style="width:${pc(s.res)}%;background:var(--c-cr,#7FA6F0)"></i><i style="flex:1;background:${A?'var(--c-pos,#3DDC97)':'var(--c-in,#1A2235)'}"></i>`;
+    lg.innerHTML=`<span><i style="color:var(--c-warn,#F2C14E)">●</i> عليك ${w2(s.now)}</span><span><i style="color:var(--c-cr,#7FA6F0)">●</i> أقساط جاية ${w2(s.res)}</span><span><i style="color:var(--c-pos,#3DDC97)">●</i> متاح</span>`})}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{cards()}catch(e){console.error('498 cards',e)}return x};
+
+/* ---------- 3) المطابقة (497): تفصيل Centric بالأسامي ---------- */
+const row=(l,v,c)=>`<div class="z497-kv ${c||''}"><span>${l}</span><b dir="ltr">${v}</b></div>`;
+function recon(){const r=document.getElementById('z497r');if(!r)return;const L=r.querySelectorAll('.z497-ls'),cd=L[L.length-1];if(!cd||cd.dataset.z498)return;
+  const lk=document.querySelector('#z497 .z497-lk'),id=lk?(lk.getAttribute('data-z497')||'').slice(3):'';if(!isCr(id))return;
+  const s=z498Split(id);let h=row('مشتريات ومصاريف ما اتسددتش',N(s.tx));
+  if(s.cur>.009){h+=row('أقساط الشهر ده',N(s.cur));s.CL.forEach(p=>{h+=row('· '+ES(p.n)+(p.c>1?' ('+p.c+' قسط)':''),N(p.a),'sub')})}
+  h+=row('عليك الشهر ده',N(s.now),'t w');
+  if(s.res>.009){h+=row('أقساط جاية محجوزة على الحد',N(s.res),'c');s.RL.forEach(p=>{h+=row('· '+ES(p.n)+' ('+p.c+' قسط)',N(p.a),'sub')})}
+  h+=row('المستخدم في Centric',N(s.all),'t');
+  cd.dataset.z498='1';cd.innerHTML=h}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);let q=false;
+  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{recon()}catch(e){console.error('498 recon',e)}})}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- 4) الشكل ---------- */
+const SH='html body #sheet#sheet#sheet .z497';
+const css=document.createElement('style');css.id='z498css';css.textContent=`
+${SH} .z497-kv.sub{min-height:28px;font-size:12px;border-top:0}
+${SH} .z497-kv.sub span,${SH} .z497-kv.sub b{color:var(--c-mut,#8B94A8)}
+`;document.head.appendChild(css);
+try{if(T(()=>view,'')==='pmv')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.498',e)}
+/* ========== نهاية 2.21.498 ========== */
+
 /* نهاية fix.js */
 
 
