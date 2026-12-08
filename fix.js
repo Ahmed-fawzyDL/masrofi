@@ -30248,6 +30248,37 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.514',e)}
 /* ========== نهاية 2.21.514 ========== */
 
+/* ========== 2.21.515 · الأرقام ظاهرة في المصروفات والتحصيلات (amtHidden متعرّفة const) + البرنامج ما يرجعش لوحده لشاشة فيها باسورد ========== */
+try{XVER2='2.21.515';XVBUILD2='08/12/2026 - 06:00 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const OPEN=['exps','col'];
+const SENS=['exps','col','pmv'];
+
+/* ---------- 1) الأرقام: amtHidden بتقرا S.settings.mask · جوه المصروفات والتحصيلات بيرجع «مش مخفي» ---------- */
+/* القيمة الحقيقية بتتحفظ زي ما هي (toJSON) · مفيش حاجة بتتغير في الإعدادات */
+function inst(){const st=T(()=>S.settings,null);if(!st)return;
+  const d=Object.getOwnPropertyDescriptor(st,'mask');if(d&&d.get&&d.get._z515)return;
+  let real=d&&!d.get?d.value:T(()=>st.mask,undefined);
+  const g=function(){return OPEN.includes(T(()=>view,''))?false:real};g._z515=1;
+  try{Object.defineProperty(st,'mask',{get:g,set(x){real=x},enumerable:true,configurable:true});
+    Object.defineProperty(st,'toJSON',{value:function(){const o={};Object.keys(this).forEach(k=>{if(k!=='mask')o[k]=this[k]});if(real!==undefined)o.mask=real;return o},enumerable:false,configurable:true,writable:true})}
+  catch(e){console.error('515 mask',e)}}
+inst();
+try{const _rn=render;render=function(){try{inst()}catch(e){}return _rn.apply(this,arguments)}}catch(e){console.error('515 render',e)}
+
+/* ---------- 2) آخر شاشة: الشاشات اللي فيها باسورد ما تترجعش لوحدها ---------- */
+const SK='centric-snap';
+function fixSnap(){try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&SENS.includes(s.view)){s.view='home';s.y=0;s.sh=null;localStorage.setItem(SK,JSON.stringify(s))}}catch(e){}}
+fixSnap();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fixSnap()});
+window.addEventListener('pagehide',fixSnap);
+try{if(SENS.includes(T(()=>view,''))&&T(()=>document.getElementById('lock').classList.contains('on'),false)){view='home'}}catch(e){}
+
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.515',e)}
+/* ========== نهاية 2.21.515 ========== */
+
 /* نهاية fix.js */
 
 
