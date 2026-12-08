@@ -31484,6 +31484,111 @@ try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.532',e)}
 /* ========== نهاية 2.21.532 ========== */
 
+/* ========== 2.21.533 · الأقساط: جدول الأقساط خط زمني (التاريخ هو العنوان) + الكل والفعلي ========== */
+try{XVER2='2.21.533';XVBUILD2='09/12/2026 - 01:10 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const td=()=>T(()=>today(),'');
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const tyOf=p=>p.ptype?p.ptype:(p.cc?'cc':(T(()=>xIsAppPlan(p),false)?'app':'norm'));
+const alive=it=>{if(!it||!it.txId)return null;const t=S.txs.find(x=>x&&x.id===it.txId);return t&&!t.del?t:null};
+const payJs=(p,it)=>tyOf(p)==='cc'&&p.acct?`xCcPay('${p.acct}')`:`payStart('${p.id}','${it.id}')`;
+const MN=m=>T(()=>MONTHS[m-1],String(m));
+const dTxt=d=>d?(+d.slice(8,10))+' '+MN(+d.slice(5,7)):'';
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||12}" height="${w||12}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const OK='<path d="M5 12l5 5 9-10"/>';
+
+/* ---------- 1) الكل والفعلي ---------- */
+const actOn=()=>T(()=>!!S.settings.z533a,false);
+window.z533A=function(v){try{S.settings.z533a=!!v;save()}catch(e){}try{render()}catch(e){}
+  const o=document.getElementById('z532p');if(o&&o.classList.contains('on')&&window.z532Paid)z532Paid(true)};
+/* في الفعلي: القسط اللي اتدفع بيتحسب بالمبلغ الفعلي بتاعه · أقساط الكريديت المدفوعة برا */
+function withAct(fn){if(!actOn())return fn();const back=[];
+  (S.plans||[]).forEach(p=>{if(!p||p.del)return;const cc=tyOf(p)==='cc';
+    (p.items||[]).forEach(it=>{if(!it||it.k==='mnt')return;const t=alive(it);if(!t||t._z531)return;
+      const full=+it.amount||0;let a=cc||isCr(t.method)?0:(typeof t.act==='number'?(t.actOn===false?0:Math.min(t.act,full)):full);
+      if(Math.abs(a-full)>.009){back.push([it,it.amount]);it.amount=r2(a)}})});
+  try{return fn()}finally{back.forEach(([it,v])=>{it.amount=v})}}
+const seg=()=>{const a=actOn();return `<div class="z533sg"><span class="${a?'':'on'}" onclick="z533A(0)">الكل</span><span class="${a?'on':''}" onclick="z533A(1)">الفعلي</span></div>`};
+
+const _vi=vInst;
+vInst=function(){const s=this,a=arguments;let h=withAct(()=>_vi.apply(s,a));try{
+  if(typeof h==='string'&&h.indexOf('class="z530"')>=0){
+    const k='<div class="z5-cd z5-p"><div class="z5-g2">',i=h.indexOf(k);
+    if(i>=0)h=h.slice(0,i)+`<div class="z5-cd z5-p"><div class="z533rw"><span>الأرقام</span>${seg()}</div><div class="z5-g2">`+h.slice(i+k.length);
+    if(actOn())h=h.replace('<small>إجمالي المدفوع</small>','<small>المدفوع الفعلي</small>').replace('<small>اتدفع منها</small>','<small>اتدفع فعلًا</small>')}}catch(e){console.error('533 main',e)}
+  return h};
+
+/* ---------- 2) صفحة القسط: الفعلي + الجدول خط زمني ---------- */
+var XP={};
+window.z533X=function(id){XP[id]=!XP[id];render()};
+function timeline(p){const t0=td(),its=(p.items||[]).filter(i=>i&&i.due&&i.k!=='mnt'&&!i._z531&&!i._z532).sort((a,b)=>a.due.localeCompare(b.due));
+  if(!its.length)return '';const nx=its.find(i=>!alive(i));
+  let L=its;if(!XP[p.id]){const pd=its.filter(alive),fp=pd.slice(-2)[0],from=fp?its.indexOf(fp):0;L=its.slice(from,from+8)}
+  const more=its.length-L.length;let y='',h='';
+  L.forEach(it=>{const yy=it.due.slice(0,4);if(yy!==y){if(y)h+='</div>';y=yy;h+=`<div class="z533yr n">${yy}</div><div class="z533tl">`}
+    const t=alive(it),ann=it.k==='ann',isN=it===nx,late=!t&&it.due<t0,left=T(()=>daysBetween(it.due,t0),0);
+    const m=t&&T(()=>M(t.method),null);
+    const sub=t?`اتدفع ${dTxt(t.date)}${m?' · '+ES(m.name):''}`:ann?'<span class="pu">دفعة سنوية</span>'+(late?' · <span class="r">متأخرة</span>':''):late?`<span class="r">متأخر ${-left} يوم</span>`:left===0?'<span class="g">النهارده</span>':isN?`<span class="g">بعد ${left} يوم</span>`:`بعد ${left} يوم`;
+    const ttl=(isN?T(()=>xDW(it.due).split(' ')[0]+' ',''):'')+dTxt(it.due);
+    h+=`<div class="z533it${isN?' nx':''}${t?' pd':''}" onclick="${t?`editTx('${t.id}')`:payJs(p,it)}"><span class="z533nd ${t?'p':isN?'x':ann?'a':late?'l':'w'}">${t?SV(OK):''}</span>
+      <span class="z533t"><b>${ES(ttl)}</b><small>${sub}</small></span><b class="n z533am">${N(+it.amount||0)}</b>${isN?`<span class="z533go">ادفع</span>`:''}</div>`});
+  if(y)h+='</div>';
+  return `<div class="z532lb">جدول الأقساط</div><div class="z532cd z533cd">${h}${more>0||XP[p.id]?`<div class="z533mo" onclick="z533X('${p.id}')">${XP[p.id]?'اعرض أقل':'اعرض أكتر · '+more}</div>`:''}</div>`}
+const _vp=vPlan;
+vPlan=function(){const s=this,a=arguments;let h=withAct(()=>_vp.apply(s,a));try{
+  if(typeof h!=='string'||h.indexOf('class="z532"')<0)return h;const p=T(()=>plan(instPlan),null);if(!p)return h;
+  /* الجدول */
+  const k='<div class="z532lb">جدول الأقساط</div>',i=h.indexOf(k);
+  if(i>=0){let j=h.indexOf('<div class="z532lb">',i+k.length);if(j<0)j=h.lastIndexOf('</div>');h=h.slice(0,i)+timeline(p)+h.slice(j)}
+  else{const j=h.lastIndexOf('</div>');h=h.slice(0,j)+timeline(p)+h.slice(j)}
+  /* الكل والفعلي تحت الهيدر */
+  const e=h.indexOf('<div class="z532cd z532hero">');if(e>=0)h=h.slice(0,e)+`<div class="z533rw top"><span>${actOn()?'المدفوع بالمبلغ الفعلي':'المبلغ الكامل'}</span>${seg()}</div>`+h.slice(e);
+}catch(e){console.error('533 plan',e)}return h};
+
+/* شاشة «إجمالي المدفوع» بالفعلي كمان */
+try{const _pd=window.z532Paid;if(_pd)window.z532Paid=function(){const s=this,a=arguments;const r=withAct(()=>_pd.apply(s,a));
+  try{const hd=document.querySelector('#z532p .z532hd b');if(hd)hd.textContent=actOn()?'المدفوع الفعلي':'إجمالي المدفوع';
+    const pp=document.querySelector('#z532p .z532pp');if(pp&&!pp.querySelector('.z533sg'))pp.insertAdjacentHTML('afterbegin',`<div class="z533rw" style="margin-bottom:8px"><span>الأرقام</span>${seg()}</div>`)}catch(e){}
+  return r}}catch(e){console.error('533 paid',e)}
+
+/* ---------- الشكل ---------- */
+const V='html body main#view#view#view#view',P='html body #z532p#z532p';
+const css=document.createElement('style');css.id='z533css';css.textContent=`
+:is(${V},${P}) .z533rw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:12px;color:#8B94A8}
+${V} .z533rw.top{margin:0 2px 10px}
+:is(${V},${P}) .z533sg{display:flex;background:#0B1020;border-radius:11px;padding:3px;gap:3px;flex:none}
+:is(${V},${P}) .z533sg span{padding:6px 14px;border-radius:9px;font-size:12.5px;color:#8B94A8;cursor:pointer}
+:is(${V},${P}) .z533sg span.on{background:#3DDC97;color:#0A0E1A;font-weight:500}
+${V} .z533cd{padding:4px 14px 10px}
+${V} .z533yr{font-size:12px;color:#8B94A8;margin:12px 0 2px}
+${V} .z533tl{position:relative;padding-right:26px}
+${V} .z533tl::before{content:'';position:absolute;right:9px;top:10px;bottom:10px;width:2px;background:#222B40;border-radius:1px}
+${V} .z533it{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer}
+${V} .z533it.nx{background:#1A2235;border-radius:14px;padding:0 10px;margin:4px -8px 4px 0}
+${V} .z533nd{position:absolute;right:-24px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+${V} .z533it.nx .z533nd{right:-16px}
+${V} .z533nd.p{background:#3DDC97;color:#0A0E1A}
+${V} .z533nd.x{width:16px;height:16px;background:#0B1020;box-shadow:0 0 0 3px #3DDC97}
+${V} .z533nd.w{background:#2A3350;width:12px;height:12px;right:-22px}
+${V} .z533nd.a{background:#A49BF0;width:12px;height:12px;right:-22px}
+${V} .z533nd.l{background:#FF8A7A;width:12px;height:12px;right:-22px;animation:z533l 1.2s ease-in-out infinite}
+@keyframes z533l{0%,100%{opacity:1}50%{opacity:.35}}
+${V} .z533t{flex:1;min-width:0}
+${V} .z533t b{display:block;font-size:13.5px;font-weight:500}
+${V} .z533t small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px}
+${V} .z533t .g{color:#3DDC97}${V} .z533t .r{color:#FF8A7A}${V} .z533t .pu{color:#A49BF0}
+${V} .z533am{font-size:14px;font-weight:500}
+${V} .z533it.pd .z533am{color:#8B94A8}
+${V} .z533go{flex:none;background:#3DDC97;color:#0A0E1A;border-radius:10px;padding:7px 12px;font-size:12.5px}
+${V} .z533mo{text-align:center;color:#3DDC97;font-size:13px;padding:12px 0 4px;cursor:pointer}
+`;document.head.appendChild(css);
+try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.533',e)}
+/* ========== نهاية 2.21.533 ========== */
+
 /* نهاية fix.js */
 
 
