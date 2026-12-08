@@ -31796,6 +31796,159 @@ try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.534',e)}
 /* ========== نهاية 2.21.534 ========== */
 
+/* ========== 2.21.535 · الأقساط: الكل والفعلي فوق التفاصيل + صفحة القسط أقسام مقفولة بملخص + ألوان الحالات ========== */
+try{XVER2='2.21.535';XVBUILD2='09/12/2026 - 02:40 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const MN=m=>T(()=>MONTHS[m-1],String(m));
+const alive=it=>{if(!it||!it.txId)return null;const t=S.txs.find(x=>x&&x.id===it.txId);return t&&!t.del?t:null};
+const actOn=()=>T(()=>!!S.settings.z533a,false);
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||16}" height="${w||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.4-4-5.1"/>',
+ line:'<path d="M4 19h16"/><path d="M4 15l5-5 4 3 7-7"/>',rcp:'<path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3z"/><path d="M9 8h6M9 12h6"/>',
+ tl:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M6 8v8M10 6h10M10 18h10"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z"/>',
+ note:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',dn:'<path d="M6 9l6 6 6-6"/>'};
+const seg=()=>{const a=actOn();return `<div class="z533sg z535sg"><span class="${a?'':'on'}" onclick="z533A(0)">الكل</span><span class="${a?'on':''}" onclick="z533A(1)">الفعلي</span></div>`};
+
+/* ---------- 1) تفاصيل الأقساط: الكل والفعلي فوق ---------- */
+const _vi=vInst;
+vInst=function(){let h=_vi.apply(this,arguments);try{
+  if(typeof h==='string'&&h.indexOf('class="z530"')>=0&&h.indexOf('<b>تفاصيل الأقساط</b>')>=0&&h.indexOf('z535top')<0){
+    const k=h.indexOf('</div>',h.indexOf('<div class="z5-hd">'))+6;
+    h=h.slice(0,k)+`<div class="z535top"><span>${actOn()?'بنصيبك بس':'المبلغ الكامل'}</span>${seg()}</div>`+h.slice(k)}}catch(e){console.error('535 det',e)}return h};
+
+/* ---------- 2) صفحة القسط: أقسام مقفولة بملخص ---------- */
+var Z535O={};
+window.z535O=function(k){Z535O[k]=!Z535O[k];render()};
+function sums(p){const its=(p.items||[]).filter(i=>i&&i.due&&i.k!=='mnt'&&!i._z531&&!i._z532).sort((a,b)=>a.due.localeCompare(b.due));
+  const reg=its.filter(i=>!i.k),ann=its.filter(i=>i.k==='ann'),pr=reg.filter(alive).length,last=reg[reg.length-1];
+  const sh=(p.shares||[]).map(s=>{let nm=cln(s.nm);if(s.pp){const x=T(()=>XPP().find(q=>q&&q.id===s.pp),null);if(x)nm=cln(x.name)}
+    return (nm.split(' ')[0]||'—')+' '+(s.m==='all'?'كله':s.m==='p'?(+s.v||0)+'%':N(+s.v||0))});
+  let fut='';if(window.z534Mine&&(p.shares||[]).length){const un=reg.filter(i=>!alive(i)),sg=[];
+    un.forEach(it=>{const m=z534Mine(p,it),l=sg[sg.length-1];if(l&&Math.abs(l.m-m)<.01)l.to=it.due;else sg.push({m,to:it.due})});
+    fut=sg.slice(0,2).map((g,i)=>i===0?N(g.m)+' لحد '+MN(+g.to.slice(5,7)):'بعدها '+N(g.m)).join(' · ')}
+  const mn=(p.items||[]).filter(i=>i&&i.k==='mnt');
+  return{
+   'مين بيدفع معاك':[I.users,'c2',sh.length?sh.join(' · '):'مفيش · دوس تضيف'],
+   'نصيبك بعد كده':[I.line,'c6',fut||'—'],
+   'الوحدة':[I.home,'c4',pr+' من '+reg.length+' قسط'+(+p.down>0?' · المقدم اتدفع':'')],
+   'الملخص':[I.cal,'c3',pr+' من '+reg.length+' قسط اتدفع'],
+   'المعاملات':[I.rcp,'c5',(p.deals||[]).length?(p.deals||[]).length+' معاملة':'مفيش · ضيف معاملة'],
+   'الدفعات السنوية':[I.cal,'c5',ann.filter(alive).length+' من '+ann.length+(ann.find(i=>!alive(i))?' · الجاية '+MN(+ann.find(i=>!alive(i)).due.slice(5,7))+' '+ann.find(i=>!alive(i)).due.slice(0,4):'')],
+   'جدول الأقساط':[I.tl,'c3',pr+' اتدفعوا · '+(reg.length-pr)+' فاضلين'+(last?' · آخر قسط '+MN(+last.due.slice(5,7))+' '+last.due.slice(0,4):'')],
+   'الصيانة · برا الإجمالي':[I.tool,'c1',mn.filter(alive).length+' من '+mn.length+' اتدفع'],
+   'ملاحظات':[I.note,'c1',cln(p.note||'').slice(0,40)]}}
+const _vp=vPlan;
+vPlan=function(){let h=_vp.apply(this,arguments);try{
+  if(typeof h!=='string'||h.indexOf('class="z532"')<0||h.indexOf('z535ac')>=0)return h;const p=T(()=>plan(instPlan),null);if(!p)return h;
+  /* الكل والفعلي جنب الاسم */
+  h=h.replace(/<div class="z533rw top">[\s\S]*?<\/div><\/div>/,'');
+  const ed=h.indexOf('<span class="z532ib" onclick="planEdit(');if(ed>=0)h=h.slice(0,ed)+seg()+h.slice(ed);
+  /* تقسيم الأقسام */
+  const body=h.slice(0,h.length-6),tail=h.slice(h.length-6),parts=body.split('<div class="z532lb">'),head=parts.shift();
+  const S2=sums(p);let nx='',rest='';
+  parts.forEach(pt=>{const e=pt.indexOf('</div>'),title=cln(pt.slice(0,e).replace(/<[^>]+>/g,'')),cont=pt.slice(e+6);
+    if(title==='القسط الجاي'){nx=cont;return}
+    const sm=S2[title]||[I.cal,'c3',''],k=p.id+':'+title,op=!!Z535O[k];
+    rest+=`<div class="z535ac${op?' open':''}"><div class="z535h" onclick="z535O('${ES(k).replace(/'/g,'&#39;')}')"><span class="z535i ${sm[1]}">${SV(sm[0])}</span><span class="z535t"><b>${ES(title)}</b><small dir="auto">${ES(sm[2])}</small></span><span class="z535dg">${SV(I.dn)}</span></div>${op?`<div class="z535b">${cont}</div>`:''}</div>`});
+  /* القسط الجاي: نصيبك من كام */
+  if(nx&&actOn()&&window.z534Mine&&(p.shares||[]).length){const it=(p.items||[]).filter(i=>i&&i.due&&!i.k&&!alive(i)).sort((a,b)=>a.due.localeCompare(b.due))[0];
+    if(it)nx=nx.replace(/(<b class="n">[^<]*<\/b>)(<span class="z532go")/,`<span class="z535of">$1<small>من <span class="n">${N(+it.amount||0)}</span></small></span>$2`)}
+  h=head+nx+rest+tail}catch(e){console.error('535 plan',e)}return h};
+
+/* ---------- الشكل ---------- */
+const V='html body main#view#view#view#view#view';
+const css=document.createElement('style');css.id='z535css';css.textContent=`
+${V} .z535top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px;font-size:12px;color:#8B94A8}
+${V} .z532hd .z535sg{margin:0}
+${V} .z535sg span{padding:5px 11px!important;font-size:12px!important}
+${V} .z532 .z532nx{box-shadow:inset 0 0 0 1.5px #3DDC97;margin-top:8px}
+${V} .z532 .z532nx.lt{box-shadow:inset 0 0 0 1.5px #FF8A7A}
+${V} .z535of{display:flex;flex-direction:column;align-items:flex-end}
+${V} .z535of small{font-size:10.5px;color:#8B94A8;margin-top:1px}
+${V} .z535ac{background:#131A2B;border-radius:18px;margin:8px 0 0;overflow:hidden}
+${V} .z535h{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${V} .z535i{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+${V} .z535i.c1{background:#16302F;color:#5ED3C1}${V} .z535i.c2{background:#16264A;color:#7FA6F0}${V} .z535i.c3{background:#2E1A2A;color:#E89AC7}${V} .z535i.c4{background:#3A3117;color:#F2C14E}${V} .z535i.c5{background:#241F3D;color:#A49BF0}${V} .z535i.c6{background:#123A2B;color:#3DDC97}
+${V} .z535t{flex:1;min-width:0}
+${V} .z535t b{display:block;font-size:14px;font-weight:500}
+${V} .z535t small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${V} .z535dg{color:#5B6478;transition:transform .15s}
+${V} .z535ac.open .z535dg{transform:rotate(180deg)}
+${V} .z535b{padding:0 0 4px;border-top:1px solid #1E2740}
+${V} .z535b .z532cd{background:transparent!important;margin:0!important;border-radius:0!important}
+${V} .z535b .z532cd+.z532cd{border-top:1px solid #1E2740}
+`;document.head.appendChild(css);
+try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.535',e)}
+/* ========== نهاية 2.21.535 ========== */
+
+/* ========== 2.21.536 · صفحة القسط: الأقسام بلون لكل قسم ومن غير سطر تحت العنوان + «المشاركين في القسط» + ألوان الحالات في الجدول ========== */
+try{XVER2='2.21.536';XVBUILD2='09/12/2026 - 03:00 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+
+/* الاسم: «المشاركين في القسط» (في العنوان بس · المفتاح زي ما هو) */
+const _vp=vPlan;
+vPlan=function(){let h=_vp.apply(this,arguments);try{if(typeof h==='string')h=h.split('<b>مين بيدفع معاك</b>').join('<b>المشاركين في القسط</b>')}catch(e){}return h};
+
+const V='html body main#view#view#view#view#view#view';
+const css=document.createElement('style');css.id='z536css';css.textContent=`
+/* الأقسام: من غير سطر تحت العنوان · لون لكل قسم */
+${V} .z535t small{display:none!important}
+${V} .z535h{padding:14px!important}
+${V} .z535ac:has(.z535i.c1){background:#0F2523!important;box-shadow:inset 0 0 0 1px #17393A}
+${V} .z535ac:has(.z535i.c2){background:#121C33!important;box-shadow:inset 0 0 0 1px #1C2B4D}
+${V} .z535ac:has(.z535i.c3){background:#22152A!important;box-shadow:inset 0 0 0 1px #3A2140}
+${V} .z535ac:has(.z535i.c4){background:#2A2414!important;box-shadow:inset 0 0 0 1px #45391A}
+${V} .z535ac:has(.z535i.c5){background:#1A1730!important;box-shadow:inset 0 0 0 1px #2A2450}
+${V} .z535ac:has(.z535i.c6){background:#0F2A22!important;box-shadow:inset 0 0 0 1px #17402F}
+${V} .z535ac .z535dg{color:#8B94A8}
+${V} .z535b{background:#131A2B;border-top:0!important;padding:4px 0!important}
+
+/* الجدول: لون لكل حالة */
+${V} .z533cd{padding:4px 10px 10px!important}
+${V} .z533tl{padding-right:0!important}
+${V} .z533tl::before{display:none!important}
+${V} .z533it{border-radius:14px;padding:10px 12px!important;margin:0 0 6px!important;background:#131A2B;gap:10px!important}
+${V} .z533it .z533nd{position:static!important;width:30px!important;height:30px!important;flex:0 0 30px;border-radius:10px!important;box-shadow:none!important;animation:none}
+${V} .z533it .z533nd svg{width:15px;height:15px}
+/* لسه */
+${V} .z533it .z533nd.w{background:#1A2235!important}
+${V} .z533it .z533nd.w::after{content:'';width:8px;height:8px;border-radius:50%;background:#5B6478}
+/* اتدفع */
+${V} .z533it.pd{background:#0F2A22!important}
+${V} .z533it.pd .z533nd{background:#123A2B!important;color:#3DDC97!important}
+${V} .z533it.pd .z533t small{color:#7FCBA9!important}
+${V} .z533it.pd .z533am{color:#3DDC97!important}
+/* الجاي */
+${V} .z533it.nx{background:#131A2B!important;box-shadow:inset 0 0 0 1.5px #3DDC97!important}
+${V} .z533it.nx .z533nd{background:#0B1020!important;box-shadow:0 0 0 2px #3DDC97!important}
+${V} .z533it.nx .z533nd::after{content:'';width:10px;height:10px;border-radius:50%;background:#3DDC97}
+/* سنوية */
+${V} .z533it:has(.z533nd.a){background:#1D1A33!important}
+${V} .z533it .z533nd.a{background:#241F3D!important}
+${V} .z533it .z533nd.a::after{content:'';width:10px;height:10px;border-radius:3px;background:#A49BF0}
+/* متأخر */
+${V} .z533it:has(.z533nd.l){background:#2A1518!important;box-shadow:inset 0 0 0 1px #4A2228}
+${V} .z533it .z533nd.l{background:#3A1E1E!important;animation:z536l 1.2s ease-in-out infinite!important}
+${V} .z533it .z533nd.l::after{content:'!';color:#FF8A7A;font-size:15px;font-weight:600}
+${V} .z533it:has(.z533nd.l) .z533am{color:#FF8A7A!important}
+@keyframes z536l{0%,100%{opacity:1}50%{opacity:.45}}
+${V} .z533yr{margin:12px 4px 6px!important}
+
+/* بلاطات تفاصيل الأقساط: المتأخر أحمر */
+${V} .z5-tl:has(.z5-r2 .r){background:#2A1518!important;box-shadow:inset 0 0 0 1px #4A2228}
+${V} .z5-tl:has(.z5-r2 .r) .z5-bt span.go{background:#FF8A7A!important;color:#3A1E1E!important}
+`;document.head.appendChild(css);
+try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.536',e)}
+/* ========== نهاية 2.21.536 ========== */
+
 /* نهاية fix.js */
 
 
