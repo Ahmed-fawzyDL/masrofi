@@ -1,3 +1,6 @@
+/* ========== 2.21.519a boot ========== */
+var ZBOOT=1;try{(function(){var _r0=render;render=function(){if(ZBOOT)return;return _r0.apply(this,arguments)}})()}catch(e){}
+/* ========== end 2.21.519a ========== */
 /* ========== Centric · fix.js · 2.21.0 ========== */
 var XBOOTD=0;function xR(){if(!XBOOTD)return;try{xR()}catch(e){}}
 /* بيتحمّل بعد more.js. لو حصلت مشكلة: شيل سطره من index.html والبرنامج يرجع زي ما كان */
@@ -5368,12 +5371,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 /* ========== لغة البرنامج: فصحى ========== */
-(()=>{const D=[['النهارده','اليوم'],['النهاردة','اليوم'],['امبارح','أمس'],['دلوقتي','الآن'],['مفيش','لا يوجد'],['اتسجّلت','تم تسجيلها'],['اتسجّل','تم التسجيل'],['اتسجل','تم التسجيل'],['اتحفظ','تم الحفظ'],['اتحذفت','تم حذفها'],['اتحذف','تم الحذف'],['اتمسحت','تم حذفها'],['اتمسح','تم الحذف'],['اتلغى','تم الإلغاء'],['اتعدّل','تم التعديل'],['اتدفع','تم الدفع'],['اتسددت','تم سدادها'],['اتسدد','تم السداد'],['اتأجّل','تم التأجيل'],['دوس','اضغط'],['عايز','تريد'],['إزاي','كيف'],['ازاي','كيف'],['اختار','اختر'],['ضيف','أضف'],['الجاي','القادم'],['الجاية','القادمة'],['اللي فاتت','السابقة'],['اللي فات','السابق'],['الشهر ده','هذا الشهر'],['السنة دي','هذا العام'],['من غير','بدون'],['عشان','لكي'],['كمان','أيضًا'],['تمام','موافق'],['لسه مفتوح','ما زال مفتوحًا'],['لسه ما اتدفعش','لم يُدفع بعد'],['بيتدفع','يُدفع'],['بيتحصّل','يُحصّل']];
-  const RX=D.map(([a,b])=>[new RegExp('(^|[^\\u0600-\\u06FF])'+a+'(?![\\u0600-\\u06FF])','g'),'$1'+b]);
-  const run=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return p&&/^(TEXTAREA|SCRIPT|STYLE)$/.test(p.nodeName)?2:1}});let n;
-    while((n=w.nextNode())){const v=n.nodeValue;if(!v||!/[\u0600-\u06FF]/.test(v))continue;let x=v;for(const[r,s]of RX)x=x.replace(r,s);if(x!==v)n.nodeValue=x}};
-  let q=false;new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;try{run()}catch(e){}})}).observe(document.body,{childList:true,subtree:true,characterData:true});try{run()}catch(e){}
-})();
+/* z519: fusha off */
 
 /* تشغيل */
 try{save()}catch(e){}
@@ -30468,6 +30466,44 @@ html body:has(main#view:is(.z513on,.z512on))>header::before,html body:has(main#v
 try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.518',e)}
 /* ========== نهاية 2.21.518 ========== */
+
+/* ========== 2.21.519 · الرسم مرة واحدة بعد ما كل الباتشات تتحمّل (بدل مئات المرات) ========== */
+try{XVER2='2.21.519';XVBUILD2='08/12/2026 - 07:30 م'}catch(e){}
+try{ZBOOT=0}catch(e){}
+try{render()}catch(e){console.error('fix 2.21.519',e)}
+/* ========== نهاية 2.21.519 ========== */
+
+/* ========== 2.21.520 · دايرة المتأخر واللي لسه: العدد من البيانات (zwBuild) لكل قسم · المصروفات والتحصيلات ========== */
+try{XVER2='2.21.520';XVBUILD2='08/12/2026 - 07:50 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+
+/* ---------- العدد لكل قسم (بالاسم) · بيتحسب مرة لكل شهر/شاشة/تغيير في المعاملات ---------- */
+let CK='',CM={};
+function counts(){const v=vw(),key=[v,T(()=>ym(cur.y,cur.m),''),T(()=>S.txs.length,0),T(()=>today(),'')].join('|');
+  if(key===CK)return CM;const out={};
+  const B=T(()=>zwBuild(),null);
+  ((B&&B.S)||[]).forEach(s=>{if(!s)return;const n=cln(s.t),c=out[n]=out[n]||{l:0,w:0};
+    (s.items||[]).forEach(x=>{if(!x)return;if(x.st==='late')c.l++;else if(x.st==='wait')c.w++})});
+  CK=key;CM=out;return out}
+
+/* ---------- الدواير على الأيقونة ---------- */
+function apply(){const v=vw();if(v!=='exps'&&v!=='col')return;const C2=counts();
+  document.querySelectorAll('#view :is(#z513,#z512) .sec>.sh').forEach(sh=>{const t=sh.querySelector('.t'),ic=sh.querySelector('.ic');if(!t||!ic)return;
+    /* أي دايرة حالة مش بتاعتنا (من 518) تتشال */
+    ic.querySelectorAll('.z518b.l:not([data-z520]),.z518b.w:not([data-z520])').forEach(b=>b.remove());
+    const tn=[...t.childNodes].find(n=>n.nodeType===3),c=C2[cln(tn?tn.nodeValue:'')]||{l:0,w:0},k=c.l?'l'+c.l:c.w?'w'+c.w:'';
+    const cur0=ic.querySelector('.z518b[data-z520]');if((cur0?cur0.dataset.z520:'')===k)return;
+    if(cur0)cur0.remove();if(!k)return;
+    const b=document.createElement('i');b.className='z518b '+k[0];b.dataset.z520=k;b.textContent=k.slice(1);ic.appendChild(b)})}
+let q=0;
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{apply()}catch(e){console.error('520',e)}})}).observe(v,{childList:true,subtree:true});
+  try{apply()}catch(e){}})();
+})()}catch(e){console.error('fix 2.21.520',e)}
+/* ========== نهاية 2.21.520 ========== */
 
 /* نهاية fix.js */
 
