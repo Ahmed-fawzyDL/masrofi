@@ -29380,6 +29380,51 @@ ${O} .z6d.on{background:#3DDC97;color:#0A0E1A;font-weight:500}
 })()}catch(e){console.error('fix 2.21.506',e)}
 /* ========== نهاية 2.21.506 ========== */
 
+/* ========== 2.21.507 · الفعلي في شاشة المصروفات والتحصيلات = نفس حسبة الحسابات (البنود اللي «لأ» بتتشال من الرقم الكبير) ========== */
+try{XVER2='2.21.507';XVBUILD2='08/12/2026 - 02:40 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const vw=()=>T(()=>view,'');
+const actOn=()=>$$('#view>.zxh3 .zxh-sg button.on').some(b=>/الفعلي/.test(b.textContent||''));
+
+/* ---------- 1) الرقم الكبير: نفس حسبة «دخلك الفعلي» و«صرفك الفعلي» في الحسابات ---------- */
+function val(){const k=ym(cur.y,cur.m),A=T(()=>z495Act(k+'-01',k+'-31'),null);if(!A)return null;return vw()==='col'?A.i:A.o}
+function hero(){const v=vw();if(v!=='exps'&&v!=='col')return;const h=$1('#view>.zxh3');if(!h)return;const n=$1('.zxh-n',h);if(!n)return;
+  const on=actOn();if(h.classList.contains('z507')!==on)h.classList.toggle('z507',on);
+  let s=$1(':scope>.z507n',n);
+  if(!on){if(s)s.remove();return}
+  const x=val();if(x==null){h.classList.remove('z507');if(s)s.remove();return}
+  const org=[...n.querySelectorAll(':scope>span')].find(e=>!e.classList.contains('z507n'));
+  const hid=T(()=>amtHidden(),false)&&org&&/[•*]/.test(org.textContent||'');
+  const t=hid?org.textContent:N(x);
+  if(!s){s=document.createElement('span');s.className='z507n';s.dir='ltr';n.insertBefore(s,n.firstChild)}
+  if(s.textContent!==t)s.textContent=t}
+
+/* ---------- 2) قايمة المصروفات على الفعلي: من غير مشتريات الكريديت (السداد بس) ---------- */
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{
+  if(vw()!=='exps'||!B||!B.S||!actOn())return B;
+  B.S=B.S.filter(s=>s.k!=='ccexp');
+  B.S.forEach(s=>{if(s.k==='ccpay')return;s.items=(s.items||[]).map(x=>{if(!x)return x;if(x.zinfo)return null;
+    if(x.g){const g=x.g.filter(e=>!(e&&e.t&&isCr(e.t.method)));if(!g.length)return null;
+      return g.length===x.g.length?x:Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+(+e.a||0),0))})}
+    if(x.t&&x.st==='paid'&&isCr(x.t.method))return null;return x}).filter(Boolean)});
+  B.S=B.S.filter(s=>s.k==='ccpay'||(s.items&&s.items.length)||!B.all)}catch(e){console.error('507 zb',e)}return B}}catch(e){console.error('507 wrap',e)}
+
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  new MutationObserver(()=>{try{hero()}catch(e){}}).observe(v,{childList:true,subtree:true,characterData:true});hero()})();
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);setTimeout(()=>{try{hero()}catch(e){}},120);return r}}catch(e){}
+
+const css=document.createElement('style');css.id='z507css';css.textContent=`
+html body main#view>.zxh3.z507 .zxh-n>span:not(.z507n){display:none!important}
+html body main#view>.zxh3 .zxh-n>.z507n{font-variant-numeric:tabular-nums}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.507',e)}
+/* ========== نهاية 2.21.507 ========== */
+
 /* نهاية fix.js */
 
 
