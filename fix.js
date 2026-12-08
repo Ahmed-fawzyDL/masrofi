@@ -28271,6 +28271,85 @@ try{if(T(()=>view,'')==='pmv')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.498',e)}
 /* ========== نهاية 2.21.498 ========== */
 
+/* ========== 2.21.499 · الكريديت: قسط شهر السداد جوه «عليك» + مبلغ القسط مش الإجمالي + صفحة الحساب + الحسابات بتطلب البصمة أول ما تدخل ========== */
+try{XVER2='2.21.499';XVBUILD2='08/12/2026 - 11:00 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=v=>T(()=>num(r2(+v||0)),String(v));
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const baseOf=id=>T(()=>xCcBaseOf(id),'0000')||'0000';
+const txOf=it=>T(()=>itTx(it),null);
+const onCc=(p,id)=>!!(p&&p.acct===id&&(p.cc||p.ptype==='cc'));
+const MN=d=>T(()=>MONTHS[+String(d).slice(5,7)-1],'');
+const dd5=d=>T(()=>dmy(d).slice(0,5),d);
+const HID='••••••';
+const sum=L=>r2(L.reduce((s,it)=>s+(+it.amount||0),0));
+
+/* ---------- 1) التقسيمة: القسط اللي ميعاده لحد شهر السداد الجاي = عليك ---------- */
+function payDate(id){const g=T(()=>xCcCfg(id),{})||{},td=today();let d=NKM+'-'+String(Math.min(28,Math.max(1,+g.due||1))).padStart(2,'0');
+  if(d<td)d=T(()=>addMonths(d,1),d);return d}
+function split(id){const d=T(()=>zccDebt(id),null)||{tx:0,all:0},base=baseOf(id),pd=payDate(id),pm=pd.slice(0,7),CL=[],RL=[];let c=0,r=0;
+  (S.plans||[]).forEach(p=>{if(!onCc(p,id))return;
+    const its=(p.items||[]).filter(it=>it&&it.k!=='mnt'&&+it.amount>0&&it.due&&it.due>=base&&!txOf(it)).sort((a,b)=>a.due.localeCompare(b.due));
+    const cu=its.filter(it=>it.due.slice(0,7)<=pm),nx=its.filter(it=>it.due.slice(0,7)>pm);
+    if(cu.length){const a=sum(cu);c+=a;CL.push({nm:p.name,n:p.name+' · '+(cu.length===1?'قسط '+MN(cu[0].due):cu.length+' أقساط'),a,c:1,k:cu.length,m:MN(cu[cu.length-1].due)})}
+    if(nx.length){const a=sum(nx),one=nx.every(x=>Math.abs((+x.amount||0)-(+nx[0].amount||0))<.01);r+=a;
+      RL.push({nm:p.name,n:p.name+(one?' · '+N(+nx[0].amount)+' للقسط':''),a,c:nx.length,one,u:+nx[0].amount||0})}});
+  c=r2(c);r=r2(r);const tx=r2(d.tx||0);return{tx,cur:c,res:r,now:r2(tx+c),all:r2(d.all||0),pd,CL,RL}}
+window.z499Split=split;window.z498Split=split;
+
+/* ---------- 2) المطابقة: مبلغ القسط + سداد يوم كام ---------- */
+const row=(l,v,c)=>`<div class="z497-kv ${c||''}"><span>${l}</span><b dir="ltr">${v}</b></div>`;
+function recon(){const r=document.getElementById('z497r');if(!r)return;const L=r.querySelectorAll('.z497-ls'),cd=L[L.length-1];if(!cd||cd.dataset.z499)return;
+  const lk=document.querySelector('#z497 .z497-lk'),id=lk?(lk.getAttribute('data-z497')||'').slice(3):'';if(!isCr(id))return;
+  const s=split(id);let h=row('مشتريات ومصاريف ما اتسددتش',N(s.tx));
+  s.CL.forEach(p=>{h+=row('قسط '+ES(p.nm)+' · '+ES(p.k>1?p.k+' أقساط لحد '+p.m:p.m),N(p.a))});
+  h+=row('عليك في سداد '+ES(dd5(s.pd)),N(s.now),'t w');
+  if(s.res>.009){h+=row('أقساط جاية محجوزة على الحد',N(s.res),'c');s.RL.forEach(p=>{h+=row('· '+ES(p.nm)+' · '+p.c+' قسط'+(p.one?' × '+N(p.u):''),N(p.a),'sub')})}
+  h+=row('المستخدم في Centric',N(s.all),'t');
+  cd.dataset.z498='1';cd.dataset.z499='1';cd.innerHTML=h}
+(function w(){const sh=document.getElementById('sheet');if(!sh)return setTimeout(w,400);let q=false;
+  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{recon()}catch(e){console.error('499 recon',e)}})}).observe(sh,{childList:true,subtree:true})})();
+
+/* ---------- 3) صفحة الحساب (442): عليك والأقساط تحت الحد ---------- */
+let LAST='',ZW=false;
+function zac(){const o=document.getElementById('zac');if(!o||!o.classList.contains('on')||!isCr(LAST)||o.querySelector('.z499cc'))return;
+  const hero=o.querySelector('.zac-hero');if(!hero)return;const big=hero.querySelector('.zac-big b'),un=!!big&&!/•/.test(big.textContent),W=v=>un?N(v):HID;
+  const s=split(LAST),parts=['مشتريات '+W(s.tx)].concat(s.CL.map(p=>'قسط '+ES(p.nm)+' '+W(p.a)));
+  let h=`<div class="z499cc"><div class="r"><span>عليك في سداد ${ES(dd5(s.pd))}</span><b class="w">${W(s.now)}</b></div><small>${parts.join(' + ')}</small>`;
+  if(s.res>.009)h+=`<div class="r"><span>أقساط جاية محجوزة</span><b class="c">${W(s.res)}</b></div><small>${s.RL.map(p=>ES(p.nm)+' · '+p.c+' قسط'+(p.one?' × '+W(p.u):'')).join(' · ')}</small>`;
+  h+='</div>';
+  const at=hero.querySelector('.zac-dd')||hero.querySelector('.zac-lr');if(at)at.insertAdjacentHTML('afterend',h);else{const g=hero.querySelector('.zac-go');if(g)g.insertAdjacentHTML('beforebegin',h)}}
+function watchZac(){if(ZW)return;const o=document.getElementById('zac');if(!o)return;ZW=true;let q=false;
+  new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;try{zac()}catch(e){console.error('499 zac',e)}})}).observe(o,{childList:true})}
+try{const _po=xPmOpen;xPmOpen=function(id){LAST=id;const x=_po.apply(this,arguments);try{watchZac();zac()}catch(e){console.error('499 open',e)}return x}}catch(e){console.error('499 wrap',e)}
+
+/* ---------- 4) الحسابات: البصمة أول ما تدخل + زرار «إظهار المبالغ» ---------- */
+function chip(){if(T(()=>view,'')!=='pmv')return;const root=document.querySelector('#view .z491');if(!root)return;
+  const A=T(()=>XBALOK,false)===true,ex=root.querySelector('.z499sh');if(A){if(ex)ex.remove();return}if(ex)return;
+  const hero=root.querySelector('.z491-hero');if(hero)hero.insertAdjacentHTML('afterend','<div class="z499sh" data-z491="eye">إظهار المبالغ</div>')}
+const _r=render;
+render=function(){const x=_r.apply(this,arguments);try{chip()}catch(e){console.error('499 chip',e)}return x};
+let AT=0;
+try{const _go=go;go=function(v){let pv='';try{pv=view}catch(e){}const x=_go.apply(this,arguments);
+  try{if(v==='pmv'&&pv!=='pmv'){clearTimeout(AT);AT=setTimeout(()=>{if(T(()=>view,'')==='pmv'&&T(()=>XBALOK,false)!==true&&typeof z491Eye==='function')z491Eye()},200)}}catch(e){}return x}}catch(e){console.error('499 go',e)}
+
+/* ---------- 5) الشكل ---------- */
+const Z='html body #zac#zac',VW='html body main#view .z491';
+const css=document.createElement('style');css.id='z499css';css.textContent=`
+${Z} .z499cc{background:#0F1729;border-radius:12px;padding:10px 12px;margin-top:10px}
+${Z} .z499cc .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#C7CEDD}
+${Z} .z499cc .r+small+.r{margin-top:8px;padding-top:8px;border-top:1px solid #1C2438}
+${Z} .z499cc b{font-size:15px;font-weight:500;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+${Z} .z499cc b.w{color:#F2C14E}${Z} .z499cc b.c{color:#7FA6F0}
+${Z} .z499cc small{display:block;font-size:11.5px;color:#8B95A9;margin-top:3px;line-height:1.6}
+${VW} .z499sh{text-align:center;background:rgba(61,220,151,.12);color:var(--c-acc,#3DDC97);border-radius:14px;padding:11px;font-size:13px;font-weight:500;margin-top:10px;cursor:pointer}
+`;document.head.appendChild(css);
+try{if(T(()=>view,'')==='pmv')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.499',e)}
+/* ========== نهاية 2.21.499 ========== */
+
 /* نهاية fix.js */
 
 
