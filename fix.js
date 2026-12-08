@@ -29511,6 +29511,72 @@ try{render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.508',e)}
 /* ========== نهاية 2.21.508 ========== */
 
+/* ========== 2.21.510 · الفعلي = زرار «فعلي» في المعاملة وبس (في كل حاجة) ========== */
+try{XVER2='2.21.510';XVBUILD2='08/12/2026 - 03:30 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const isNew=t=>!!(t&&typeof t.act==='number'&&(t.type==='exp'||t.type==='inc'));
+const nmOf=t=>T(()=>xTxNm(t),(T(()=>C(t.cat),null)||{}).name||'—');
+const vw=()=>T(()=>view,'');
+const mk=()=>ym(cur.y,cur.m);
+const actOn=()=>$$('#view>.zxh3 .zxh-sg button.on').some(b=>/الفعلي/.test(b.textContent||''));
+const pm=()=>{const P={};S.txs.forEach(t=>{if(t)P[t.id]=t});return P};
+const fullOf=t=>r2((+t.amount||0)+S.txs.filter(x=>x&&!x.del&&!x.pend&&x.splOf===t.id).reduce((s,x)=>s+(+x.amount||0),0));
+
+/* ---------- 1) قيمة المعاملة في الفعلي: زرارها وبس ---------- */
+function val(t,P){if(!t||t.del||t.pend||t.xpre)return null;if(t.type!=='exp'&&t.type!=='inc')return null;
+  if(isCr(t.method)||t.ccr)return null;
+  if(t.splOf&&isNew(P[t.splOf]))return null;
+  if(isNew(t))return t.actOn!==false&&t.act>.009?r2(t.act):0;
+  return r2(+t.amount||0)}
+window.z495Act=function(f,to){const P=pm(),A={};let i=0,o=0;
+  const add=(m,k,a)=>{const x=A[m]=A[m]||{i:0,o:0};x[k]=r2(x[k]+a);if(k==='i')i+=a;else o+=a};
+  S.txs.forEach(t=>{if(!t||!t.date||t.date<f||t.date>to||t.del||t.pend||t.xpre)return;
+    if(t.type==='tr'){if((t.ccPay||isCr(t.to))&&t.method&&!isCr(t.method))add(t.method,'o',+t.amount||0);return}
+    const v=val(t,P);if(!v)return;
+    if(t.type==='exp')add(t.method,'o',v);else if(t.rf)add(t.method,'o',-v);else add(t.method,'i',v)});
+  return{A,i:r2(i),o:r2(o)}};
+window.zInc455=function(){const k=mk();return T(()=>z495Act(k+'-01',k+'-31').i,0)};
+window.zAct352=function(){const k=mk(),A=T(()=>z495Act(k+'-01',k+'-31'),{o:0});return{all:A.o,back:0,act:A.o,nd:0}};
+
+/* ---------- 2) القايمة على الفعلي: كل معاملة بزرارها ---------- */
+try{const _zb=window.zwBuild;if(_zb)window.zwBuild=function(){const B=_zb.apply(this,arguments);try{
+  const v=vw();if((v!=='exps'&&v!=='col')||!B||!B.S||!actOn())return B;
+  const P=pm(),L=keyTx(mk()).filter(t=>t&&t.type===(v==='col'?'inc':'exp')),TF=T(()=>zfTT(L,1),{})||{};
+  const amt=t=>{const x=val(t,P);if(x==null||!(x>.009))return 0;const tot=TF[t.id]||x;return isNew(t)?r2(x+Math.max(0,tot-fullOf(t))):r2(tot)};
+  const seen=new Set();
+  B.S.forEach(s=>{if(s.k==='ccpay')return;s.items=(s.items||[]).map(x=>{if(!x)return x;
+    if(x.g){const g=x.g.map(e=>{if(!e||!e.t)return e;seen.add(e.t.id);const a=amt(e.t);return a>.009?Object.assign({},e,{a}):null}).filter(Boolean);
+      if(!g.length)return null;return Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+(+e.a||0),0))})}
+    if(x.t&&x.st==='paid'){seen.add(x.t.id);const a=amt(x.t);if(!(a>.009))return null;return Math.abs(a-(+x.a||0))>.009?Object.assign({},x,{a}):x}
+    if(x.t)seen.add(x.t.id);return x}).filter(Boolean)});
+  /* المعاملات اللي باتشات قديمة شالتها من القايمة (سلف · مشاركين · سداد مقابل مصروف) */
+  const sec=B.S.find(s=>s.k===(v==='col'?'done':'var'));
+  if(sec){L.forEach(t=>{if(seen.has(t.id)||t.pend||t.del||t.xpre||t.splOf||t.feeOf||t.tipOf||t.ztipOf||t.payFeeOf)return;
+      if(t.src&&t.src.k==='i')return;const a=amt(t);if(!(a>.009))return;
+      sec.items.push({n:nmOf(t),ic:v==='col'?'💰':'🛒',d:t.date,a,st:'paid',t})});
+    sec.items=T(()=>sortList(sec.items,true),sec.items)}
+  B.S=B.S.filter(s=>s.k==='ccpay'||(s.items&&s.items.length)||!B.all)}catch(e){console.error('510 zb',e)}return B}}catch(e){console.error('510 wrap',e)}
+
+/* ---------- 3) الكارت الكبير على الفعلي: من غير خانات الخصم الأوتوماتيك ---------- */
+function chips(){const v=vw();if(v!=='exps'&&v!=='col')return;const h=$1('#view>.zxh3');if(!h)return;const on=actOn();
+  $$('.zxh-g>div',h).forEach(d=>{const l=($1('small',d)||{}).textContent||'',hd=on&&/سداد|رجعوا|رجعولك/.test(l);if(d.classList.contains('z510h')!==hd)d.classList.toggle('z510h',hd)});
+  $$('.zxh-g',h).forEach(g=>{const em=on&&![...g.children].some(x=>!x.classList.contains('z510h')&&!x.classList.contains('z508h'));if(g.classList.contains('z510e')!==em)g.classList.toggle('z510e',em)});
+  if(h.classList.contains('z510a')!==on)h.classList.toggle('z510a',on)}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  new MutationObserver(()=>{try{chips()}catch(e){}}).observe(v,{childList:true,subtree:true,characterData:true});chips()})();
+
+const css=document.createElement('style');css.id='z510css';css.textContent=`
+html body main#view>.zxh3 .zxh-g>div.z510h{display:none!important}
+html body main#view>.zxh3 .zxh-g.z510e{display:none!important}
+html body main#view>.zxh3.z510a .zwhy{display:none!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.510',e)}
+/* ========== نهاية 2.21.510 ========== */
+
 /* نهاية fix.js */
 
 
