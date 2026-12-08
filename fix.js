@@ -30505,6 +30505,71 @@ let q=0;
 })()}catch(e){console.error('fix 2.21.520',e)}
 /* ========== نهاية 2.21.520 ========== */
 
+/* ========== 2.21.523 · القسط المتعلّم على معاملة ممسوحة يرجع «لسه» + المصاريف في «متغير» سطر «مصاريف» + اللي لسه ما اتدفعش في مكانه باهت وعليه خط ========== */
+try{XVER2='2.21.523';XVBUILD2='08/12/2026 - 08:40 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const keyOf=x=>x.t?'t:'+x.t.id:x.fx?'f:'+x.fx.r.id+'|'+x.fx.k:x.ins?'i:'+x.ins.it.id:x.ln?'l:'+x.ln.id:'n:'+x.n+'|'+x.d+'|'+x.a;
+
+/* ---------- 1) الأقساط اللي لسه: المعاملة الممسوحة ما تتحسبش دفع ---------- */
+const alive=it=>{if(!it||!it.txId)return null;const t=S.txs.find(x=>x&&x.id===it.txId);return t&&!t.del?t:null};
+const _xid=T(()=>xInstDue,null);
+try{xInstDue=function(k){const out=[],st=k+'-01';
+  (S.plans||[]).forEach(p=>{if(!p||p.del)return;(p.items||[]).forEach(it=>{if(!it||!it.due||alive(it))return;
+    if(it.due.startsWith(k)||(k===NKM&&it.due<st))out.push({p,it})})});return out}}catch(e){console.error('523 xInstDue',e)}
+/* رسالة مرة واحدة: أقساط كانت متعلّمة مدفوعة على معاملة ممسوحة */
+try{if(_xid){const k=NKM,a=new Set(T(()=>_xid(k),[]).map(x=>x.it.id)),b=T(()=>xInstDue(k),[]).filter(x=>!a.has(x.it.id));
+  if(b.length&&!sessionStorage.getItem('z523t')){sessionStorage.setItem('z523t','1');
+    setTimeout(()=>T(()=>toast('رجعت «لسه»: '+b.map(x=>cln(x.p.name)+' '+T(()=>dmy(x.it.due).slice(0,5),x.it.due)).join(' · ')+' · كانت متعلّمة على معاملة ممسوحة'),0),1500)}}}catch(e){}
+
+/* ---------- 2) المصاريف ---------- */
+const FEECAT=['مصاريف الدفع','مصاريف البنك','مصاريف الكريديت','مصاريف إنستاباي','مصاريف انستاباي','مصاريف التحويل'];
+const isFee=t=>!!(t&&(t.feeOf||t.payFeeOf||t.ccfee||FEECAT.includes(cln((T(()=>C(t.cat),null)||{}).name||''))));
+const parOf=t=>t.feeOf||t.payFeeOf||t.ccfee||'';
+const actOn=v=>T(()=>(S.settings.z512a||{})[v],true)!==false;
+
+try{const _zw=window.zwBuild;window.zwBuild=function(){const B=_zw.apply(this,arguments);try{
+  const v=vw();if((v!=='exps'&&v!=='col')||!B||!B.S)return B;
+
+  /* اللي لسه واللي متأخر: يرجع لقسمه */
+  const A=T(()=>zyBuild(),null);
+  if(A&&A.S){if(v==='col'){const w0=A.S.find(s=>s.k==='wait');if(w0)w0.items=(w0.items||[]).concat(T(()=>zwLoans(ym(cur.y,cur.m),zyFilt()),[]))}
+    A.S.forEach(s=>{if(!s)return;const miss=(s.items||[]).filter(x=>x&&(x.st==='wait'||x.st==='late'));if(!miss.length)return;
+      let d=B.S.find(q=>q&&q.k===s.k);if(!d){d={k:s.k,ic:s.ic,t:s.t,add:s.add,items:[]};B.S.push(d)}
+      const has=new Set((d.items||[]).map(keyOf));miss.forEach(x=>{const kk=keyOf(x);if(!has.has(kk)){has.add(kk);d.items.push(x)}})})}
+
+  /* المصاريف: تتشال من المدفوع وتتجمع في «متغير» */
+  if(v==='exps'){const k=ym(cur.y,cur.m),act=actOn('exps');
+    const F=T(()=>keyTx(k),[]).filter(t=>t&&!t.del&&!t.pend&&!t.xpre&&t.type==='exp'&&isFee(t)&&!(act&&isCr(t.method)));
+    const FS=new Set(F.map(t=>t.id)),FP={};F.forEach(t=>{const p=parOf(t);if(p)FP[p]=r2((FP[p]||0)+(+t.amount||0))});
+    const less=(a,t)=>{const f=t&&FP[t.id];return f&&Math.abs((+a||0)-(+t.amount||0)-f)<.02?r2((+a||0)-f):a};
+    B.S.forEach(s=>{s.items=(s.items||[]).map(x=>{if(!x)return x;
+      if(x.g){const g=x.g.filter(e=>!(e&&e.t&&FS.has(e.t.id))).map(e=>{const a=less(e.a,e.t);return a===e.a?e:Object.assign({},e,{a})});
+        if(!g.length)return null;return g.length===x.g.length&&g.every((e,i)=>e===x.g[i])?x:Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+(+e.a||0),0))})}
+      if(x.t&&FS.has(x.t.id))return null;
+      if(x.t){const a=less(x.a,x.t);if(a!==x.a)return Object.assign({},x,{a})}
+      return x}).filter(Boolean)});
+    B.S=B.S.filter(s=>s&&(s.items.length||s.k==='var'||!B.all));
+    if(F.length){let vs=B.S.find(s=>s.k==='var');if(!vs){vs={k:'var',ic:'🛒',t:'متغير',items:[]};B.S.push(vs)}
+      const g=F.map(t=>({t,a:+t.amount||0})).sort((a,b)=>String(b.t.date).localeCompare(String(a.t.date)));
+      vs.items.unshift({n:'مصاريف',ic:'🧾',d:g[0].t.date,a:r2(g.reduce((q,e)=>q+e.a,0)),st:'paid',g,zfee:1})}}
+}catch(e){console.error('523 zb',e)}return B}}catch(e){console.error('523 wrap',e)}
+
+/* ---------- 3) الشكل: اللي لسه باهت وعليه خط ---------- */
+const R='html body main#view#view#view#view#view :is(#z513,#z512)';
+const css=document.createElement('style');css.id='z523css';css.textContent=`
+${R} .ls>.rw:is(:has(.pl.wait),:has(.pl.late)){background:#151B2A!important}
+${R} .ls>.rw:is(:has(.pl.wait),:has(.pl.late)) :is(.av,.k,.v b){opacity:.55}
+${R} .ls>.rw:is(:has(.pl.wait),:has(.pl.late)) :is(.k b,.v b){text-decoration:line-through!important;text-decoration-thickness:1.5px!important;text-decoration-color:#8B94A8!important}
+${R} .ls>.rw span.pl.late{opacity:1!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.523',e)}
+/* ========== نهاية 2.21.523 ========== */
+
 /* نهاية fix.js */
 
 
