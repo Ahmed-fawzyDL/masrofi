@@ -30754,6 +30754,69 @@ ${P} .btn.zsave{z-index:3}
 })()}catch(e){console.error('fix 2.21.525',e)}
 /* ========== نهاية 2.21.525 ========== */
 
+/* ========== 2.21.526 · المصاريف تتشال من المدفوع (حتى مصاريف القسط) + زرار الحفظ فوق الكيبورد + «لم يتم الدفع» زرار صغير + الكيبورد يقفل لما تدوس بره ========== */
+try{XVER2='2.21.526';XVBUILD2='08/12/2026 - 09:50 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const vw=()=>T(()=>view,'');
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const FEECAT=['مصاريف الدفع','مصاريف البنك','مصاريف الكريديت','مصاريف إنستاباي','مصاريف انستاباي','مصاريف التحويل'];
+const isFee=t=>!!(t&&(t.feeOf||t.payFeeOf||t.ccfee||FEECAT.includes(cln((T(()=>C(t.cat),null)||{}).name||''))));
+const parOf=t=>t.feeOf||t.payFeeOf||t.ccfee||'';
+const actOn=()=>T(()=>(S.settings.z512a||{}).exps,true)!==false;
+const itOf=t=>{if(!t||!t.src||t.src.k!=='i')return null;const p=T(()=>plan(t.src.id),null);return p&&(p.items||[]).find(i=>i&&i.id===t.src.p)||null};
+
+/* ---------- 1) المصاريف: من كل معاملات الشهر + مصاريف القسط اللي جوه الخطة ---------- */
+try{const _zw=window.zwBuild;window.zwBuild=function(){const B=_zw.apply(this,arguments);try{
+  if(vw()!=='exps'||!B||!B.S)return B;const k=ym(cur.y,cur.m),act=actOn();
+  const seen=new Set(),L=[];
+  T(()=>keyTx(k),[]).concat(S.txs.filter(t=>t&&String(t.date||'').startsWith(k))).forEach(t=>{if(t&&!seen.has(t.id)){seen.add(t.id);L.push(t)}});
+  const F=L.filter(t=>t&&!t.del&&!t.pend&&!t.xpre&&t.type==='exp'&&isFee(t)&&!(act&&isCr(t.method)));
+  const FS=new Set(F.map(t=>t.id)),FP={};F.forEach(t=>{const p=parOf(t);if(p)FP[p]=r2((FP[p]||0)+(+t.amount||0))});
+  const extra=[];
+  const fix1=(a,t)=>{if(!t)return a;a=+a||0;const amt=+t.amount||0,f=FP[t.id];
+    if(f){if(Math.abs(a-amt-f)<.02)return r2(a-f);return a}
+    const it=itOf(t),pf=it&&+it.fee>0?+it.fee:0;
+    if(pf&&!(act&&isCr(t.method))&&Math.abs(a-amt)<.02&&a-pf>0){extra.push({t,a:pf});return r2(a-pf)}
+    return a};
+  B.S.forEach(s=>{if(!s||!s.items)return;s.items=s.items.map(x=>{if(!x||x.zfee)return x;
+    if(x.g){const g=x.g.filter(e=>!(e&&e.t&&FS.has(e.t.id))).map(e=>{const a=fix1(e.a,e.t);return a===e.a?e:Object.assign({},e,{a})});
+      if(!g.length)return null;return Object.assign({},x,{g,a:r2(g.reduce((q,e)=>q+(+e.a||0),0))})}
+    if(x.t&&FS.has(x.t.id))return null;
+    if(x.t&&x.st==='paid'){const a=fix1(x.a,x.t);if(a!==x.a)return Object.assign({},x,{a})}
+    return x}).filter(Boolean)});
+  /* سطر «مصاريف» في المتغير */
+  const all=F.map(t=>({t,a:+t.amount||0})).concat(extra);
+  if(all.length){let vs=B.S.find(s=>s&&s.k==='var');if(!vs){vs={k:'var',ic:'🛒',t:'متغير',items:[]};B.S.push(vs)}
+    vs.items=vs.items.filter(x=>!(x&&x.zfee));
+    all.sort((a,b)=>String(b.t.date).localeCompare(String(a.t.date)));
+    vs.items.unshift({n:'مصاريف',ic:'🧾',d:all[0].t.date,a:r2(all.reduce((q,e)=>q+e.a,0)),st:'paid',g:all,zfee:1})}
+}catch(e){console.error('526 fee',e)}return B}}catch(e){console.error('526 wrap',e)}
+
+/* ---------- 2) زرار الحفظ فوق الكيبورد ---------- */
+const VV=window.visualViewport;
+function kb(){const h=VV?Math.max(0,Math.round(window.innerHeight-VV.height-VV.offsetTop)):0;
+  document.documentElement.style.setProperty('--z526kb',h+'px');document.documentElement.classList.toggle('z526k',h>80)}
+if(VV){VV.addEventListener('resize',kb);VV.addEventListener('scroll',kb)}kb();
+
+/* ---------- 3) الكيبورد يقفل لما تدوس بره الخانة ---------- */
+document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+  const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('input,textarea,select,label,button,[onclick],[contenteditable]'))return;
+  try{a.blur()}catch(x){}},true);
+
+/* ---------- الشكل ---------- */
+const P='html body #sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet .sz';
+const css=document.createElement('style');css.id='z526css';css.textContent=`
+${P} .btn.zsave,${P} .btn[onclick="saveTx()"]{position:sticky!important;bottom:calc(var(--z526kb,0px) + 10px)!important;z-index:4!important}
+html.z526k body #sheet#sheet .sz{padding-bottom:calc(var(--z526kb,0px) + 20px)!important}
+${P} .z525l{display:block!important;width:auto!important;margin:8px auto 10px!important;padding:8px 16px!important;border:1px solid #2A3350!important;border-radius:12px!important;background:#131A2B!important;color:#C7CEDD!important;font-size:13px!important;text-decoration:none!important;height:auto!important;min-height:0!important}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.526',e)}
+/* ========== نهاية 2.21.526 ========== */
+
 /* نهاية fix.js */
 
 
