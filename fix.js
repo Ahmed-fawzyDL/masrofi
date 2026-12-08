@@ -31949,6 +31949,47 @@ try{if(['inst','plan'].includes(T(()=>view,'')))render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.536',e)}
 /* ========== نهاية 2.21.536 ========== */
 
+/* ========== 2.21.537 · الكل والفعلي مرة واحدة بس في الشاشة الرئيسية للأقساط (535 كان بيحطه مرتين) ========== */
+try{XVER2='2.21.537';XVBUILD2='09/12/2026 - 03:10 ص'}catch(e){}
+try{(function(){
+const _vi=vInst;
+vInst=function(){let h=_vi.apply(this,arguments);try{
+  /* شاشة التفاصيل بس هي اللي فيها زرار رجوع z530D(0) */
+  if(typeof h==='string'&&h.indexOf('z535top')>=0&&h.indexOf('onclick="z530D(0)"')<0)
+    h=h.replace(/<div class="z535top">[\s\S]*?<\/div><\/div>/,'')}catch(e){console.error('537',e)}return h};
+try{if(view==='inst')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.537',e)}
+/* ========== نهاية 2.21.537 ========== */
+
+/* ========== 2.21.538 · الأقساط: الكل والفعلي في الهيدر جنب + (كل الشاشات) + من غير «ليك من الأقساط» ========== */
+try{XVER2='2.21.538';XVBUILD2='09/12/2026 - 03:20 ص'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const actOn=()=>T(()=>!!S.settings.z533a,false);
+const seg=()=>{const a=actOn();return `<div class="z533sg z538sg"><span class="${a?'':'on'}" onclick="z533A(0)">الكل</span><span class="${a?'on':''}" onclick="z533A(1)">الفعلي</span></div>`};
+const _vi=vInst;
+vInst=function(){let h=_vi.apply(this,arguments);try{
+  if(typeof h!=='string'||h.indexOf('class="z530"')<0)return h;
+  const tp=document.createElement('template');tp.innerHTML=h;const R=tp.content;
+  /* ليك من الأقساط */
+  const rc=R.querySelector('.z534rc');if(rc){const lb=rc.previousElementSibling;if(lb&&lb.classList.contains('z5-lb'))lb.remove();rc.remove()}
+  /* الزرار القديم جوه الكارت وفوق التفاصيل */
+  R.querySelectorAll('.z533rw,.z535top').forEach(e=>e.remove());
+  /* في الهيدر جنب + */
+  const hd=R.querySelector('.z5-hd'),pl=hd&&hd.querySelector('.z5-ib.pr');
+  if(hd&&!hd.querySelector('.z538sg')){const w=document.createElement('template');w.innerHTML=seg();const s=w.content.firstElementChild;if(pl)pl.before(s);else hd.appendChild(s)}
+  const d=document.createElement('div');d.appendChild(R);h=d.innerHTML}catch(e){console.error('538',e)}return h};
+
+const V='html body main#view#view#view#view#view#view#view';
+const css=document.createElement('style');css.id='z538css';css.textContent=`
+${V} .z5-hd .z538sg,${V} .z532hd .z535sg{flex:none;margin:0!important}
+${V} .z538sg span,${V} .z532hd .z535sg span{padding:6px 10px!important;font-size:12px!important}
+${V} .z5-hd>b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+`;document.head.appendChild(css);
+try{if(T(()=>view,'')==='inst')render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.538',e)}
+/* ========== نهاية 2.21.538 ========== */
+
 /* نهاية fix.js */
 
 
