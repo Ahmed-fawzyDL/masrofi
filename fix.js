@@ -32842,6 +32842,26 @@ try{build()}catch(e){}
 })()}catch(e){console.error('fix 2.21.547',e)}
 /* ========== نهاية 2.21.547 ========== */
 
+/* ========== 2.21.548 · الإعدادات: من غير كارت الاسم والإصدار فوق (الإصدار مكتوب تحت) + أيقونة «نسخة تجريبية» ========== */
+try{XVER2='2.21.548';XVBUILD2='09/12/2026 - 05:50 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const FLASK='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg>';
+/* «نسخة تجريبية» كانت بتاخد أيقونة النسخ الاحتياطي */
+function fix(){if(T(()=>view,'')!=='settings')return;
+  document.querySelectorAll('#view .z547gs .z547t').forEach(t=>{const l=t.querySelector('.z547l');if(!l||!/تجريبية/.test(l.textContent)||t.dataset.z548)return;
+    t.dataset.z548=1;t.classList.remove('b','g','y','c','r','s');t.classList.add('p');const i=t.querySelector('.z547i');if(i)i.innerHTML=FLASK})}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{fix()}catch(e){}return r}}catch(e){console.error('548 render',e)}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);let q=0;
+  new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{fix()}catch(e){}})}).observe(v,{childList:true,subtree:true})})();
+const css=document.createElement('style');css.id='z548css';css.textContent=`
+html body #view#view#view .zns .zns-pr{display:none!important}
+html body #view#view#view .zns .z547gs{margin-top:14px!important}
+`;document.head.appendChild(css);
+try{fix()}catch(e){}
+})()}catch(e){console.error('fix 2.21.548',e)}
+/* ========== نهاية 2.21.548 ========== */
+
 /* نهاية fix.js */
 
 
