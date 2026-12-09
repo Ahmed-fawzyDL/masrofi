@@ -32229,6 +32229,70 @@ setTimeout(run,2500);
 })()}catch(e){console.error('fix 2.21.541',e)}
 /* ========== نهاية 2.21.541 ========== */
 
+/* ========== 2.21.542 · قسط جديد: اختيار النوع بالشكل الجديد + «الأبلكيشن» أول سطر في فورم الأبلكيشن (القايمة القديمة كلها) من غير شاشة الأبلكيشنات الموجودة ========== */
+try{XVER2='2.21.542';XVBUILD2='09/12/2026 - 03:10 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const $1=(s,r)=>(r||document).querySelector(s);
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={back:'<path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/>',
+ bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'};
+const T4=[['norm','bank','c3','قسط عادي','قرض، عربية'],['cc','card','c2','كريديت كارد','على كشف الكريديت'],['app','phone','c5','أبلكيشن','Valu، Souhoola، Contact'],['prop','home','c4','عقار / وحدة','شقة، أرض، شاليه']];
+
+/* ---------- 1) اختيار نوع القسط ---------- */
+planNew=function(){
+  sheet(`<div class="z542" dir="rtl"><div class="z542hd"><button type="button" class="z542ib" onclick="closeSheet()" aria-label="رجوع">${SV(I.back,20)}</button><b>قسط جديد</b></div>
+  <p class="z542s">اختار نوع القسط</p><div class="z542g">${T4.map(([k,ic,cl,t,s])=>`<button type="button" class="z542c" onclick="z542New('${k}')"><span class="z542i ${cl}">${SV(I[ic],22)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div></div>`);
+  try{const sz=$1('#sheet .sz');if(sz)sz.classList.add('z373ok','z370ok')}catch(e){}};
+/* الأبلكيشن: على الفورم على طول (من غير شاشة الأبلكيشنات الموجودة بتاعة 225) */
+window.z542New=function(t){try{if(t==='app'){try{XPNA=1;xPlanNew('app')}finally{XPNA=0}}else xPlanNew(t)}catch(e){console.error('542 new',e)}};
+
+/* ---------- 2) «الأبلكيشن» أول سطر في فورم الأبلكيشن ---------- */
+const appOf=n=>T(()=>xAppOf(n),'');
+const isApp=p=>!!T(()=>xIsAppPlan(p),false);
+function appRow(){if(!PF||PF.ptype!=='app')return;const box=$1('#sheet .z540 .z540cd');if(!box||$1('#q-app'))return;
+  const L=T(()=>XAPPS,[]);if(!L.length)return;
+  const cur=appOf(PF.name),oth=!!PF._appO||(!!cln(PF.name)&&!cur);
+  const has=lbl=>(S.plans||[]).some(p=>p&&p.id!==PF.id&&isApp(p)&&appOf(p.name)===lbl);
+  box.insertAdjacentHTML('afterbegin',`<div class="z540rw" id="z542ar"><span class="z540i c5">${SV(I.phone)}</span><span class="z540k">الأبلكيشن</span><div class="z540sl"><select id="q-app" onchange="z542App(this.value)"><option value="">اختار</option>${L.map(a=>`<option value="${ES(a[0])}" ${!oth&&cur===a[0]?'selected':''}>${ES(a[0])}${has(a[0])?' · عليه أقساط':''}</option>`).join('')}<option value="__o" ${oth?'selected':''}>أبلكيشن تاني</option></select></div></div>`);
+  const q=$1('#q1');if(q){if(oth){q.readOnly=false;q.placeholder='اسم الأبلكيشن'}else{if(cur&&(!PF.id||!cln(q.value)))q.value=cur;q.readOnly=true;q.placeholder='اختار الأبلكيشن'}}
+  const nt=$1('#q3');if(nt)nt.placeholder='اسم المعاملة (مثلاً: موبايل) أو ملاحظة';
+  try{xEnh()}catch(e){}}
+window.z542App=function(v){if(!PF)return;try{grabPF()}catch(e){}
+  if(v==='__o'){PF._appO=true;PF.name='';planForm();setTimeout(()=>{const q=$1('#q1');if(q)q.focus()},80);return}
+  PF._appO=false;if(!v){planForm();return}
+  const ex=!PF.id&&(S.plans||[]).find(p=>p&&isApp(p)&&appOf(p.name)===v);
+  if(ex){Promise.resolve(ask(cln(ex.name)+' عليه أقساط قبل كده','تضيف المعاملة الجديدة عليه؟',{icon:'📱',ok:'ضيف عليه',cancel:'قسط لوحده'})).then(ok=>{
+      if(ok){try{xAppDeal(ex.id)}catch(e){console.error('542 deal',e)}return}
+      if(ok!==null)PF.name=v;planForm()}).catch(e=>console.error('542 ask',e));return}
+  PF.name=v;planForm()};
+try{const _pf=planForm;planForm=function(){const r=_pf.apply(this,arguments);try{appRow()}catch(e){console.error('542 row',e)}return r}}catch(e){console.error('542 wrap',e)}
+
+/* ---------- الشكل ---------- */
+const R='html body #sheet#sheet#sheet .z542';
+const css=document.createElement('style');css.id='z542css';css.textContent=`
+${R}{direction:rtl;color:#E8ECF4;padding:2px 0 10px}
+${R} svg{display:block;flex:none}
+${R} .z542hd{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+${R} .z542hd>b{flex:1;font-size:17px;font-weight:500}
+${R} .z542ib{width:40px;height:40px;flex:0 0 40px;border-radius:13px!important;background:#18213A!important;color:#C7CEDD!important;border:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;min-height:0!important}
+${R} .z542s{font-size:13px;color:#8B94A8;margin:10px 4px 0}
+${R} .z542g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+${R} .z542c{display:flex!important;flex-direction:column;align-items:flex-start;text-align:right;gap:0;background:#18213A!important;border:1px solid #222C45!important;border-radius:18px!important;padding:14px 12px!important;color:#E8ECF4!important;font:inherit;cursor:pointer;min-height:0!important;margin:0!important;width:auto!important;box-shadow:none!important}
+${R} .z542c:active{transform:scale(.98)}
+${R} .z542i{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+${R} .z542c b{display:block;font-size:15px;font-weight:500}
+${R} .z542c small{display:block;font-size:12px;color:#8B94A8;margin-top:3px;font-weight:400}
+${R} .c2{background:#3A3117!important;color:#F2C14E!important}${R} .c3{background:#16264A!important;color:#7FA6F0!important}
+${R} .c4{background:#123A2B!important;color:#3DDC97!important}${R} .c5{background:#2A2244!important;color:#B9A6FF!important}
+html body #sheet#sheet#sheet .z540 input.z540nm[readonly]{cursor:default}
+`;document.head.appendChild(css);
+})()}catch(e){console.error('fix 2.21.542',e)}
+/* ========== نهاية 2.21.542 ========== */
+
 /* نهاية fix.js */
 
 
