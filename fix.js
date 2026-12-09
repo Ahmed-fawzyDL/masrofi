@@ -32862,6 +32862,20 @@ try{fix()}catch(e){}
 })()}catch(e){console.error('fix 2.21.548',e)}
 /* ========== نهاية 2.21.548 ========== */
 
+/* ========== 2.21.549 · المزيد: من غير رقم أحمر على «سداد الكريديت» ========== */
+try{XVER2='2.21.549';XVBUILD2='09/12/2026 - 05:40 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+function fix(){if(T(()=>view,'')!=='more')return;
+  document.querySelectorAll('#view .z547 .z547t').forEach(t=>{const l=t.querySelector('.z547l');if(!l||!/سداد الكريديت/.test(l.textContent))return;
+    const b=t.querySelector('.z547bd');if(b)b.remove()})}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{fix()}catch(e){}return r}}catch(e){console.error('549 render',e)}
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);let q=0;
+  new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{fix()}catch(e){}})}).observe(v,{childList:true,subtree:true})})();
+try{fix()}catch(e){}
+})()}catch(e){console.error('fix 2.21.549',e)}
+/* ========== نهاية 2.21.549 ========== */
+
 /* نهاية fix.js */
 
 
