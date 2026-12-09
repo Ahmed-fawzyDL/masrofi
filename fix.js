@@ -32732,6 +32732,116 @@ try{build()}catch(e){}
 })()}catch(e){console.error('fix 2.21.546',e)}
 /* ========== نهاية 2.21.546 ========== */
 
+/* ========== 2.21.547 · المزيد والإعدادات: شبكة واحدة 4 في الصف من غير عناوين المجموعات ولا سكرول + شير اللينك مربع في الإعدادات · بدل 546 ========== */
+try{XVER2='2.21.547';XVBUILD2='09/12/2026 - 05:40 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const nA=s=>T(()=>normAr(s),cln(s).toLowerCase());
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||20}" height="${w||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+ bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',ex:'<path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/>',
+ card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
+ heart:'<path d="M20.4 6.6a5 5 0 0 0-7.1 0L12 7.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 22l8.4-8.3a5 5 0 0 0 0-7.1z"/>',
+ rep:'<path d="M4 12a8 8 0 0 1 14-5l2 2"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M4 20v-5h5"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11l2-8H6.5"/>',
+ book:'<rect x="5" y="3" width="15" height="18" rx="2"/><circle cx="12.5" cy="10" r="2.5"/><path d="M8.5 17a4 4 0 0 1 8 0M3 8h3M3 12h3M3 16h3"/>',
+ clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h3"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+ cat:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ palette:'<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-.9-.6-1.2-.6-2 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
+ type:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',layout:'<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
+ plusc:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',abc:'<path d="M4 17V9h4M4 13h3M11 17V9h2.5a2 2 0 0 1 0 4H11h3a2 2 0 0 1 0 4H11M21 10a2.5 2.5 0 0 0-4 2v1a2.5 2.5 0 0 0 4 2"/>',
+ pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+ receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+ cloud:'<path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A4 4 0 0 1 17.5 18z"/><path d="M12 11v6M9.5 13.5L12 11l2.5 2.5"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ flask:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+ edit:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
+const tile=(js,lb,ic,cl,bd)=>`<button type="button" class="z547t ${cl}" onclick="${js}">${bd?`<b class="z547bd">${ES(bd)}</b>`:''}<span class="z547i">${SV(I[ic]||I.dots)}</span><span class="z547l">${ES(lb)}</span></button>`;
+const badgeOf=b=>{let bd='';b.querySelectorAll('b,.xrb,.badge,.xfb,sup').forEach(e=>{const t=(e.textContent||'').trim();if(/^\d+$/.test(t))bd=t});return bd};
+const $v=()=>document.getElementById('view');
+
+/* ---------- 1) المزيد: شبكة واحدة بترتيب المجموعات ---------- */
+const G=[[[/الحسابات والأشخاص|الاشخاص|الأشخاص/,/go\('items'\)/,'users','g'],[/البنوك|الكاش$/,/go\('pmv'\)/,'bank','b'],[/سحب|ايداع|إيداع|تحويل/,/go\('(cash|trs)'\)/,'ex','c'],
+   [/سداد الكريديت/,/xCcOpen|ccpay/,'card','y'],[/^الاقساط$|^الأقساط$/,/go\('inst'\)/,'cal','b'],[/السلف/,/go\('loans'\)/,'heart','p'],[/السنوي/,/go\('annual'\)/,'rep','g']],
+ [[/العملاء/,/xcl|client/i,'brief','c'],[/المشتر/,/go\('buy'\)/,'cart','y'],[/contacts|جهات/i,/go\('contacts'\)/,'book','p']],
+ [[/المرفقات/,/go\('docs'\)/,'clip','s'],[/الكروت/,/go\('wallet'\)/,'id','b'],[/الباسورد/,/pwScreen/,'key','y']],
+ [[/الانواع|الأنواع/,/go\('types'\)/,'cat','g'],[/قفل الشهور/,/go\('months'\)/,'lock','s'],[/^الاعدادات$|^الإعدادات$/,/settings/,'gear','s'],[/سلة|المحذوفات/,/trash|xTr/i,'trash','r']]];
+function place(lb,js){for(let g=0;g<G.length;g++)for(let i=0;i<G[g].length;i++){const[rl,rj,ic,cl]=G[g][i];if(rl.test(lb)||rl.test(nA(lb))||(js&&rj.test(js)))return{o:g*100+i,ic,cl}}return{o:999,ic:'dots',cl:'s'}}
+let BT=[];
+window.z547Go=function(i){const b=BT[i];if(b)try{b.click()}catch(e){console.error('547 go',e)}};
+function buildM(){const v=$v();if(!v)return;
+  const grids=[...v.querySelectorAll('.rgrid')].filter(g=>!g.closest('.z547'));if(!grids.length)return;
+  const bs=grids.flatMap(g=>[...g.querySelectorAll('button')]),sig=bs.map(b=>(b.getAttribute('onclick')||'')+'|'+b.textContent).join('#');
+  if(v.dataset.z547===sig&&v.querySelector('.z547'))return;v.dataset.z547=sig;BT=bs;
+  const X=bs.map((b,i)=>{const js=b.getAttribute('onclick')||'',c=b.cloneNode(true),bd=badgeOf(c);
+    c.querySelectorAll('b,.xrb,.badge,.xfb,sup,span,img,svg,i').forEach(e=>e.remove());
+    const lb=cln(c.textContent);return{i,lb,bd,...place(lb,js)}}).filter(x=>x.lb).sort((a,b)=>a.o-b.o||a.i-b.i);
+  const tt=T(()=>cln(L('more')),'')||'المزيد';
+  const h=`<div class="z547" dir="rtl"><div class="z547gl"></div><div class="z547tt">${ES(tt)}</div><div class="z547g">${X.map(x=>tile(`z547Go(${x.i})`,x.lb,x.ic,x.cl,x.bd)).join('')}</div></div>`;
+  grids.forEach(g=>{g.classList.add('z547old');const p=g.previousElementSibling;if(p&&/^H[1-4]$/.test(p.tagName))p.classList.add('z547old')});
+  const box=v.querySelector('.z547');if(box)box.outerHTML=h;else grids[0].insertAdjacentHTML('beforebegin',h)}
+
+/* ---------- 2) الإعدادات: شبكة واحدة + شير اللينك مربع ---------- */
+const SM=[[/الثيم/,'palette','p'],[/الخط/,'type','b'],[/الشاشة الرئيسية/,'layout','g'],[/أزرار|ازرار/,'plusc','c'],[/المسميات/,'abc','y'],[/اسم التطبيق/,'edit','s'],
+  [/الموقوفة/,'pause','r'],[/الريسيت/,'receipt','c'],[/النسخ|Drive|نسخ/i,'cloud','b'],[/الإشعارات|الاشعارات|الصوت/,'bell','y'],[/الأمان|الامان|الخصوصية/,'shield','g'],
+  [/تجريبية/,'flask','p'],[/عن التطبيق|عن البرنامج/,'info','s'],[/المطو/,'code','c'],[/الأنواع|الانواع/,'cat','g']];
+const sMap=lb=>{for(const[r,ic,cl]of SM)if(r.test(lb))return[ic,cl];return['dots','s']};
+window.z547S=function(ci,i){const cd=document.querySelectorAll('#view .zns .zns-cd')[ci],b=cd&&cd.querySelectorAll('button.zns-r')[i];if(b)try{b.click()}catch(e){console.error('547 set',e)}};
+window.z547Sh=function(){const b=document.getElementById('xsh-btn');if(b)try{b.click()}catch(e){console.error('547 share',e)}};
+function buildS(){const v=$v();const root=v&&v.querySelector('.zns');if(!root)return;
+  const cds=[...root.querySelectorAll('.zns-cd')],sh=document.getElementById('xsh-btn');
+  const sig=cds.map(cd=>[...cd.querySelectorAll('button.zns-r')].map(b=>b.textContent).join('|')).join('#')+(sh?'+sh':'');
+  if(root.dataset.z547===sig&&root.querySelector('.z547g'))return;root.dataset.z547=sig;
+  let t='';cds.forEach((cd,ci)=>{[...cd.querySelectorAll('button.zns-r')].forEach((b,i)=>{const lb=cln((b.querySelector('.t')||b).textContent),[ic,cl]=sMap(lb);t+=tile(`z547S(${ci},${i})`,lb,ic,cl,badgeOf(b))})});
+  if(sh)t+=tile('z547Sh()','شير اللينك','link','g','');
+  if(!t)return;
+  root.querySelectorAll('.zns-sec,.zns-cd').forEach(e=>e.classList.add('z547old'));
+  const sp=document.getElementById('znsShare');if(sp)sp.classList.add('z547old');
+  const H=`<div class="z547g z547gs">${t}</div>`,old=root.querySelector('.z547g');
+  if(old)old.outerHTML=H;else{const pr=root.querySelector('.zns-pr');if(pr)pr.insertAdjacentHTML('afterend',H);else root.insertAdjacentHTML('beforeend',H)}}
+
+function build(){const vw=T(()=>view,'');if(vw==='more')buildM();else if(vw==='settings')buildS()}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{build()}catch(e){console.error('547 build',e)}return r}}catch(e){console.error('547 render',e)}
+(function w(){const v=$v();if(!v)return setTimeout(w,400);let q=0;
+  new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{build()}catch(e){}})}).observe(v,{childList:true,subtree:true})})();
+
+/* ---------- الشكل ---------- */
+const V='html body #view#view#view';
+const css=document.createElement('style');css.id='z547css';css.textContent=`
+${V} .z547old,${V} .z546,${V} .z545,${V} .z546g{display:none!important}
+${V} .z547{position:relative;direction:rtl;color:#EEF1F7;padding:4px 2px 10px}
+${V} .z547,${V} .z547 *,${V} .z547g,${V} .z547g *{font-family:Alexandria,system-ui,sans-serif!important;box-sizing:border-box}
+${V} .z547gl{position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:460px;height:300px;pointer-events:none;background:radial-gradient(closest-side,rgba(61,220,151,.16),rgba(61,220,151,0));z-index:0}
+${V} .z547>*:not(.z547gl){position:relative;z-index:1}
+${V} .z547tt{font-size:22px;font-weight:600;margin:4px 4px 14px}
+${V} .z547g{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;direction:rtl}
+${V} .z547gs{margin-top:16px}
+${V} .z547t{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#121828!important;border:1px solid rgba(255,255,255,.05)!important;border-radius:18px!important;padding:12px 4px 10px!important;color:#D9DEE8!important;cursor:pointer;overflow:hidden;min-height:96px!important;margin:0!important;width:auto!important;box-shadow:none!important}
+${V} .z547t::before{content:'';position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:80px;height:56px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c1) 26%,transparent),transparent);pointer-events:none}
+${V} .z547t:active{transform:scale(.97);background:#161D30!important}
+${V} .z547i{position:relative;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--c1);background:linear-gradient(145deg,var(--c2),var(--c3));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+${V} .z547i svg{display:block}
+${V} .z547l{position:relative;font-size:11.5px;font-weight:400;line-height:1.3}
+${V} .z547bd{position:absolute;top:6px;left:6px;z-index:2;min-width:18px;height:18px;border-radius:9px;background:#E5484D;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 5px}
+${V} .z547t.g{--c1:#62E3AE;--c2:#1E5C45;--c3:#143A2D}${V} .z547t.b{--c1:#9DBAF5;--c2:#24407A;--c3:#172A52}
+${V} .z547t.y{--c1:#F2C14E;--c2:#5A4716;--c3:#3A2E10}${V} .z547t.p{--c1:#C3B2FF;--c2:#3E2F74;--c3:#28204C}
+${V} .z547t.c{--c1:#6FD3E8;--c2:#1B4E5C;--c3:#123540}${V} .z547t.r{--c1:#FF8A8F;--c2:#5C2328;--c3:#3A161A}
+${V} .z547t.s{--c1:#AAB3C8;--c2:#283149;--c3:#1A2133}
+`;document.head.appendChild(css);
+try{build()}catch(e){}
+})()}catch(e){console.error('fix 2.21.547',e)}
+/* ========== نهاية 2.21.547 ========== */
+
 /* نهاية fix.js */
 
 
