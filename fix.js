@@ -31990,275 +31990,198 @@ try{if(T(()=>view,'')==='inst')render()}catch(e){}
 })()}catch(e){console.error('fix 2.21.538',e)}
 /* ========== نهاية 2.21.538 ========== */
 
-/* ========== 2.21.539 · فورم القسط (جديد وتعديل) صفحة لوحدها بالتصميم الجديد: دايرة التقدم + البند + الكريديت لقسط الكريديت بس + الجدول + المستندات · من غير النوع والحساب والطريقة ========== */
-try{XVER2='2.21.539';XVBUILD2='09/12/2026 - 11:40 ص'}catch(e){}
+/* ========== 2.21.540 · فورم القسط بالتصميم الجديد جوه الشيت (نفس خانات وطريقة الفورم القديم حسب النوع · بدل 539) ========== */
+try{XVER2='2.21.540';XVBUILD2='09/12/2026 - 12:30 م'}catch(e){}
 try{(function(){
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
-const N=v=>T(()=>num(r2(+v||0)),String(v||0));
+const PN=v=>T(()=>parseNum(v),0)||0;
+const N=v=>T(()=>num(r2(PN(v))),String(v||0));
 const td=()=>T(()=>today(),'');
-const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
 const dLong=d=>d?(+d.slice(8,10))+' '+T(()=>cln(mName(d.slice(0,7))),d.slice(0,7)):'—';
 const $1=(s,r)=>(r||document).querySelector(s);
 const isCr=id=>!!T(()=>xIsCr(id),false);
 const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const I={back:'<path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
- edit:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',
- card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',
- home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',folder:'<path d="M4 6h5l2 2h9v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
- list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',calp:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
- coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1"/>',
- cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12l5 5 9-10"/>',
- x:'<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+const I={back:'<path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/>',dn:'<path d="M6 9l6 6 6-6"/>',
+ bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+ phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+ folder:'<path d="M4 6h5l2 2h9v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',rep:'<path d="M4 12a8 8 0 0 1 14-5l2 2"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M4 20v-5h5"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z"/>',
+ bag:'<path d="M6 7h12l1 13H5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',gauge:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+ clip:'<path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ x:'<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ edit:'<path d="M4 20h4l10.5-10.5a2.83 2.83 0 1 0-4-4L4 16v4"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
 const TY={norm:['قسط عادي','bank','c3'],cc:['قسط كريديت','card','c2'],app:['قسط أبلكيشن','phone','c5'],prop:['عقار / وحدة','home','c4']};
 const alive=it=>{if(!it||!it.txId)return null;const t=T(()=>S.txs.find(x=>x&&x.id===it.txId),null);return t&&!t.del?t:null};
-const REG=()=>((PF&&PF.items)||[]).filter(i=>i&&!i.k).slice().sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
 
-let OV=null,VW='main',PK=null,OLD=false,SILENT=false,SVN=0,LKH=false,MENU=false,TYN=null,CCK=null,TT=0;
-const isOn=()=>!!OV&&OV.classList.contains('on');
-const vis=()=>isOn()&&!/\b(dim|dim2|lk)\b/.test(OV.className);
-function ov(){if(!OV){OV=document.createElement('div');OV.id='z539o';OV.innerHTML='<div class="z539rt"></div><div class="z539ts"></div>';document.body.appendChild(OV)}return OV}
-function open(){ov();OV.classList.add('on');OV.classList.remove('dim','dim2');try{document.documentElement.style.overflow='hidden'}catch(e){}}
-function hide(){if(OV){OV.classList.remove('on','dim','dim2','lk');const r=OV.querySelector('.z539rt');if(r){r.innerHTML='';r.dataset.vw=''}}PK=null;MENU=false;VW='main';OLD=false;CCK=null;try{document.documentElement.style.overflow=''}catch(e){}}
-
-/* البيانات: النوع جاي من برا · الكريديت لقسط الكريديت بس */
-function norm(){if(!PF)return;if(!PF.id&&!PF.ptype&&TYN)PF.ptype=TYN;TYN=null;
+/* نفس اللي كانت الباتشات القديمة بتعمله قبل الرسم (519a و35 و59) */
+function norm(){try{NEXTF='plan'}catch(e){}
+  if(!PF.seg||!PF.seg.length)PF.seg=[{n:'',a:''}];if(PF.ge==null)PF.ge=1;if(PF.acct==null)PF.acct=T(()=>defMethod(),'')||'';
   if(!PF.ptype||!TY[PF.ptype])PF.ptype=PF.cc?'cc':(T(()=>xIsAppPlan(PF),false)?'app':'norm');
   if(PF.ptype!=='cc')PF.cc=false;else if(PF.cc==null)PF.cc=true;
+  if(PF.cc&&!(PF.cca&&isCr(PF.cca)))PF.cca=isCr(PF.acct)?PF.acct:(T(()=>xCcAccts(),[])[0]||{}).id;
   ['items','files','ann','mnt'].forEach(k=>{if(!Array.isArray(PF[k]))PF[k]=[]})}
+window.z540O=function(k,v){if(!PF)return;PF._o=PF._o||{};PF._o[k]=!!v};
+function op(k,def){const o=PF._o||{};if(o[k]!=null)return o[k];if(k==='inst'&&(PF._open||PF._g))return true;return !!def}
 
 /* ---------- القطع ---------- */
-function hd(t,menu){const m=menu&&PF&&PF.id;
-  return `<div class="z539hd"><button type="button" class="z539ib" onclick="z539Back()" aria-label="رجوع">${SV(I.back,20)}</button><b>${t}</b>${m?`<button type="button" class="z539ib" onclick="z539Mn()" aria-label="المزيد">${SV(I.dots,20)}</button>`:''}</div>`+
-   (m&&MENU?`<div class="z539mnx" onclick="z539Mn()"></div><div class="z539mn"><button type="button" onclick="z539Del()">${SV(I.trash,17)} حذف القسط</button></div>`:'')}
-const row=(ic,cl,k,v,js)=>`<div class="z539rw tap" onclick="${js}"><span class="z539i ${cl}">${SV(I[ic])}</span><span class="z539k">${k}</span><span class="z539v">${v}</span></div>`;
-const inRow=(ic,cl,k,key)=>`<div class="z539rw"><span class="z539i ${cl}">${SV(I[ic])}</span><span class="z539k">${k}</span><input class="z539in" inputmode="decimal" dir="ltr" value="${ES(PF[key]||'')}" placeholder="0" oninput="z539Set('${key}',this.value)"></div>`;
-const ft=()=>`<div class="z539ft"><button type="button" class="z539sv" onclick="z539Save()">${PF.id?'حفظ':'حفظ القسط'}</button></div>`;
+const sec=(k,ic,cl,t,sm,body,def)=>`<details class="z540sc" ${op(k,def)?'open':''} ontoggle="z540O('${k}',this.open)"><summary><span class="z540i ${cl}">${SV(I[ic])}</span><span class="z540t"><b>${t}</b><small dir="auto">${sm}</small></span><span class="z540dg">${SV(I.dn,16)}</span></summary><div class="z540bd">${body}</div></details>`;
+const inRow=(k,id,v)=>`<div class="z540rw"><span class="z540k">${k}</span><input class="z540in" id="${id}" inputmode="decimal" dir="ltr" value="${ES(v==null?'':v)}" placeholder="0"></div>`;
+const rowsK=(k,lbl)=>{const A=PF[k]||[];
+  return A.map((x,i)=>{const pd=alive((PF.items||[]).find(q=>q.id===x.id));
+    return `<div class="z540ar"><div class="z540sl"><input type="date" data-${k}d="${i}" value="${ES(x.d||'')}" ${pd?'disabled':''}></div><input inputmode="decimal" dir="ltr" data-${k}a="${i}" value="${ES(x.a||'')}" placeholder="المبلغ" ${pd?'disabled':''}>${pd?'<span class="z540ok">اتدفع</span>':`<button type="button" class="z540x" onclick="grabPF();PF.${k}.splice(${i},1);planForm()" aria-label="شيل">${SV(I.x,15)}</button>`}</div>`}).join('')
+  +`<button type="button" class="z540lk" onclick="grabPF();PF.${k}.push({id:uid(),d:'',a:''});planForm()">${SV(I.plus,15)} ${lbl}</button>`};
 
-/* ---------- الصفحة الأساسية ---------- */
-function vMain(){const ty=PF.ptype,[tl,ic,cl]=TY[ty],L=REG(),n=L.length,pn=L.filter(alive).length,t0=td(),ni=L.findIndex(i=>!alive(i)),nx=ni>=0?L[ni]:null,pc=n?pn/n:0,CC=251.3,lt=!!(nx&&nx.due&&nx.due<t0);
-  let h=hd(PF.id?'تعديل القسط':'قسط جديد',true)+'<div class="z539bd">';
-  h+=`<div class="z539hero"><div class="z539rg"><svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="40" fill="none" stroke="#1E2740" stroke-width="8"/>${pc>0?`<circle cx="56" cy="56" r="40" fill="none" stroke="#3DDC97" stroke-width="8" stroke-linecap="round" stroke-dasharray="${CC}" stroke-dashoffset="${(CC*(1-pc)).toFixed(1)}" transform="rotate(-90 56 56)"/>`:''}</svg><span class="ic ${cl}">${SV(I[ic],32)}</span></div>
-    <label class="z539nmw"><input class="z539nm" id="z539nm" dir="auto" value="${ES(PF.name||'')}" placeholder="اسم القسط" oninput="z539Set('name',this.value)"><span class="z539pn">${SV(I.edit,15)}</span></label>
-    <span class="z539ch ${cl}">${SV(I[ic],13)} ${ES(tl)}</span></div>`;
-  h+=`<div class="z539g2"><div class="z539st"><small>اتدفع</small><b><span class="n g">${pn}</span> <small>من ${n}</small></b></div><div class="z539st"><small>${lt?'متأخر من':'القسط الجاي'}</small><b class="${lt?'r':''}">${nx&&nx.due?ES(dLong(nx.due)):(n&&ni<0?'خلصت':'—')}</b></div></div>`;
-  let rows=row('folder','c3','البند',ES(cln(PF.cat)||'نفس اسم القسط'),"z539Pk('cat')");
-  if(ty==='cc'){rows+=`<div class="z539rw tap" onclick="z539Cc()"><span class="z539i c2">${SV(I.card)}</span><span class="z539k">على كشف الكريديت<small>ويتسدد من الـ Debit</small></span><span class="z539sw${PF.cc?' on':''}"></span></div>`;
-    if(PF.cc){const m=PF.acct&&isCr(PF.acct)?T(()=>M(PF.acct),null):null;rows+=row('card','c2','الكارت',m?ES(cln(m.name)):'<span class="w">اختار الكارت</span>',"z539Pk('card')")}}
-  if(ty==='app')rows+=inRow('card','c5','حد الائتمان','limit');
-  if(ty==='prop')rows+=inRow('home','c4','سعر الوحدة','price')+inRow('coin','c4','المقدم','down');
-  h+=`<div class="z539cd">${rows}</div>`;
-  /* الجدول */
-  h+=`<div class="z539lb">الجدول</div><div class="z539cd">`;
-  if(n){let st=ni<0?Math.max(0,n-10):Math.max(0,ni-4);const en=Math.min(n,st+10);st=Math.max(0,en-10);let d='';
-    if(st>0)d+=`<em dir="ltr">+${st}</em>`;
-    for(let i=st;i<en;i++){const it=L[i],a=alive(it),l=!a&&it.due&&it.due<t0;d+=`<span class="z539d ${a?'p':i===ni?'n'+(l?' l':''):l?'l':''}"></span>`}
-    if(en<n)d+=`<em class="e" dir="ltr">+${n-en}</em>`;
-    h+=`<div class="z539tl">${d}</div><div class="z539sm"><span>${n} قسط</span><span>سنوية وإضافية: ${(PF.ann||[]).length}</span></div>`}
-  else h+=`<div class="z539em">لسه مفيش أقساط · اعمل الجدول أو ضيف قسط بإيدك</div>`;
-  h+=`<div class="z539bt2"><button type="button" class="c3" onclick="z539V('items')">${SV(I.list,16)} ${n?'كل الأقساط':'قسط بإيدك'}</button><button type="button" class="c5" onclick="z539V('sch')">${SV(I.calp,16)} تعديل الجدول</button></div></div>`;
+function html(){const ty=PF.ptype,[tl,ic,cl]=TY[ty],t0=td();
+  const R=(PF.items||[]).filter(i=>i&&!i.k).slice().sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  const n=R.length,pn=R.filter(alive).length,ni=R.findIndex(i=>!alive(i)),nx=ni>=0?R[ni]:null,lt=!!(nx&&nx.due&&nx.due<t0),pc=n?pn/n:0,CC=232.5;
+  const tot=r2(R.reduce((q,i)=>q+PN(i.amount),0));
+  let h=`<div class="z540" dir="rtl"><div class="z540hd"><button type="button" class="z540ib" onclick="closeSheet()" aria-label="رجوع">${SV(I.back,20)}</button><b>${PF.id?'تعديل القسط':'قسط جديد'}</b><span class="z540ch ${cl}">${SV(I[ic],13)} ${tl}</span></div>`;
+  /* الاسم والتقدم */
+  h+=`<div class="z540hero"><div class="z540rg"><svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="37" fill="none" stroke="#222C45" stroke-width="7"/>${pc>0?`<circle cx="48" cy="48" r="37" fill="none" stroke="#3DDC97" stroke-width="7" stroke-linecap="round" stroke-dasharray="${CC}" stroke-dashoffset="${(CC*(1-pc)).toFixed(1)}" transform="rotate(-90 48 48)"/>`:''}</svg><span class="z540ri ${cl}">${SV(I[ic],28)}</span></div>
+    <input id="q1" class="z540nm" dir="auto" value="${ES(PF.name||'')}" placeholder="اسم القسط"></div>`;
+  h+=`<div class="z540g2"><div class="z540st"><small>الأقساط المدفوعة</small><b><span class="g">${pn}</span> <small>من ${n}</small></b></div><div class="z540st"><small>${lt?'متأخر من':'القسط الجاي'}</small><b class="${lt?'r':''}">${nx&&nx.due?ES(dLong(nx.due)):(n&&ni<0?'خلصت':'—')}</b></div></div>`;
+  /* البيانات */
+  const cats=T(()=>S.cats.filter(c=>c&&c.kind==='exp'),[]);
+  let b=`<div class="z540rw"><span class="z540i c3">${SV(I.folder)}</span><span class="z540k">البند</span><div class="z540sl"><select id="q2"><option value="">نفس اسم القسط</option>${cats.map(c=>`<option value="${ES(c.name)}" ${c.name===PF.cat?'selected':''}>${ES(c.name)}</option>`).join('')}</select></div></div>`;
+  if(ty==='cc'){const cr=T(()=>xCcAccts(),[]);
+    b+=`<div class="z540rw"><span class="z540i c2">${SV(I.card)}</span><span class="z540k">على كشف الكريديت<small>ويتسدد من الـ Debit</small></span><input type="checkbox" id="q-cc" class="z540sw" ${PF.cc?'checked':''} onchange="grabPF();PF.cc=this.checked;planForm()"></div>`;
+    if(PF.cc)b+=cr.length>1?`<div class="z540rw"><span class="z540i c2">${SV(I.card)}</span><span class="z540k">الكارت</span><div class="z540sl"><select id="q-cca">${T(()=>opt(cr,PF.cca),'')}</select></div></div>`
+      :cr.length?`<div class="z540rw"><span class="z540i c2">${SV(I.card)}</span><span class="z540k">الكارت</span><span class="z540v">${ES(cln(cr[0].name))}</span></div>`:'<div class="z540em">مفيش كارت كريديت متسجل في الحسابات</div>'}
+  if(ty==='app')b+=`<div class="z540rw"><span class="z540i c5">${SV(I.gauge)}</span><span class="z540k">حد الائتمان</span><input class="z540in" id="q-lim" inputmode="decimal" dir="ltr" value="${ES(PF.limit||'')}" placeholder="0"></div>`;
+  if(ty==='prop')b+=`<div class="z540rw"><span class="z540i c4">${SV(I.home)}</span><span class="z540k">سعر الوحدة</span><input class="z540in" id="q-pr" inputmode="decimal" dir="ltr" value="${ES(PF.price||'')}" placeholder="0"></div>`;
+  h+=`<div class="z540cd">${b}</div>`;
+  /* المقدم */
+  if(ty!=='cc')h+=sec('down','coin','c4','المقدم',PN(PF.down)?N(PF.down):'مفيش · دوس تضيف',inRow('مبلغ المقدم','q-dn',PF.down)+'<p class="z540hn">المقدم بيدخل في الإجمالي والمدفوع.</p>');
+  /* دفعة الاستلام */
+  if(ty==='prop')h+=sec('hand','key','c2','دفعة الاستلام',PN(PF.hand)?N(PF.hand)+(PF.handD?' · '+ES(dLong(PF.handD)):''):'مفيش',
+    inRow('المبلغ','q-hand',PF.hand)+`<div class="z540rw"><span class="z540k">ميعادها</span><div class="z540sl"><input id="q-hd" type="date" value="${ES(PF.handD||'')}"></div></div><p class="z540hn">مش بتنزل في جدول الأقساط، وبتتحسب في حسابات الوحدة.</p>`);
+  /* الأقساط */
+  const sc=PF.seg.reduce((a,s)=>a+(Math.round(PN(s.n))||0),0),st=PF.seg.reduce((a,s)=>a+(Math.round(PN(s.n))||0)*PN(s.a),0);
+  let g=`<div class="z540gen"><div class="z540sub">إنشاء الجدول</div>
+    ${PF.seg.map((s,i)=>`<div class="z540sg"><input data-s="n" data-i="${i}" inputmode="numeric" value="${ES(s.n)}" placeholder="عدد الشهور"><span>×</span><input data-s="a" data-i="${i}" inputmode="decimal" dir="ltr" value="${ES(s.a)}" placeholder="القيمة">${PF.seg.length>1?`<button type="button" class="z540x" onclick="grabPF();PF.seg.splice(${i},1);planForm()" aria-label="شيل">${SV(I.x,15)}</button>`:''}</div>`).join('')}
+    <button type="button" class="z540lk" onclick="grabPF();PF.seg.push({n:'',a:''});planForm()">${SV(I.plus,15)} مرحلة تانية (لو المبلغ بيتغير)</button>
+    <div class="z540rw"><span class="z540k">أول قسط</span><div class="z540sl"><input id="g3" type="date" value="${ES(PF.gd||'')}"></div></div>
+    <div class="z540rw"><span class="z540k">كل</span><div class="z540sl"><select id="g4">${T(()=>EVERY,[[1,'شهري']]).map(([v,l])=>`<option value="${v}" ${+PF.ge===+v?'selected':''}>${ES(l)}</option>`).join('')}</select></div></div>
+    <div class="z540rw"><span class="z540k">مصاريف الدفع لكل قسط</span><input class="z540in" id="q-fee" inputmode="decimal" dir="ltr" value="${ES(PF.fee==null?'':PF.fee)}" placeholder="0"></div>
+    ${sc?`<p class="z540hn">${sc} قسط · الإجمالي ${N(st)}</p>`:''}
+    <button type="button" class="z540bt c4" onclick="genItems()">إنشاء الأقساط</button></div>`;
+  g+=`<div class="z540tb2"><button type="button" class="z540chip c4" onclick="grabPF();PF.items.push({id:uid(),due:'',amount:''});PF._open=true;planForm()">${SV(I.plus,15)} قسط</button><button type="button" class="z540chip c3" onclick="ocrStart()">${SV(I.cam,15)} من صورة</button>${n?`<button type="button" class="z540chip c5" onclick="xInstAmt()">${SV(I.edit,15)} تعديل قيمة القسط</button><button type="button" class="z540chip c6" onclick="xInstDelAll()">${SV(I.trash,15)} حذف الأقساط</button>`:''}</div><div id="ocrst"></div>`;
+  let k=0;
+  g+=`<table class="pt z540tb"><tbody>${(PF.items||[]).map((it,i)=>{if(it.k)return '<tr class="z540hid"><td></td></tr>';k++;const dis=it.txId?'disabled':'';
+    return `<tr class="${it.txId?'pd':''}"><td class="z540n">القسط ${k}</td><td class="z540d"><input type="date" data-q="due" value="${ES(it.due||'')}" ${dis}></td><td class="z540a"><input type="text" inputmode="decimal" dir="ltr" data-q="amount" value="${ES(it.amount==null?'':it.amount)}" placeholder="المبلغ" ${dis}></td><td class="z540f"><input type="text" inputmode="decimal" dir="ltr" data-q="fee" value="${ES(it.fee==null?'':it.fee)}" placeholder="مصاريف" ${dis}></td><td class="z540e">${it.txId?'<span class="z540ok">اتدفع</span>':`<button type="button" class="z540x" onclick="grabPF();PF.items.splice(${i},1);PF._open=true;planForm()" aria-label="شيل">${SV(I.x,15)}</button>`}</td></tr>`}).join('')}</tbody></table>`;
+  if(!n)g+='<div class="z540em">لسه مفيش أقساط · اعمل الجدول فوق أو ضيف قسط</div>';
+  h+=sec('inst','cal','c3','الأقساط',n?`${n} قسط · ${N(tot)}${PN(PF.fee)?' · مصاريف '+N(PF.fee)+' للقسط':''}`:'لسه مفيش أقساط',g,!n);
+  /* معاملات الأبلكيشن */
+  if(ty==='app'&&PF.id){const D=PF.deals||[];
+    h+=sec('deal','bag','c5','المعاملات',D.length?D.length+' معاملة':'مفيش',
+      D.map(d=>`<div class="z540rw"><span class="z540k" dir="auto">${ES(cln(d.n))}</span><span class="z540v">${N(d.a)}</span></div>`).join('')
+      +`<button type="button" class="z540bt c5" onclick="xAppDeal('${PF.id}')">${SV(I.plus,15)} معاملة جديدة</button><p class="z540hn">المعاملة بتتحفظ على طول، فاحفظ تعديلاتك هنا الأول.</p>`)}
+  /* الدفعات السنوية */
+  if(ty==='prop'||(PF.ann||[]).length)h+=sec('ann','rep','c5','الدفعات السنوية والإضافية',(PF.ann||[]).length?(PF.ann.length+' دفعة'):'مفيش',rowsK('ann','دفعة'));
+  /* الصيانة */
+  if(ty==='prop')h+=sec('mnt','tool','c1','وديعة الصيانة · برا الإجمالي',(PF.mnt||[]).length?(PF.mnt.length+' دفعة'):'مفيش',rowsK('mnt','دفعة صيانة'));
   /* المستندات والملاحظات */
-  let fb='';try{fb=filesBox(PF.files,'plan')}catch(e){console.error('539 files',e)}
-  h+=`<div class="z539lb">المستندات والملاحظات</div><div class="z539cd"><div class="z539fl">${fb}</div><div class="z539nt"><textarea id="z539nt" dir="auto" placeholder="اكتب ملاحظة…" oninput="z539Set('note',this.value)">${ES(PF.note||'')}</textarea></div></div>`;
-  return h+'</div>'+ft()}
-
-/* ---------- كل الأقساط ---------- */
-function vItems(){const L=REG(),n=L.length,t0=td(),ni=L.findIndex(i=>!alive(i));
-  let h=hd('الأقساط ('+n+')')+'<div class="z539bd">';
-  h+=`<div class="z539tb"><button type="button" class="z539chip c4" onclick="z539It('')">${SV(I.plus,15)} قسط</button><button type="button" class="z539chip c3" onclick="z539Ocr()">${SV(I.cam,15)} من صورة</button>${n?`<button type="button" class="z539chip c6" onclick="z539DelAll()">${SV(I.trash,15)} حذف الأقساط</button>`:''}</div><div id="ocrst"></div>`;
-  if(!n)h+='<div class="z539cd"><div class="z539em">مفيش أقساط · دوس «قسط» أو «من صورة»</div></div>';
-  else h+=`<div class="z539cd">${L.map((it,i)=>{const t=alive(it),late=!t&&it.due&&it.due<t0;
-    const pl=t?`<span class="z539pl c4">${SV(I.ok,12)} اتدفع</span>`:late?'<span class="z539pl c6">متأخر</span>':i===ni?'<span class="z539pl c3">الجاي</span>':'<span class="z539pl c1">لسه</span>';
-    return `<div class="z539it tap${t?' pd':''}" onclick="z539It('${it.id}')"><span class="dt"><b class="n">${it.due?ES(dm(it.due)):'من غير ميعاد'}</b><small>القسط ${i+1} من ${n}</small></span><b class="n am">${N(it.amount)}</b>${pl}</div>`}).join('')}</div><p class="z539hn">التعديلات هنا بتتسجل لما تدوس «حفظ».</p>`;
-  return h+'</div>'+ft()}
-function pkItem(id){const it=id?(PF.items||[]).find(x=>x.id===id):null,t=alive(it),L=REG(),i=it?L.indexOf(it)+1:0;
-  if(t)return `<h4>القسط ${i} · اتدفع</h4><div class="z539cd"><div class="z539rw"><span class="z539k">الميعاد</span><span class="z539v n">${ES(dm(it.due))}</span></div><div class="z539rw"><span class="z539k">المبلغ</span><span class="z539v n">${N(it.amount)}</span></div><div class="z539rw"><span class="z539k">اتدفع يوم</span><span class="z539v n">${ES(dm(t.date))}</span></div></div><p class="z539hn">القسط المدفوع ما يتعدلش من هنا. عشان تغيّره افتح المعاملة.</p><button type="button" class="z539sv" onclick="z539Tx('${t.id}')">افتح المعاملة</button>`;
-  const last=L.length?L[L.length-1]:null,dd=it?(it.due||''):(last&&last.due?T(()=>addMonths(last.due,1),''):td()),aa=it?it.amount:(last?last.amount:'');
-  return `<h4>${it?'القسط '+i:'قسط جديد'}</h4><label class="z539f"><small>الميعاد</small><input type="date" id="z539id" value="${ES(dd)}"></label><label class="z539f"><small>المبلغ</small><input id="z539ia" inputmode="decimal" dir="ltr" value="${ES(aa==null?'':aa)}" placeholder="0"></label><button type="button" class="z539sv" onclick="z539ItSv('${id||''}')">${it?'تم':'ضيف القسط'}</button>${it?`<button type="button" class="z539dl" onclick="z539ItDel('${id}')">${SV(I.trash,16)} شيل القسط ده</button>`:''}`}
-
-/* ---------- تعديل الجدول ---------- */
-function rowsK(k,t,add){const A=PF[k]||[];
-  return `<div class="z539lb">${t} (${A.length})</div><div class="z539cd">${A.map((x,i)=>{const it=(PF.items||[]).find(q=>q.id===x.id),pd=alive(it);
-    return `<div class="z539ar"><input type="date" value="${ES(x.d||'')}" ${pd?'disabled':''} onchange="z539Ar('${k}',${i},'d',this.value)"><input inputmode="decimal" dir="ltr" placeholder="المبلغ" value="${ES(x.a||'')}" ${pd?'disabled':''} oninput="z539Ar('${k}',${i},'a',this.value)">${pd?'<span class="z539pl c4">اتدفع</span>':`<button type="button" class="z539x" onclick="z539ArDel('${k}',${i})" aria-label="شيل">${SV(I.x,16)}</button>`}</div>`}).join('')||'<div class="z539em">مفيش</div>'}<button type="button" class="z539add" onclick="z539ArAdd('${k}')">${SV(I.plus,15)} ${add}</button></div>`}
-function vSch(){let h=hd('تعديل الجدول')+'<div class="z539bd">';
-  h+=`<div class="z539cd"><div class="z539rw tap" onclick="z539Gen()"><span class="z539i c5">${SV(I.calp)}</span><span class="z539k">إنشاء الأقساط<small>عدد الشهور × القيمة · أول قسط · كل كام شهر</small></span></div></div>`;
-  h+=rowsK('ann','الدفعات السنوية والإضافية','دفعة');
-  if(PF.ptype==='prop')h+=rowsK('mnt','دفعات الصيانة · برا الإجمالي','دفعة صيانة');
-  return h+'</div>'+ft()}
-
-/* ---------- الاختيار من تحت ---------- */
-const nq=s=>T(()=>normAr(s),String(s||'').toLowerCase());
-function catList(q){const v=nq(q),L=T(()=>S.cats.filter(c=>c&&c.kind==='exp'&&!c.del),[]).filter(c=>!v||nq(c.name).includes(v)).slice(0,60);
-  return `<div class="z539op${!PF.cat?' on':''}" onclick="z539Cat('')">${SV(I.tag,17)} نفس اسم القسط</div>`+L.map(c=>`<div class="z539op${c.name===PF.cat?' on':''}" onclick="z539Cat('${c.id}')">${SV(I.folder,17)} <span dir="auto">${ES(cln(c.name))}</span></div>`).join('')}
-const pkCat=()=>`<h4>البند</h4><input class="z539q" dir="auto" placeholder="دوّر على بند" oninput="z539Qf(this.value)"><div id="z539pl">${catList('')}</div>`;
-function pkCard(){const L=T(()=>S.methods.filter(m=>m&&(m.active||m.id===PF.acct)&&isCr(m.id)),[]);
-  return '<h4>الكارت</h4>'+(L.map(m=>`<div class="z539op${m.id===PF.acct?' on':''}" onclick="z539Card('${m.id}')"><span class="z539lg">${T(()=>xMIc(m,1),'')}</span> ${ES(cln(m.name))}</div>`).join('')||'<div class="z539em">مفيش كارت كريديت متسجل في الحسابات</div>')}
-
-/* ---------- الرسم ---------- */
-function draw(){if(!PF)return hide();const rt=ov().querySelector('.z539rt'),bd=rt.querySelector('.z539bd'),sc=bd&&rt.dataset.vw===VW?bd.scrollTop:0;
-  let h=VW==='items'?vItems():VW==='sch'?vSch():vMain();
-  if(PK)h+=`<div class="z539sc" onclick="z539PkX()"></div><div class="z539pk"><span class="z539gr"></span>${PK==='cat'?pkCat():PK==='card'?pkCard():PK.indexOf('it:')===0?pkItem(PK.slice(3)):''}</div>`;
-  rt.innerHTML=`<div class="z539pg">${h}</div>`;rt.dataset.vw=VW;const nb=rt.querySelector('.z539bd');if(nb&&sc)nb.scrollTop=sc}
-
-/* ---------- الأزرار ---------- */
-window.z539Set=(k,v)=>{if(PF)PF[k]=v};
-window.z539Back=function(){if(PK){PK=null;return draw()}if(MENU){MENU=false;return draw()}if(VW!=='main'){VW='main';return draw()}hide()};
-window.z539Mn=function(){MENU=!MENU;draw()};
-window.z539Del=function(){MENU=false;draw();if(PF&&PF.id)try{planDel(PF.id)}catch(e){console.error('539 del',e)}};
-window.z539V=function(v){VW=v;PK=null;MENU=false;draw()};
-window.z539Pk=function(k){PK=k;MENU=false;draw()};
-window.z539PkX=function(){PK=null;draw()};
-window.z539Qf=function(v){const e=$1('#z539pl');if(e)e.innerHTML=catList(v)};
-window.z539Cat=function(id){const c=id?T(()=>C(id),null):null;PF.cat=c?c.name:'';PK=null;draw()};
-window.z539Card=function(id){PF.acct=id;PK=null;draw()};
-window.z539Cc=function(){PF.cc=!PF.cc;if(PF.cc&&!(PF.acct&&isCr(PF.acct)))PK='card';draw()};
-window.z539It=function(id){PK='it:'+(id||'');draw()};
-window.z539ItSv=function(id){const d=($1('#z539id')||{}).value||'',a=T(()=>parseNum(($1('#z539ia')||{}).value||''),0);
-  if(!d)return toast('اختار الميعاد');if(!(a>0))return toast('اكتب المبلغ');
-  let it=id?(PF.items||[]).find(x=>x.id===id):null;if(it&&alive(it))return;
-  if(!it){it={id:uid(),due:'',amount:''};PF.items.push(it)}it.due=d;it.amount=String(a);
-  PF.items.sort((x,y)=>(x.due||'').localeCompare(y.due||''));PK=null;draw();toast('اتعدّل · دوس حفظ عشان يتسجل')};
-window.z539ItDel=function(id){const it=(PF.items||[]).find(x=>x.id===id);if(!it||alive(it))return;PF.items=PF.items.filter(x=>x.id!==id);PK=null;draw()};
-window.z539Tx=function(id){PK=null;draw();if(OV)OV.classList.add('dim');try{editTx(id)}catch(e){console.error('539 tx',e);OV.classList.remove('dim')}};
-window.z539Ocr=function(){try{ocrStart()}catch(e){console.error('539 ocr',e)}};
-window.z539DelAll=function(){try{xInstDelAll()}catch(e){console.error('539 delall',e)}};
-window.z539Ar=function(k,i,f,v){const x=(PF[k]||[])[i];if(x)x[f]=v};
-window.z539ArDel=function(k,i){(PF[k]||[]).splice(i,1);draw()};
-window.z539ArAdd=function(k){(PF[k]=PF[k]||[]).push({id:uid(),d:'',a:''});draw()};
-/* إنشاء الأقساط: جزء التوليد القديم لحد ما ييجي كود genItems */
-window.z539Gen=function(){CCK=PF.cc;OLD=true;PF._g=true;try{_pf0()}catch(e){console.error('539 gen',e);OLD=false;CCK=null;if(OV)OV.classList.remove('dim')}};
-window.z539Save=function(){try{planSave()}catch(e){console.error('539 save',e)}};
+  let fb='';try{fb=filesBox(PF.files,'plan')}catch(e){console.error('540 files',e)}
+  const nf=(PF.files||[]).length;
+  h+=sec('docs','clip','c1','المستندات والملاحظات',[nf?nf+' ملف':'',cln(PF.note||'').slice(0,30)].filter(Boolean).join(' · ')||'مفيش',`<div class="z540fl">${fb}</div><textarea id="q3" dir="auto" placeholder="اكتب ملاحظة…">${ES(PF.note||'')}</textarea>`);
+  h+=`<button type="button" class="btn z540sv" onclick="planSave()">حفظ</button>${PF.id?`<button type="button" class="z540del" onclick="planDel('${PF.id}')">${SV(I.trash,16)} حذف القسط</button>`:''}</div>`;
+  return h}
 
 /* ---------- التركيب ---------- */
-try{const _sv=save;save=function(){SVN++;return _sv.apply(this,arguments)}}catch(e){console.error('539 save wrap',e)}
+function post(keep){const sz=$1('#sheet .sz');if(!sz)return;sz.classList.add('z373ok','z370ok','z540ok');
+  if(keep)requestAnimationFrame(()=>{try{sz.scrollTop=keep[0];const s=$1('#sheet');if(s)s.scrollTop=keep[1]}catch(e){}})}
 const _pf0=planForm;
-planForm=function(){if(OLD)return _pf0.apply(this,arguments);
-  try{if(!PF)return;norm();const sh=document.getElementById('sheet');
-    if(sh&&sh.classList.contains('open')){SILENT=true;try{closeSheet()}finally{SILENT=false}}
-    open();draw()}catch(e){console.error('539 form',e);hide();OLD=true;try{return _pf0.apply(this,arguments)}finally{OLD=false}}};
-try{const _pn=planNew;planNew=function(t){VW='main';PK=null;MENU=false;TYN=(typeof t==='string'&&TY[t])?t:null;return _pn.apply(this,arguments)}}catch(e){console.error('539 new',e)}
-try{const _pe=planEdit;planEdit=function(){VW='main';PK=null;MENU=false;TYN=null;return _pe.apply(this,arguments)}}catch(e){console.error('539 edit',e)}
-try{const _ps=planSave;planSave=function(){const n0=SVN,r=_ps.apply(this,arguments);Promise.resolve(r).then(()=>{if(isOn()&&SVN>n0)hide()}).catch(()=>{});return r}}catch(e){console.error('539 ps',e)}
-try{const _pd=planDel;planDel=function(id){const r=_pd.apply(this,arguments);Promise.resolve(r).then(()=>{if(!isOn())return;if(!T(()=>plan(id),null))hide();else draw()}).catch(()=>{});return r}}catch(e){console.error('539 pd',e)}
-/* أي شيت قديم بيتفتح فوق الصفحة: الصفحة تستخبى لحد ما يتقفل */
-try{const _sh=sheet;sheet=function(){if(isOn())OV.classList.add('dim');return _sh.apply(this,arguments)}}catch(e){console.error('539 sheet',e)}
-try{const _cs=closeSheet;closeSheet=function(){const r=_cs.apply(this,arguments);try{
-  if(!SILENT&&OV&&OV.classList.contains('dim')){OV.classList.remove('dim');if(OLD){OLD=false;if(PF&&CCK!=null)PF.cc=CCK;CCK=null}if(PF&&isOn()){norm();draw()}}}catch(e){console.error('539 cs',e)}return r}}catch(e){console.error('539 cs wrap',e)}
-try{const _ak=ask;ask=function(){const on=vis();if(on)OV.classList.add('dim2');const r=_ak.apply(this,arguments);Promise.resolve(r).finally(()=>{if(OV)OV.classList.remove('dim2')}).catch(()=>{});return r}}catch(e){console.error('539 ask',e)}
-try{const _ts=toast;toast=function(m){try{if(vis()){const t=OV.querySelector('.z539ts');t.textContent=cln(m)||String(m||'');t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),2400)}}catch(e){}return _ts.apply(this,arguments)}}catch(e){console.error('539 toast',e)}
-try{const _hb=handleBack;handleBack=function(){if(vis()){z539Back();return true}return _hb.apply(this,arguments)}}catch(e){console.error('539 back',e)}
-try{const _sl=showLock;showLock=function(){if(isOn()&&T(()=>LK.pin,false)){LKH=true;OV.classList.add('lk')}return _sl.apply(this,arguments)}}catch(e){console.error('539 lock',e)}
-try{const _ul=unlock;unlock=function(){const r=_ul.apply(this,arguments);if(LKH){LKH=false;if(OV)OV.classList.remove('lk')}return r}}catch(e){console.error('539 unlock',e)}
+planForm=function(){if(!PF)return;let keep=null;
+  try{const sh=$1('#sheet');if(sh&&sh.classList.contains('open')&&$1('#sheet .z540')){const sz=$1('#sheet .sz');keep=[sz?sz.scrollTop:0,sh.scrollTop||0]}}catch(e){}
+  try{norm();sheet(html())}catch(e){console.error('540 form',e);return _pf0.apply(this,arguments)}
+  try{post(keep)}catch(e){console.error('540 post',e)}};
 
 /* ---------- الشكل ---------- */
 const mk=d=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${d}</svg>`)}")`;
-const R='html body #z539o#z539o#z539o';
-const css=document.createElement('style');css.id='z539css';css.textContent=`
-#z539o{position:fixed;inset:0;z-index:2147481000;display:none;background:#0A0E1A}
-${R}.on{display:block!important}
-${R}.dim,${R}.dim2,${R}.lk{visibility:hidden!important}
-${R} .z539rt{height:100%}
-${R} .z539pg{position:relative;height:100%;display:flex;flex-direction:column;direction:rtl;color:#E8ECF4}
+const R='html body #sheet#sheet#sheet .z540';
+const css=document.createElement('style');css.id='z540css';css.textContent=`
+html body #sheet#sheet#sheet .sz.z540ok{opacity:1!important}
+${R}{direction:rtl;color:#E8ECF4;padding:2px 0 8px}
 ${R} svg{display:block;flex:none}
-${R} .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-${R} .z539hd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
-${R} .z539hd b{flex:1;font-size:17px;font-weight:500}
-${R} .z539ib{width:42px;height:42px;flex:0 0 42px;border-radius:14px!important;background:#131A2B!important;color:#C7CEDD!important;border:0!important;padding:0!important;display:flex;align-items:center;justify-content:center}
-${R} .z539bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 18px}
-${R} .z539ft{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #1E2740;background:#0A0E1A}
-${R} .z539sv{width:100%;height:50px;border:0!important;border-radius:16px!important;background:#3DDC97!important;color:#0A0E1A!important;font:inherit;font-size:16px;font-weight:500}
-${R} .z539hero{text-align:center;padding:6px 0 2px}
-${R} .z539rg{position:relative;width:112px;height:112px;margin:0 auto}
-${R} .z539rg .ic{position:absolute;inset:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-${R} .z539nmw{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;cursor:text}
-${R} .z539nm{field-sizing:content;min-width:5ch;max-width:80%;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#E8ECF4!important;font:inherit!important;font-size:21px!important;font-weight:500!important;text-align:center!important;padding:2px 0!important;height:auto!important;margin:0!important}
-${R} .z539nm::placeholder{color:#5D6782}
-${R} .z539pn{color:#8B94A8}
-${R} .z539ch{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:12px;padding:4px 10px;border-radius:99px}
 ${R} .c1{background:#1A2235!important;color:#8B94A8!important}${R} .c2{background:#3A3117!important;color:#F2C14E!important}
 ${R} .c3{background:#16264A!important;color:#7FA6F0!important}${R} .c4{background:#123A2B!important;color:#3DDC97!important}
 ${R} .c5{background:#2A2244!important;color:#B9A6FF!important}${R} .c6{background:#3A1E22!important;color:#FF8A7A!important}
-${R} .z539g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-${R} .z539st{background:#131A2B;border-radius:16px;padding:10px 12px}
-${R} .z539st small{display:block;font-size:12px;color:#8B94A8}
-${R} .z539st b{display:block;font-size:17px;font-weight:500;margin-top:2px}
-${R} .z539st b small{display:inline;font-size:12px}
-${R} .z539st .g{color:#3DDC97}${R} .z539st b.r{color:#FF8A7A}
-${R} .z539cd{background:#131A2B;border-radius:18px;overflow:hidden;margin-top:12px}
-${R} .z539rw{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;box-sizing:border-box}
-${R} .z539rw+.z539rw{border-top:1px solid #1E2740}
-${R} .tap{cursor:pointer}
-${R} .z539i{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center}
-${R} .z539k{font-size:14.5px;flex:none}
-${R} .z539k small{display:block;font-size:12px;color:#8B94A8;margin-top:2px}
-${R} .z539v{margin-inline-start:auto;font-size:14px;color:#AAB3C8;text-align:left;min-width:0;overflow-wrap:anywhere}
-${R} .w{color:#F2C14E}
-${R} .z539in{margin-inline-start:auto;width:46%!important;background:#0E1424!important;border:1px solid #222B40!important;border-radius:10px!important;color:#E8ECF4!important;font:inherit!important;font-size:15px!important;padding:8px 10px!important;text-align:left!important;height:auto!important;box-shadow:none!important}
-${R} .z539sw{margin-inline-start:auto;width:44px;height:26px;border-radius:99px;background:#2B3654;position:relative;flex:none;transition:background .2s}
-${R} .z539sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .2s}
-${R} .z539sw.on{background:#3DDC97}${R} .z539sw.on::after{right:21px}
-${R} .z539lb{font-size:13px;color:#8B94A8;margin:18px 6px 0}
-${R} .z539tl{display:flex;align-items:center;gap:5px;padding:14px 14px 0}
-${R} .z539tl em{font-style:normal;font-size:12px;color:#8B94A8}
-${R} .z539tl em.e{margin-inline-start:auto}
-${R} .z539d{width:11px;height:11px;border-radius:50%;background:#2B3654;flex:none}
-${R} .z539d.p{background:#3DDC97}${R} .z539d.l{background:#FF8A7A}
-${R} .z539d.n{width:13px;height:13px;background:transparent;box-shadow:inset 0 0 0 2.5px #3DDC97}
-${R} .z539d.n.l{box-shadow:inset 0 0 0 2.5px #FF8A7A}
-${R} .z539sm{display:flex;padding:10px 14px 0;font-size:13.5px}
-${R} .z539sm span:last-child{margin-inline-start:auto;font-size:12.5px;color:#8B94A8}
-${R} .z539bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 14px}
-${R} .z539bt2 button,${R} .z539chip{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:12px!important;border:0!important;font:inherit;font-size:13.5px;cursor:pointer}
-${R} .z539tb{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-${R} .z539em{padding:16px 14px;font-size:13.5px;color:#8B94A8;text-align:center}
-${R} .z539hn{font-size:12.5px;color:#8B94A8;margin:8px 6px 0;line-height:1.7}
-${R} .z539fl{padding:12px 14px 4px}
-${R} .z539fl .files{display:flex;flex-wrap:wrap;gap:8px}
-${R} .z539fl .fadd{width:68px;height:64px;border-radius:14px!important;border:1.5px dashed #2F3B5C!important;background:transparent!important;color:#3DDC97!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:0!important;padding:0!important}
-${R} .z539fl .fadd small{font-size:11.5px!important;color:#8B94A8!important}
-${R} .z539fl .fadd::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--mk) center/contain no-repeat;mask:var(--mk) center/contain no-repeat}
-${R} .z539fl .fadd{--mk:${mk(I.plus)}}
-${R} .z539fl .fadd:nth-last-of-type(3){--mk:${mk(I.cam)}}
-${R} .z539fl .fadd:nth-last-of-type(2){--mk:${mk("<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.5'/><path d='M21 16l-5-5-8 8'/>")}}
-${R} .z539fl .fadd:nth-last-of-type(1){--mk:${mk("<path d='M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7'/>")}}
-${R} .z539nt{border-top:1px solid #1E2740}
-${R} .z539nt textarea{display:block;width:100%!important;min-height:76px;box-sizing:border-box;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#E8ECF4!important;font:inherit!important;font-size:14.5px!important;resize:none;padding:13px 14px!important;margin:0!important}
-${R} .z539it{display:flex;align-items:center;gap:10px;padding:12px 14px}
-${R} .z539it+.z539it{border-top:1px solid #1E2740}
-${R} .z539it .dt{display:flex;flex-direction:column;min-width:0}
-${R} .z539it .dt b{font-size:14.5px;font-weight:500}
-${R} .z539it .dt small{font-size:12px;color:#8B94A8;margin-top:2px}
-${R} .z539it .am{margin-inline-start:auto;font-size:15px;font-weight:500}
-${R} .z539it.pd .dt b,${R} .z539it.pd .am{color:#8B94A8}
-${R} .z539pl{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 9px;border-radius:99px;flex:none}
-${R} .z539ar{display:flex;gap:8px;align-items:center;padding:10px 14px}
-${R} .z539ar+.z539ar{border-top:1px solid #1E2740}
-${R} .z539ar input,${R} .z539f input,${R} .z539q{flex:1;min-width:0;box-sizing:border-box;background:#0E1424!important;border:1px solid #222B40!important;border-radius:12px!important;color:#E8ECF4!important;font:inherit!important;font-size:15px!important;padding:10px 12px!important;color-scheme:dark;height:auto!important;box-shadow:none!important}
-${R} .z539ar input:disabled{opacity:.55}
-${R} .z539x{width:36px;height:36px;flex:0 0 36px;border-radius:10px!important;border:0!important;background:#3A1E22!important;color:#FF8A7A!important;display:flex;align-items:center;justify-content:center;padding:0!important}
-${R} .z539add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border:0!important;border-top:1px solid #1E2740!important;background:transparent!important;color:#3DDC97!important;font:inherit;font-size:13.5px}
-${R} .z539mnx{position:absolute;inset:0;z-index:2}
-${R} .z539mn{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:14px;z-index:3;background:#1A2235;border-radius:14px;padding:6px;min-width:170px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-${R} .z539mn button{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;background:transparent!important;border:0!important;color:#FF8A7A!important;font:inherit;font-size:14px;border-radius:10px}
-${R} .z539sc{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:4}
-${R} .z539pk{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#131A2B;border-radius:22px 22px 0 0;padding:10px 14px calc(16px + env(safe-area-inset-bottom));max-height:75%;overflow-y:auto;box-sizing:border-box}
-${R} .z539pk .z539cd{background:#0E1424}
-${R} .z539gr{display:block;width:40px;height:4px;border-radius:2px;background:#2B3654;margin:0 auto 8px}
-${R} .z539pk h4{margin:6px 4px 12px;font-size:16px;font-weight:500}
-${R} .z539q{width:100%!important;margin-bottom:8px}
-${R} .z539op{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;font-size:14.5px;cursor:pointer}
-${R} .z539op.on{background:#16264A;color:#7FA6F0}
-${R} .z539lg img{width:22px;height:22px;border-radius:50%;display:block}
-${R} .z539f{display:block;margin:0 0 12px}
-${R} .z539f small{display:block;font-size:12.5px;color:#8B94A8;margin:0 2px 6px}
-${R} .z539f input{width:100%!important}
-${R} .z539dl{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:12px;background:transparent!important;border:0!important;color:#FF8A7A!important;font:inherit;font-size:14px}
-${R} .z539ts{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#E8ECF4;color:#0A0E1A;padding:10px 16px;border-radius:14px;font-size:14px;z-index:9;transition:opacity .25s,transform .25s;pointer-events:none;max-width:86%;text-align:center}
-${R} .z539ts.on{opacity:1;transform:translate(-50%,0)}
+${R} .z540hd{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+${R} .z540hd>b{flex:1;font-size:17px;font-weight:500}
+${R} .z540ib{width:40px;height:40px;flex:0 0 40px;border-radius:13px!important;background:#18213A!important;color:#C7CEDD!important;border:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;min-height:0!important}
+${R} .z540ch{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:99px}
+${R} .z540hero{text-align:center}
+${R} .z540rg{position:relative;width:96px;height:96px;margin:0 auto}
+${R} .z540ri{position:absolute;inset:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+${R} input.z540nm{display:block;width:100%!important;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#E8ECF4!important;font:inherit!important;font-size:21px!important;font-weight:500!important;text-align:center!important;padding:8px 0 2px!important;min-height:0!important;margin:0!important}
+${R} input.z540nm::placeholder{color:#5D6782}
+${R} .z540g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+${R} .z540st{background:#18213A;border-radius:16px;padding:10px 12px}
+${R} .z540st small{display:block;font-size:12px;color:#8B94A8}
+${R} .z540st b{display:block;font-size:16px;font-weight:500;margin-top:2px}
+${R} .z540st b small{display:inline}${R} .z540st .g{color:#3DDC97}${R} .z540st b.r{color:#FF8A7A}
+${R} .z540cd,${R} .z540sc{background:#18213A;border-radius:18px;margin-top:10px;overflow:hidden}
+${R} .z540sc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+${R} .z540sc>summary::-webkit-details-marker{display:none}
+${R} .z540sc[open]>summary{border-bottom:1px solid #222C45}
+${R} .z540dg{margin-inline-start:auto;color:#8B94A8;transition:transform .2s}
+${R} .z540sc[open] .z540dg{transform:rotate(180deg)}
+${R} .z540t{min-width:0}${R} .z540t b{display:block;font-size:14.5px;font-weight:500}
+${R} .z540t small{display:block;font-size:12px;color:#8B94A8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${R} .z540bd{padding:4px 0 10px}
+${R} .z540i{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+${R} .z540rw{display:flex;align-items:center;gap:10px;padding:9px 14px;min-height:52px;box-sizing:border-box}
+${R} .z540cd .z540rw+.z540rw{border-top:1px solid #222C45}
+${R} .z540k{font-size:14px;flex:1 1 auto;min-width:0}
+${R} .z540k small{display:block;font-size:12px;color:#8B94A8;margin-top:2px}
+${R} .z540v{margin-inline-start:auto;font-size:14px;color:#AAB3C8;text-align:left}
+${R} .z540sl{flex:0 0 52%;min-width:0;margin-inline-start:auto}
+${R} .z540sl .xsel{width:100%!important;margin:0!important;min-height:42px!important}
+${R} input:not([type=checkbox]):not(.z540nm),${R} textarea{display:block;width:100%!important;box-sizing:border-box!important;background:#0E1424!important;border:1px solid #24304D!important;border-radius:12px!important;color:#E8ECF4!important;font:inherit!important;font-size:15px!important;padding:9px 12px!important;min-height:42px!important;height:auto!important;box-shadow:none!important;margin:0!important;color-scheme:dark}
+${R} input:disabled{opacity:.55}
+${R} input.z540in{flex:0 0 52%;width:52%!important;margin-inline-start:auto!important;text-align:left!important}
+${R} textarea{min-height:80px!important;resize:none;margin:10px 14px 0!important;width:calc(100% - 28px)!important}
+${R} .z540sw{appearance:none;-webkit-appearance:none;margin-inline-start:auto!important;width:44px!important;height:26px!important;flex:0 0 44px;border-radius:99px!important;background:#2B3654!important;position:relative;border:0!important;cursor:pointer;transition:background .2s}
+${R} .z540sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .2s}
+${R} .z540sw:checked{background:#3DDC97!important}${R} .z540sw:checked::after{right:21px}
+${R} .z540hn{font-size:12.5px;color:#8B94A8;margin:6px 14px 0;line-height:1.7}
+${R} .z540em{padding:12px 14px;font-size:13px;color:#8B94A8;text-align:center}
+${R} .z540gen{margin:6px 10px 10px;background:#121A2E;border-radius:14px;padding:6px 0 10px}
+${R} .z540sub{font-size:13px;color:#8B94A8;padding:6px 14px 2px}
+${R} .z540sg{display:flex;align-items:center;gap:8px;padding:6px 14px}
+${R} .z540sg>span{color:#8B94A8}
+${R} .z540lk{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);margin:6px 14px 0;padding:9px;border:1px dashed #2F3B5C!important;border-radius:12px!important;background:transparent!important;color:#3DDC97!important;font:inherit;font-size:13px;min-height:0!important}
+${R} .z540bt{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 28px);margin:10px 14px 0;padding:11px;border:0!important;border-radius:12px!important;font:inherit;font-size:14px;font-weight:500;min-height:0!important}
+${R} .z540tb2{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 8px}
+${R} .z540chip{display:flex;align-items:center;gap:6px;padding:8px 12px;border:0!important;border-radius:12px!important;font:inherit;font-size:13px;min-height:0!important;width:auto!important;margin:0!important}
+${R} table.z540tb,${R} table.z540tb tbody{display:block!important;width:100%!important;border:0!important;margin:0!important;background:transparent!important}
+${R} table.z540tb tr{display:grid!important;grid-template-columns:1fr 1fr 36px;grid-template-areas:"n d e" "a f e";gap:8px;align-items:center;padding:10px 14px;border-top:1px solid #222C45;background:transparent!important}
+${R} table.z540tb tr.z540hid{display:none!important}
+${R} table.z540tb td{display:block!important;padding:0!important;border:0!important;background:transparent!important;min-width:0}
+${R} .z540n{grid-area:n;font-size:13px;color:#8B94A8}${R} .z540d{grid-area:d}${R} .z540a{grid-area:a}${R} .z540f{grid-area:f}${R} .z540e{grid-area:e}
+${R} .z540d .xsel{width:100%!important;margin:0!important;min-height:42px!important}
+${R} tr.pd .z540n{color:#3DDC97}
+${R} .z540x{width:34px;height:34px;flex:0 0 34px;border-radius:10px!important;border:0!important;background:#3A1E22!important;color:#FF8A7A!important;display:flex;align-items:center;justify-content:center;padding:0!important;min-height:0!important}
+${R} .z540ok{font-size:11px;padding:3px 6px;border-radius:99px;background:#123A2B;color:#3DDC97;white-space:nowrap}
+${R} .z540ar{display:flex;align-items:center;gap:8px;padding:6px 14px}
+${R} .z540ar .z540sl{flex:1 1 50%}
+${R} .z540fl{padding:8px 14px 0}
+${R} .z540fl .files{display:flex;flex-wrap:wrap;gap:8px}
+${R} .z540fl .fadd{width:68px;height:64px;border-radius:14px!important;border:1.5px dashed #2F3B5C!important;background:transparent!important;color:#3DDC97!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:0!important;padding:0!important;min-height:0!important}
+${R} .z540fl .fadd small{font-size:11.5px!important;color:#8B94A8!important}
+${R} .z540fl .fadd::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:var(--mk) center/contain no-repeat;mask:var(--mk) center/contain no-repeat}
+${R} .z540fl .fadd{--mk:${mk(I.plus)}}
+${R} .z540fl .fadd:nth-last-of-type(3){--mk:${mk(I.cam)}}
+${R} .z540fl .fadd:nth-last-of-type(2){--mk:${mk("<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.5'/><path d='M21 16l-5-5-8 8'/>")}}
+${R} .z540fl .fadd:nth-last-of-type(1){--mk:${mk(I.clip)}}
+${R} .z540sv{display:block;width:100%!important;height:50px;margin:16px 0 0!important;border:0!important;border-radius:16px!important;background:#3DDC97!important;color:#0A0E1A!important;font:inherit;font-size:16px;font-weight:500}
+${R} .z540del{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:6px;padding:12px;background:transparent!important;border:0!important;color:#FF8A7A!important;font:inherit;font-size:14px;min-height:0!important}
 `;document.head.appendChild(css);
-})()}catch(e){console.error('fix 2.21.539',e)}
-/* ========== نهاية 2.21.539 ========== */
+})()}catch(e){console.error('fix 2.21.540',e)}
+/* ========== نهاية 2.21.540 ========== */
 
 /* نهاية fix.js */
 
