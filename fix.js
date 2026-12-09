@@ -32183,6 +32183,52 @@ ${R} .z540del{display:flex;align-items:center;justify-content:center;gap:6px;wid
 })()}catch(e){console.error('fix 2.21.540',e)}
 /* ========== نهاية 2.21.540 ========== */
 
+/* ========== 2.21.541 · قسط العربية يرجع «قسط عادي» (تصليح 539) + شيل الحساب والطريقة من كل الأقساط (الكريديت بيفضل فيه الكارت بس) ========== */
+try{XVER2='2.21.541';XVBUILD2='09/12/2026 - 02:20 م'}catch(e){}
+try{(function(){
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const nA=s=>T(()=>normAr(s),String(s||'').trim());
+const isCr=id=>!!T(()=>xIsCr(id),false);
+/* الحساب للكريديت بس (الكارت) · الطريقة مش بتتحفظ في أي قسط */
+function strip(p){if(!p)return false;let ch=false;
+  if(!p.cc&&Object.prototype.hasOwnProperty.call(p,'acct')){delete p.acct;ch=true}
+  if(Object.prototype.hasOwnProperty.call(p,'via')){delete p.via;ch=true}
+  return ch}
+/* بعد أي حفظ قسط ناجح (الشيت اتقفل) */
+try{const _ps=planSave;planSave=function(){const r=_ps.apply(this,arguments);
+  Promise.resolve(r).then(()=>{try{const sh=document.getElementById('sheet');if(sh&&sh.classList.contains('open'))return;if(strip(T(()=>plan(instPlan),null)))save()}catch(e){console.error('541 strip',e)}}).catch(()=>{});
+  return r}}catch(e){console.error('541 ps',e)}
+
+function run(){
+  const lk=document.getElementById('lock');if(lk&&lk.classList.contains('on'))return setTimeout(run,1500);
+  /* 1) شيل الحساب والطريقة من كل الأقساط (مرة واحدة) */
+  if(!T(()=>S.settings.z541b,0)){let n=0;(S.plans||[]).forEach(p=>{if(strip(p))n++});S.settings.z541b=1;save();if(n)console.log('541: stripped',n)}
+  /* 2) قسط العربية */
+  if(T(()=>S.settings.z541,0))return;
+  const P=(S.plans||[]).filter(p=>p&&nA(p.name)===nA('قسط العربية'));
+  if(P.length!==1){console.warn('541: plans found',P.length);return}
+  const p=P[0],t0=new Date();t0.setHours(0,0,0,0);
+  const bad=(S.txs||[]).filter(t=>t&&t.src&&t.src.k==='i'&&t.src.id===p.id&&isCr(t.method)&&(+t.created||0)>=t0.getTime());
+  const need=p.ptype!=='norm'||p.cc||p.ccFrom||p.acct||bad.length;
+  if(!need){S.settings.z541=1;save();return}
+  const L=['النوع: قسط عادي (بدل كريديت)','من غير «على كشف الكريديت»','الحساب والطريقة بتختارهم وقت الدفع'];
+  if(bad.length)L.push('يتمسح '+bad.length+' مصروف على الكريديت اتعمل لوحده النهارده');
+  L.push('','مصاريف الأقساط اللي اتمسحت مش بترجع من هنا');
+  Promise.resolve(ask('تصليح قسط العربية',L.join('\n'),{icon:'🛠',ok:'صلّحه',cancel:'بعدين'})).then(ok=>{
+    if(!ok)return;
+    try{
+      p.ptype='norm';delete p.cc;delete p.ccFrom;delete p.cca;strip(p);
+      const ids=new Set(bad.map(t=>t.id));
+      (p.items||[]).forEach(it=>{if(it&&ids.has(it.txId))it.txId=null});
+      if(ids.size){try{SKIPDEL=true}catch(e){}S.txs=S.txs.filter(t=>!(ids.has(t.id)||(t.payFeeOf&&ids.has(t.payFeeOf))))}
+      S.settings.z541=1;save();render();toast('قسط العربية رجع قسط عادي ✓');
+    }catch(e){console.error('541 apply',e);toast('التصليح ما نفعش · ابعتلي 🧩')}
+  }).catch(e=>console.error('541 ask',e));
+}
+setTimeout(run,2500);
+})()}catch(e){console.error('fix 2.21.541',e)}
+/* ========== نهاية 2.21.541 ========== */
+
 /* نهاية fix.js */
 
 
