@@ -32544,13 +32544,14 @@ ${R} input.z543pn{display:block;width:100%!important;background:transparent!impo
 })()}catch(e){console.error('fix 2.21.543',e)}
 /* ========== نهاية 2.21.543 ========== */
 
-/* ========== 2.21.544 · شاشة المزيد بشكل 1: مربعات بأيقونات خطوط في 4 مجموعات (المعاملات المالية · التعاملات · الملفات · الإعدادات والأدوات) ========== */
-try{XVER2='2.21.544';XVBUILD2='09/12/2026 - 04:30 م'}catch(e){}
+/* ========== 2.21.545 · شاشة المزيد: كروت المجموعات (المعاملات المالية · التعاملات · الملفات · الإعدادات والأدوات) من كل الشبكات · بدل 544 ========== */
+try{XVER2='2.21.545';XVBUILD2='09/12/2026 - 05:00 م'}catch(e){}
 try{(function(){
 const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
 const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cln=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
-const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||20}" height="${w||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const nA=s=>T(()=>normAr(s),cln(s).toLowerCase());
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
  bank:'<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',ex:'<path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/>',
  card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
@@ -32565,66 +32566,54 @@ const I={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13
  cat:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
- trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
-const G=[['fin','المعاملات المالية'],['deal','التعاملات'],['file','الملفات'],['set','الإعدادات والأدوات']];
-/* المجموعة والأيقونة من الزرار الأصلي نفسه */
-function kind(js,lb){const s=js+' '+lb;
-  if(/go\('items'\)/.test(js))return['fin','users','g'];
-  if(/go\('pmv'\)/.test(js))return['fin','bank','b'];
-  if(/go\('(cash|trs)'\)/.test(js))return['fin','ex','c'];
-  if(/xCcOpen|ccpay|سداد الكريديت/.test(s))return['fin','card','y'];
-  if(/go\('inst'\)/.test(js))return['fin','cal','b'];
-  if(/go\('loans'\)/.test(js))return['fin','heart','p'];
-  if(/go\('annual'\)/.test(js))return['fin','rep','g'];
-  if(/العملاء|xcl|client/i.test(s))return['deal','brief','c'];
-  if(/go\('buy'\)/.test(js))return['deal','cart','y'];
-  if(/go\('contacts'\)/.test(js))return['deal','book','p'];
-  if(/go\('docs'\)/.test(js))return['file','clip','s'];
-  if(/go\('wallet'\)/.test(js))return['file','id','b'];
-  if(/pwScreen|الباسورد/.test(s))return['file','key','y'];
-  if(/go\('types'\)/.test(js))return['set','cat','g'];
-  if(/go\('months'\)/.test(js))return['set','lock','s'];
-  if(/settings/.test(js))return['set','gear','s'];
-  if(/سلة|trash|xTr/i.test(s))return['set','trash','r'];
-  return['set','dots','s']}
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ wal:'<path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1"/>',
+ folder:'<path d="M4 6h5l2 2h9v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',adj:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
+/* المجموعات بالترتيب · كل زرار: [كلمات من اسمه, دالة بيفتحها, أيقونة, لون] */
+const G=[['fin','المعاملات المالية','wal',[
+   [/الحسابات والأشخاص|الاشخاص|الأشخاص/,/go\('items'\)/,'users','g'],[/البنوك|الكاش$/,/go\('pmv'\)/,'bank','b'],[/سحب|ايداع|إيداع|تحويل/,/go\('(cash|trs)'\)/,'ex','c'],
+   [/سداد الكريديت/,/xCcOpen|ccpay/,'card','y'],[/^الاقساط$|^الأقساط$/,/go\('inst'\)/,'cal','b'],[/السلف/,/go\('loans'\)/,'heart','p'],[/السنوي/,/go\('annual'\)/,'rep','g']]],
+ ['deal','التعاملات','brief',[[/العملاء/,/xcl|client/i,'brief','c'],[/المشتر/,/go\('buy'\)/,'cart','y'],[/contacts|جهات/i,/go\('contacts'\)/,'book','p']]],
+ ['file','الملفات','folder',[[/المرفقات/,/go\('docs'\)/,'clip','s'],[/الكروت/,/go\('wallet'\)/,'id','b'],[/الباسورد/,/pwScreen/,'key','y']]],
+ ['set','الإعدادات والأدوات','adj',[[/الانواع|الأنواع/,/go\('types'\)/,'cat','g'],[/قفل الشهور/,/go\('months'\)/,'lock','s'],[/^الاعدادات$|^الإعدادات$/,/settings/,'gear','s'],[/سلة|المحذوفات/,/trash|xTr/i,'trash','r']]]];
+function place(lb,js){for(const[g,,,L]of G)for(let i=0;i<L.length;i++){const[rl,rj]=L[i];if(rl.test(lb)||rl.test(nA(lb))||(js&&rj.test(js)))return{g,o:i,ic:L[i][2],cl:L[i][3]}}return{g:'set',o:99,ic:'dots',cl:'s'}}
 let BT=[];
-window.z544Go=function(i){const b=BT[i];if(b)try{b.click()}catch(e){console.error('544 go',e)}};
+window.z545Go=function(i){const b=BT[i];if(b)try{b.click()}catch(e){console.error('545 go',e)}};
 function build(){if(T(()=>view,'')!=='more')return;const v=document.getElementById('view');if(!v)return;
-  const old=v.querySelector('.rgrid');if(!old)return;
-  const bs=[...old.querySelectorAll('button')],sig=bs.map(b=>(b.getAttribute('onclick')||'')+'|'+b.textContent).join('#');
-  if(old.dataset.z544===sig&&v.querySelector('.z544'))return;old.dataset.z544=sig;BT=bs;
-  const L=bs.map((b,i)=>{const js=b.getAttribute('onclick')||'',c=b.cloneNode(true);let bd='';
+  const grids=[...v.querySelectorAll('.rgrid')].filter(g=>!g.closest('.z545'));if(!grids.length)return;
+  const bs=grids.flatMap(g=>[...g.querySelectorAll('button')]),sig=bs.map(b=>(b.getAttribute('onclick')||'')+'|'+b.textContent).join('#');
+  if(v.dataset.z545===sig&&v.querySelector('.z545'))return;v.dataset.z545=sig;BT=bs;
+  const X=bs.map((b,i)=>{const js=b.getAttribute('onclick')||'',c=b.cloneNode(true);let bd='';
     c.querySelectorAll('b,.xrb,.badge,.xfb,sup').forEach(e=>{const t=(e.textContent||'').trim();if(/^\d+$/.test(t))bd=t;e.remove()});
-    c.querySelectorAll('span,img,svg,i').forEach(e=>{if(!cln(e.textContent)||e.tagName==='IMG'||e.tagName==='SVG')e.remove()});
-    const lb=cln(c.textContent);return{i,js,lb,bd,k:kind(js,lb)}}).filter(x=>x.lb);
-  const tt=T(()=>cln(L_more()),'')||T(()=>cln(window.L('more')),'')||'المزيد';
-  const h=`<div class="z544" dir="rtl"><div class="z544gl"></div><div class="z544tt">${ES(tt)}</div>${G.map(([g,t])=>{const X=L.filter(x=>x.k[0]===g);if(!X.length)return '';
-    return `<div class="z544sec">${t}</div><div class="z544gr">${X.map(x=>`<button type="button" class="z544tl" onclick="z544Go(${x.i})">${x.bd?`<b class="z544bd">${ES(x.bd)}</b>`:''}<span class="z544ic ${x.k[2]}">${SV(I[x.k[1]],20)}</span><span class="z544lb">${ES(x.lb)}</span></button>`).join('')}</div>`}).join('')}</div>`;
-  old.classList.add('z544old');const h3=old.previousElementSibling;if(h3&&/^H[1-4]$/.test(h3.tagName))h3.classList.add('z544old');
-  const box=v.querySelector('.z544');if(box)box.outerHTML=h;else old.insertAdjacentHTML('beforebegin',h)}
-function L_more(){return L('more')}
-/* بعد كل رسم، ولو باتش تاني غيّر الزراير بعدها */
-try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{build()}catch(e){console.error('544 build',e)}return r}}catch(e){console.error('544 render',e)}
+    c.querySelectorAll('span,img,svg,i').forEach(e=>e.remove());
+    const lb=cln(c.textContent);return{i,lb,bd,...place(lb,js)}}).filter(x=>x.lb);
+  const tt=T(()=>cln(L('more')),'')||'المزيد';
+  const h=`<div class="z545" dir="rtl"><div class="z545gl"></div><div class="z545tt">${ES(tt)}</div>${G.map(([g,t,gi])=>{const Y=X.filter(x=>x.g===g).sort((a,b)=>a.o-b.o||a.i-b.i);if(!Y.length)return '';
+    return `<div class="z545cd"><div class="z545hd">${SV(I[gi],16)}<span>${t}</span></div><div class="z545gr">${Y.map(x=>`<button type="button" class="z545bt" onclick="z545Go(${x.i})"><span class="z545ic ${x.cl}">${SV(I[x.ic],17)}</span><span class="z545lb">${ES(x.lb)}</span>${x.bd?`<b class="z545bd">${ES(x.bd)}</b>`:''}</button>`).join('')}</div></div>`}).join('')}</div>`;
+  grids.forEach(g=>{g.classList.add('z545old');const p=g.previousElementSibling;if(p&&/^H[1-4]$/.test(p.tagName))p.classList.add('z545old')});
+  const box=v.querySelector('.z545');if(box)box.outerHTML=h;else grids[0].insertAdjacentHTML('beforebegin',h)}
+try{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{build()}catch(e){console.error('545 build',e)}return r}}catch(e){console.error('545 render',e)}
 (function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);let q=0;
   new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{build()}catch(e){}})}).observe(v,{childList:true,subtree:true})})();
 
 /* ---------- الشكل ---------- */
-const R='html body #view#view#view .z544';
-const css=document.createElement('style');css.id='z544css';css.textContent=`
-html body #view#view#view .z544old{display:none!important}
-${R}{position:relative;direction:rtl;color:#EEF1F7;padding:4px 2px 12px}
+const R='html body #view#view#view .z545';
+const css=document.createElement('style');css.id='z545css';css.textContent=`
+html body #view#view#view .z545old{display:none!important}
+${R}{position:relative;direction:rtl;color:#EEF1F7;padding:4px 2px 14px}
 ${R},${R} *{font-family:Alexandria,system-ui,sans-serif!important;box-sizing:border-box}
 ${R} svg{display:block;flex:none}
-${R} .z544gl{position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:460px;height:300px;pointer-events:none;background:radial-gradient(closest-side,rgba(61,220,151,.18),rgba(61,220,151,0));z-index:0}
-${R}>*:not(.z544gl){position:relative;z-index:1}
-${R} .z544tt{font-size:20px;font-weight:500;margin:4px 4px 2px}
-${R} .z544sec{font-size:12px;color:#7F8AA3;margin:18px 4px 8px}
-${R} .z544gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-${R} .z544tl{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#121828!important;border:1px solid rgba(255,255,255,.05)!important;border-radius:18px!important;padding:12px 4px 10px!important;color:#D9DEE8!important;cursor:pointer;min-height:0!important;margin:0!important;width:auto!important;box-shadow:none!important}
-${R} .z544tl:active{transform:scale(.97);background:#161D30!important}
-${R} .z544ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center}
-${R} .z544lb{font-size:11.5px;line-height:1.35;font-weight:400}
-${R} .z544bd{position:absolute;top:6px;left:6px;min-width:18px;height:18px;border-radius:9px;background:#E5484D;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 5px}
+${R} .z545gl{position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:460px;height:300px;pointer-events:none;background:radial-gradient(closest-side,rgba(61,220,151,.16),rgba(61,220,151,0));z-index:0}
+${R}>*:not(.z545gl){position:relative;z-index:1}
+${R} .z545tt{font-size:22px;font-weight:600;margin:4px 4px 4px}
+${R} .z545cd{background:#121828;border:1px solid rgba(255,255,255,.05);border-radius:20px;padding:12px;margin-top:10px}
+${R} .z545hd{display:flex;align-items:center;gap:8px;font-size:13px;color:#AAB3C8;margin:2px 2px 10px}
+${R} .z545gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+${R} .z545bt{position:relative;display:flex!important;align-items:center;gap:10px;background:#0E1424!important;border:0!important;border-radius:14px!important;padding:8px 10px!important;min-height:50px!important;color:#EEF1F7!important;text-align:right;cursor:pointer;margin:0!important;width:auto!important;box-shadow:none!important}
+${R} .z545bt:active{background:#151C2E!important;transform:scale(.98)}
+${R} .z545ic{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+${R} .z545lb{flex:1;min-width:0;font-size:12.5px;font-weight:400;line-height:1.3}
+${R} .z545bd{min-width:20px;height:20px;border-radius:10px;background:#E5484D;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 6px;flex:none}
 ${R} .g{background:linear-gradient(145deg,#1E5C45,#143A2D);color:#62E3AE}
 ${R} .b{background:linear-gradient(145deg,#24407A,#172A52);color:#9DBAF5}
 ${R} .y{background:linear-gradient(145deg,#5A4716,#3A2E10);color:#F2C14E}
@@ -32634,8 +32623,8 @@ ${R} .r{background:linear-gradient(145deg,#5C2328,#3A161A);color:#FF8A8F}
 ${R} .s{background:#1A2133;color:#8E97AB}
 `;document.head.appendChild(css);
 try{build()}catch(e){}
-})()}catch(e){console.error('fix 2.21.544',e)}
-/* ========== نهاية 2.21.544 ========== */
+})()}catch(e){console.error('fix 2.21.545',e)}
+/* ========== نهاية 2.21.545 ========== */
 
 /* نهاية fix.js */
 
