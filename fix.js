@@ -32876,6 +32876,181 @@ try{fix()}catch(e){}
 })()}catch(e){console.error('fix 2.21.549',e)}
 /* ========== نهاية 2.21.549 ========== */
 
+/* ========== 2.21.550 · زرار حفظ واحد + ترتيب الفورم ثابت + البحث في كل الشهور + النهارده وامبارح برّه والفلتر بيتصفّر + راجع الفعلي (الرجوع وكارت واحد) + الفاتورة بإيدك بس ورجوع مصاريف إنستاباي ========== */
+try{XVER2='2.21.550';XVBUILD2='14/12/2026 - 02:00 م'}catch(e){}
+try{(function(){
+const $1=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const T=(f,d)=>{try{const v=f();return v==null?d:v}catch(e){return d}};
+const ES=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cln=s=>String(s||'').replace(/[\u200b\u200c]/g,'').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();
+const vw=()=>T(()=>view,'');
+const isCr=id=>!!id&&T(()=>xIsCr(id),false);
+const hidA=()=>T(()=>amtHidden(),false);
+const A=v=>{const s=T(()=>num(r2(+v||0)),String(v));return hidA()?T(()=>xMk(s),'••••'):ES(s)};
+const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const SV=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IX='<path d="M18 6L6 18M6 6l12 12"/>',IS='<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>';
+const PAL=[['#16302F','#5ED3C1'],['#16264A','#7FA6F0'],['#3A3117','#F2C14E'],['#2E1A2A','#E89AC7'],['#241F3D','#A49BF0'],['#3A1E1E','#FF8A7A']];
+const avc=n=>{let h=0;for(const ch of String(n||''))h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const ini=n=>{const s=String(n||'').replace(/[^\p{L}\p{N}]/gu,'');return (s[0]||'•').toUpperCase()};
+const isKid=t=>!!(t&&(t.feeOf||t.payFeeOf||t.tipOf||t.ztipOf||t.splOf||t.ccfee));
+
+/* ---------- 1) البحث: في كل الشهور · متقسم باليوم · بيقفل نفسه ويفتح المعاملة ---------- */
+let QO=null,QD=null,QK='exp';
+const nq=s=>T(()=>normAr(String(s||'')),String(s||'')).toLowerCase();
+const lat=s=>T(()=>latD(String(s||'')),String(s||''));
+function qData(){const K={},FE={};
+  S.txs.forEach(x=>{if(!x||x.del)return;if(x.splOf)K[x.splOf]=r2((K[x.splOf]||0)+(+x.amount||0));const f=x.feeOf||x.payFeeOf;if(f)FE[f]=r2((FE[f]||0)+(+x.amount||0))});
+  return S.txs.filter(t=>t&&!t.del&&!t.xpre&&t.date&&(t.type==='exp'||t.type==='inc')&&!isKid(t)).map(t=>{
+    const c=T(()=>C(t.cat),null),n=cln(T(()=>xTxNm(t),'')||(c&&c.name)||'—'),a=r2((+t.amount||0)+(K[t.id]||0)),fe=FE[t.id]||0;
+    return{t,n,a,h:nq([n,c&&c.name,t.note].filter(Boolean).join(' ')),s:[String(a),String(r2(a+fe)),String(+t.amount||0)].map(x=>x.replace('.',''))}})
+   .sort((x,y)=>String(y.t.date).localeCompare(String(x.t.date))||(+y.t.created||0)-(+x.t.created||0))}
+function qRow(x){const t=x.t,m=T(()=>M(t.method),null),via=t.via&&t.via!=='cash'?T(()=>cln(viaTxt(t.via)),''):'',inc=t.type==='inc';
+  const sub=[m?cln(m.name):'',via,t.note?cln(t.note):''].filter(Boolean).join(' · '),[bg,fg]=avc(x.n);
+  const tag=t.pend?`<small class="pl">${inc?'لسه ما اتحصّلش':'لسه ما اتدفعش'}</small>`:(QK==='all'?`<small class="${inc?'pi':'pe'}">${inc?'تحصيل':'مصروف'}</small>`:'');
+  return `<div class="rw" onclick="z550QG('${t.id}')"><span class="av" style="background:${bg};color:${fg}">${ES(ini(x.n))}</span><span class="k"><b>${ES(x.n)}</b><small>${ES(sub)}</small></span><span class="v"><b class="n">${A(x.a)}</b>${tag}</span></div>`}
+function qDraw(){const box=$1('#z550qr');if(!box||!QD)return;const raw=(($1('#z550qi')||{}).value||'').trim();
+  $$('#z550q .tb span').forEach(s=>s.classList.toggle('on',s.dataset.k===QK));
+  if(!raw){box.innerHTML='<div class="em">اكتب اسم المعاملة أو المبلغ</div>';return}
+  const q=nq(lat(raw)),qd=lat(raw).replace(/[,\s]/g,'').replace('.',''),isN=/^\d+$/.test(qd);
+  const L=QD.filter(x=>(QK==='all'||x.t.type===QK)&&(x.h.includes(q)||(isN&&x.s.some(s=>s.includes(qd)))));
+  if(!L.length){box.innerHTML='<div class="em">مفيش نتايج</div>';return}
+  const MX=150,G=[];let last='';
+  L.slice(0,MX).forEach(x=>{if(x.t.date!==last){last=x.t.date;G.push({d:last,L:[]})}G[G.length-1].L.push(x)});
+  const ty=T(()=>today().slice(0,4),'');
+  box.innerHTML=`<div class="cn">${L.length} نتيجة</div>`+G.map(g=>{const wd=T(()=>XWD[new Date(g.d+'T12:00:00').getDay()],'');
+    return `<div class="dh"><span>${ES(wd)} ${dm(g.d)}${g.d.slice(0,4)!==ty?' '+g.d.slice(0,4):''}</span><span>${g.L.length}</span></div><div class="cd">${g.L.map(qRow).join('')}</div>`}).join('')
+    +(L.length>MX?`<div class="em">وفيه ${L.length-MX} كمان · اكتب أكتر عشان تقرّب</div>`:'')}
+function qClose(){if(QO){QO.classList.remove('on');QO.innerHTML=''}QD=null}
+window.z550QX=qClose;
+window.z550QK=function(k){QK=k;qDraw()};
+window.z550QG=function(id){qClose();setTimeout(()=>{try{editTx(id)}catch(e){console.error('550 open',e)}},60)};
+window.z513Q=function(){QK=vw()==='col'?'inc':'exp';
+  if(!QO){QO=document.createElement('div');QO.id='z550q';document.body.appendChild(QO);
+    QO.addEventListener('input',e=>{if(e.target&&e.target.id==='z550qi')qDraw()})}
+  QD=qData();
+  QO.innerHTML=`<div class="pg"><div class="qh"><span class="xb" onclick="z550QX()">${SV(IX,16)}</span><div class="qi">${SV(IS,16)}<input id="z550qi" placeholder="دوّر بالاسم أو المبلغ" autocomplete="off" dir="auto"></div></div>
+  <div class="tb">${[['all','الكل'],['exp','مصروفات'],['inc','تحصيلات']].map(([k,l])=>`<span data-k="${k}" onclick="z550QK('${k}')">${l}</span>`).join('')}</div><div id="z550qr"></div></div>`;
+  QO.classList.add('on');qDraw();setTimeout(()=>{const i=$1('#z550qi');if(i)i.focus()},60)};
+try{const _hb=handleBack;handleBack=function(){if(QO&&QO.classList.contains('on')){qClose();return true}return _hb.apply(this,arguments)}}catch(e){}
+
+/* ---------- 2) الفلتر بيتصفّر لما تخرج + النهارده وامبارح برّه ---------- */
+try{const _go=go;go=function(v){try{qClose()}catch(e){}
+  try{const c=vw();if((c==='exps'||c==='col')&&v!==c)['p','ac','ss'].forEach(k=>T(()=>z513Clr(k),0))}catch(e){}
+  return _go.apply(this,arguments)}}catch(e){console.error('550 go',e)}
+function dayChips(){const v=vw();if(v!=='exps'&&v!=='col')return;const r=$1('#view #z513');if(!r)return;const mo=$1(':scope>.mo',r);if(!mo)return;
+  let cur='';$$(':scope>.af>span',r).forEach(s=>{const t=cln(s.textContent);if(t==='النهارده'){cur='td';s.classList.add('z550h')}else if(t==='امبارح'){cur='yd';s.classList.add('z550h')}});
+  const af=$1(':scope>.af',r);if(af&&![...af.children].some(s=>!s.classList.contains('z550h')))af.classList.add('z550h');
+  const h=`<span class="${cur==='td'?'on':''}" onclick="z550D('td')">النهارده</span><span class="${cur==='yd'?'on':''}" onclick="z550D('yd')">امبارح</span>`;
+  let d=$1(':scope>.z550d',r);if(!d){d=document.createElement('div');d.className='z550d';mo.after(d)}
+  if(d.dataset.k!==h){d.dataset.k=h;d.innerHTML=h}}
+window.z550D=function(k){const on=$1('#view #z513 .z550d span.on'),m=on&&/'(td|yd)'/.exec(on.getAttribute('onclick')||'');
+  if(m&&m[1]===k){T(()=>z513Clr('p'),0);return}
+  try{z513F();z513FP(k);z513FG()}catch(e){console.error('550 day',e)}};
+(function w(){const v=document.getElementById('view');if(!v)return setTimeout(w,400);
+  let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{dayChips()}catch(e){}})}).observe(v,{childList:true,subtree:true});dayChips()})();
+
+/* ---------- 3) راجع الفعلي: السهم بيرجع دايمًا + كارت واحد لكل البنود ---------- */
+function rvForce(){const o=document.getElementById('z495o');if(!o||!o.classList.contains('on'))return;
+  const dl=['z494d','z492d'].map(i=>document.getElementById(i)).find(d=>d&&d.childElementCount&&T(()=>getComputedStyle(d).display!=='none',false));if(dl)return;
+  o.classList.remove('on');o.innerHTML='';try{document.documentElement.style.overflow=''}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#z495o [data-k="x"]');if(!b)return;
+  e.preventDefault();e.stopPropagation();try{handleBack()}catch(x){}
+  setTimeout(()=>{rvForce();T(()=>render(),0)},350)},true);
+function rvUni(){const o=document.getElementById('z495o');if(!o||!o.classList.contains('on'))return;
+  $$('.z5g .z5tp>.z5tag',o).forEach(tg=>{const txt=cln(tg.textContent),g=tg.closest('.z5g'),sm=g&&$1('.z5nm small',g);
+    const off=/مش فعلي/.test(txt)||/يتحسب\s*0(?![\d.,])/.test(sm?sm.textContent:'');
+    const s=document.createElement('span');s.className='z5sw'+(off?'':' on');s.dataset.k='og';s.dataset.c=tg.dataset.c||'';s.innerHTML='<i></i>';
+    if(sm&&txt&&!sm.querySelector('.z550r'))sm.insertAdjacentHTML('beforeend',' · <b class="z550r">'+ES(txt)+'</b>');
+    tg.replaceWith(s)})}
+(function w(){if(!document.body)return setTimeout(w,400);
+  new MutationObserver(()=>{try{rvUni()}catch(e){}}).observe(document.body,{childList:true,subtree:false});
+  let q=0;const hook=()=>{const o=document.getElementById('z495o');if(!o||o.dataset.z550)return;o.dataset.z550='1';
+    new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{rvUni()}catch(e){}})}).observe(o,{childList:true,subtree:true})};
+  hook();setInterval(hook,1500)})();
+/* تقرير مؤقت: لو حاجة واقفة فوق «راجع الفعلي» ومخلية الدوس مايوصلش */
+let RT=0;
+function rep(t){let el=document.getElementById('z550rp');if(!el){el=document.createElement('div');el.id='z550rp';document.body.appendChild(el)}
+  el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none'},6000)}
+document.addEventListener('pointerdown',e=>{const o=document.getElementById('z495o');if(!o||!o.classList.contains('on'))return;const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#z495o,#z494d,#z492d,#z550rp'))return;const n=Date.now();if(n-RT<4000)return;RT=n;
+  const d=(t.tagName||'').toLowerCase()+(t.id?'#'+t.id:'')+(typeof t.className==='string'&&t.className.trim()?'.'+t.className.trim().split(/\s+/).slice(0,2).join('.'):'');
+  rep('🧩 550: فيه حاجة فوق «راجع الفعلي»: '+d+' · صوّر الرسالة دي')},true);
+
+/* ---------- 4) الفاتورة بإيدك بس + رجوع مصاريف إنستاباي اللي اتمسحت بالغلط ---------- */
+try{if(typeof xIsBillTx==='function')xIsBillTx=function(t){return !!(t&&(t.bill||(T(()=>C(t.cat),null)||{}).xbill))}}catch(e){console.error('550 bill',e)}
+function lostFees(){const has=new Set();S.txs.forEach(x=>{if(x&&!x.del&&x.feeOf)has.add(x.feeOf)});const lim=T(()=>addMonths(today(),-2),'');
+  return S.txs.filter(t=>{if(!t||t.del||t.pend||t.type!=='exp'||!t.nofee||isKid(t)||t.src||t.via!=='instapay'||has.has(t.id))return false;
+    const m=T(()=>M(t.method),null);if(!m||m.type==='cash'||isCr(t.method))return false;
+    if(lim&&t.date<lim)return false;if(T(()=>isClosed(t.date),true))return false;
+    const c=T(()=>C(t.cat),null);if(c&&c.xbill)return false;
+    if(t.bill&&!(S.buys||[]).some(b=>b&&b.txId===t.id))return false;
+    return T(()=>xFeeCalc(+t.amount||0),0)>0})}
+function feeBack(L){L.forEach(t=>{const a=r2(T(()=>xFeeCalc(+t.amount||0),0));if(!(a>0))return;delete t.bill;delete t.nofee;
+  if(typeof xAddIpFee==='function'){try{xAddIpFee(t,a);return}catch(e){}}
+  const c=ensureCat('مصاريف إنستاباي','exp');c.active=true;
+  S.txs.push({id:uid(),type:'exp',amount:a,cat:c.id,method:t.method,via:'instapay',date:t.date,note:'💸 مصاريف إنستاباي',files:[],created:Date.now(),feeOf:t.id})})}
+function feeAsk(){try{if(T(()=>S.settings.z550fee,0))return;const L=lostFees();if(!L.length){S.settings.z550fee=1;save();return}
+  const lk=$1('#lock'),sh=$1('#sheet'),rv=document.getElementById('z495o');
+  if((lk&&lk.classList.contains('on'))||(sh&&sh.classList.contains('open'))||(rv&&rv.classList.contains('on'))||(QO&&QO.classList.contains('on')))return setTimeout(feeAsk,4000);
+  const sum=r2(L.reduce((s,t)=>s+T(()=>xFeeCalc(+t.amount||0),0),0));
+  const ls=L.slice(0,8).map(t=>'• '+cln(T(()=>xTxNm(t),'')||(T(()=>C(t.cat),null)||{}).name||'')+' · '+T(()=>num(t.amount),t.amount)+' · '+dm(t.date)).join('\n')+(L.length>8?'\n• و'+(L.length-8)+' كمان':'');
+  ask('💸 مصاريف إنستاباي اتمسحت بالغلط','لقيت '+L.length+' مصروف بإنستاباي البرنامج اعتبرهم فاتورة ومسح مصاريفهم:\n'+ls+'\n\nأرجّع مصاريفهم ('+T(()=>num(sum),sum)+')؟',{icon:'💸',ok:'رجّعها',cancel:'سيبها'}).then(r=>{
+    if(r===null)return;S.settings.z550fee=1;if(r)feeBack(L);save();T(()=>render(),0);if(r)T(()=>toast('💸 رجعت مصاريف '+L.length+' مصروف'),0)})}catch(e){console.error('550 fee',e)}}
+setTimeout(feeAsk,6000);
+
+/* ---------- الشكل ---------- */
+const SP='html body #sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet#sheet:not(.zoff) .sz',Q='html body #z550q#z550q',R='html body main#view#view #z513';
+const css=document.createElement('style');css.id='z550css';css.textContent=`
+html body #z527sv#z527sv{display:none!important}
+${SP} #zform>.z447lb{order:4!important}
+${SP} #zform>.zc-pay{order:4!important}
+${SP} #zform>#z454{order:5!important}
+${SP} #zform>:is(#z391n,#z433n){order:2!important}
+${SP}:has(#z445n) #z391n{display:none!important}
+${R} .z550d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-6px 0 14px}
+${R} .z550d span{height:40px;display:flex;align-items:center;justify-content:center;background:#131A2B;border-radius:14px;font-size:13.5px;color:#C7CEDD;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${R} .z550d span.on{background:#3DDC97;color:#0A0E1A;font-weight:500}
+${R} .z550h{display:none!important}
+html body #z513p#z513p .seg span:is([onclick="z513FP('td')"],[onclick="z513FP('yd')"]){display:none!important}
+html body #z513p#z513p .seg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #z494d#z494d,html body #z492d#z492d,html body #z494d#z494d>*,html body #z492d#z492d>*{z-index:2147481000!important}
+html body #z495o#z495o .z5sw.sm{width:44px!important;height:26px!important}
+html body #z495o#z495o .z5sw.sm i{width:20px!important;height:20px!important}
+html body #z495o#z495o .z5sw.sm.on i{right:21px!important}
+html body #z495o#z495o .z550r{font-weight:500;color:#C7CEDD}
+#z550rp{display:none;position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:2147483600;background:#3A1E1E;color:#FFD9D2;border-radius:14px;padding:10px 12px;font-size:12.5px;direction:rtl;line-height:1.7}
+${Q}{display:none}
+${Q}.on{display:block;position:fixed;inset:0;z-index:3700;background:#0A0E1A;overflow-y:auto;-webkit-overflow-scrolling:touch;direction:rtl;color:#E8ECF4;font-family:inherit}
+${Q} svg{display:block;flex:none}
+${Q} .pg{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+${Q} .qh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+${Q} .xb{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#1A2235;display:flex;align-items:center;justify-content:center;color:#C7CEDD;cursor:pointer}
+${Q} .qi{flex:1;display:flex;align-items:center;gap:8px;background:#131A2B;border-radius:14px;padding:0 12px;color:#8B94A8}
+${Q} .qi input{flex:1;min-width:0;height:46px!important;min-height:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0;color:#E8ECF4!important;font:inherit;font-size:15px!important;margin:0!important;padding:0!important}
+${Q} .tb{display:flex;gap:6px;margin:0 0 12px}
+${Q} .tb span{padding:7px 14px;border-radius:12px;background:#131A2B;font-size:13px;color:#C7CEDD;cursor:pointer}
+${Q} .tb span.on{background:#3DDC97;color:#0A0E1A;font-weight:500}
+${Q} .cn{font-size:12px;color:#8B94A8;margin:0 4px 4px}
+${Q} .dh{display:flex;justify-content:space-between;font-size:12px;color:#8B94A8;margin:12px 6px 6px}
+${Q} .cd{background:#131A2B;border-radius:18px;padding:0 12px}
+${Q} .rw{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #1E2740;cursor:pointer;-webkit-tap-highlight-color:transparent}
+${Q} .cd>.rw:first-child{border-top:0}
+${Q} .av{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+${Q} .k{min-width:0}
+${Q} .k b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${Q} .k small{display:block;font-size:11.5px;color:#8B94A8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${Q} .v{display:flex;flex-direction:column;align-items:flex-end}
+${Q} .v b{font-size:14px;font-weight:500}
+${Q} .n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+${Q} .v small{font-size:11px;margin-top:2px}
+${Q} .v small.pl{color:#F2C14E}${Q} .v small.pi{color:#3DDC97}${Q} .v small.pe{color:#FF8A7A}
+${Q} .em{text-align:center;color:#8B94A8;font-size:13px;padding:24px 0}
+`;document.head.appendChild(css);
+try{render()}catch(e){}
+})()}catch(e){console.error('fix 2.21.550',e)}
+/* ========== نهاية 2.21.550 ========== */
+
 /* نهاية fix.js */
 
 
